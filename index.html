@@ -1,4 +1,7 @@
 
+index.html
+
+
 <!DOCTYPE html>
 <html lang="de" class="dark">
 <head>
@@ -678,7 +681,7 @@
       color: var(--text);
       border-radius: 14px;
       padding: 12px 14px;
-      font-size: 15px;
+      font-size: 16px;
       outline: none;
       transition: border-color 0.15s ease;
     }
@@ -1032,8 +1035,8 @@
         <div class="surface-card accordion-item" id="acc-open-items">
           <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left gap-3">
             <div class="min-w-0">
-              <div class="text-sm font-semibold">Offene Punkte</div>
-              <div id="openItemsMeta" class="text-xs mt-0.5" style="color: var(--text-secondary);">Offene Platzhalter</div>
+              <div class="text-[17px] font-bold">Offene Punkte</div>
+              <div id="openItemsMeta" class="text-[14px] mt-0.5" style="color: var(--text-secondary);">Offene Platzhalter</div>
             </div>
             <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </button>
@@ -1048,7 +1051,7 @@
       <section class="flex items-end justify-between gap-3">
         <div class="min-w-0">
           <h1 class="text-[28px] leading-[1.1] font-bold tracking-tight">Allokation</h1>
-          <p id="selectedCategorySummary" class="mt-1.5 text-xs tabular" style="color: var(--text-secondary);">9 Anlageklassen · 62 Positionen</p>
+          <p id="selectedCategorySummary" class="mt-1.5 text-[14px] tabular" style="color: var(--text-secondary);">9 Anlageklassen · 62 Positionen</p>
         </div>
         <button type="button" id="resetDonutFocusBtn" class="ghost-btn text-xs py-1.5 px-3 hidden shrink-0">Alle</button>
       </section>
@@ -1057,13 +1060,13 @@
         <div class="relative h-60 w-full max-w-[260px] mx-auto">
           <canvas id="allocationChart" class="block w-full max-w-full"></canvas>
           <div class="donut-center">
-            <div id="donutCenterLabel" class="text-[10px] font-medium uppercase tracking-wider truncate max-w-[140px]" style="color: var(--text-muted);">Gesamt</div>
+            <div id="donutCenterLabel" class="text-[11.5px] font-semibold uppercase tracking-wider truncate max-w-[140px]" style="color: var(--text-muted);">Gesamt</div>
             <div id="donutCenterValue" class="text-xl font-bold tabular mt-0.5 leading-tight">178.377 €</div>
-            <div id="donutCenterPct" class="text-xs font-medium tabular mt-0.5" style="color: var(--text-secondary);">100,0 %</div>
+            <div id="donutCenterPct" class="text-[13.5px] font-medium tabular mt-0.5" style="color: var(--text-secondary);">100,0 %</div>
           </div>
         </div>
         <div id="allocationActionBar" class="mt-4 pt-3 hidden flex items-center justify-between gap-3" style="border-top: 1px solid var(--border);">
-          <span id="allocationActionText" class="text-xs font-medium truncate" style="color: var(--text-secondary);"></span>
+          <span id="allocationActionText" class="text-[13.5px] font-medium truncate" style="color: var(--text-secondary);"></span>
           <button type="button" id="goToCategoryBtn" class="primary-btn text-xs py-2 px-3.5 shrink-0">Ansehen →</button>
         </div>
       </section>
@@ -1078,11 +1081,11 @@
       <!-- Hero Cash -->
       <section class="flex flex-wrap items-end justify-between gap-3">
         <div class="min-w-0">
-          <p class="text-xs font-medium tracking-wide uppercase mb-1" style="color: var(--text-muted);">Verfügbares Cash</p>
+          <p class="text-[13px] font-semibold tracking-wide uppercase mb-1" style="color: var(--text-muted);">Verfügbares Cash</p>
           <div id="cashHeroValue" class="text-[32px] sm:text-[36px] leading-[1.08] font-bold tracking-tight tabular break-words">10.697,08 €</div>
           <div class="mt-2 flex items-center gap-2">
             <div id="cashBankBadges" class="flex -space-x-1.5"></div>
-            <p class="text-xs" style="color: var(--text-muted);">Sparkasse · Giro · Trade Republic</p>
+            <p class="text-[13.5px]" style="color: var(--text-secondary);">Sparkasse · Giro · Trade Republic</p>
           </div>
         </div>
         <button id="openAddBookingBtn" class="primary-btn shrink-0">+ Buchung</button>
@@ -1095,8 +1098,8 @@
       <section class="surface-card accordion-item open" id="acc-sparplaene">
         <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left gap-3">
           <div class="min-w-0">
-            <div class="text-sm font-semibold">Aktive Sparpläne</div>
-            <div id="sparplaeneMeta" class="text-xs tabular mt-0.5" style="color: var(--text-secondary);">— · 6 aktiv</div>
+            <div class="text-[17px] font-bold">Aktive Sparpläne</div>
+            <div id="sparplaeneMeta" class="text-[14px] tabular mt-0.5" style="color: var(--text-secondary);">— · 6 aktiv</div>
           </div>
           <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </button>
@@ -1110,8 +1113,8 @@
         <div class="surface-card accordion-item" id="acc-fixkosten">
           <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left">
             <div>
-              <div class="text-sm font-semibold">Fixkosten &amp; Abos</div>
-              <div id="fixkostenMeta" class="text-xs tabular mt-0.5" style="color: var(--text-secondary);">—</div>
+              <div class="text-[17px] font-bold">Fixkosten &amp; Abos</div>
+              <div id="fixkostenMeta" class="text-[14px] tabular mt-0.5" style="color: var(--text-secondary);">—</div>
             </div>
             <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </button>
@@ -1123,8 +1126,8 @@
         <div class="surface-card accordion-item" id="acc-versicherungen">
           <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left">
             <div>
-              <div class="text-sm font-semibold">Versicherungen</div>
-              <div id="versicherungenMeta" class="text-xs tabular mt-0.5" style="color: var(--text-secondary);">—</div>
+              <div class="text-[17px] font-bold">Versicherungen</div>
+              <div id="versicherungenMeta" class="text-[14px] tabular mt-0.5" style="color: var(--text-secondary);">—</div>
             </div>
             <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </button>
@@ -1136,8 +1139,8 @@
         <div class="surface-card accordion-item open" id="acc-buchungen">
           <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left">
             <div>
-              <div class="text-sm font-semibold">Buchungen</div>
-              <div id="buchungenMeta" class="text-xs tabular mt-0.5" style="color: var(--text-secondary);">Aktuell</div>
+              <div class="text-[17px] font-bold">Buchungen</div>
+              <div id="buchungenMeta" class="text-[14px] tabular mt-0.5" style="color: var(--text-secondary);">Aktuell</div>
             </div>
             <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </button>
@@ -1149,8 +1152,8 @@
         <div class="surface-card accordion-item" id="acc-steuern">
           <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left">
             <div>
-              <div class="text-sm font-semibold">Steuern &amp; Rücklagen</div>
-              <div id="steuernMeta" class="text-xs tabular mt-0.5" style="color: var(--text-secondary);">2.000,00 € frei</div>
+              <div class="text-[17px] font-bold">Steuern &amp; Rücklagen</div>
+              <div id="steuernMeta" class="text-[14px] tabular mt-0.5" style="color: var(--text-secondary);">2.000,00 € frei</div>
             </div>
             <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </button>
@@ -1164,9 +1167,9 @@
     <!-- TAB 4: BANKEN & PLATTFORMEN -->
     <main id="tab-banken" class="px-4 sm:px-5 pt-4 space-y-5 w-full max-w-full overflow-x-hidden hidden">
       <section>
-        <p id="bankenHeroLabel" class="text-xs font-medium tracking-wide uppercase mb-1" style="color: var(--text-muted);">Banken &amp; Plattformen</p>
+        <p id="bankenHeroLabel" class="text-[13px] font-semibold tracking-wide uppercase mb-1" style="color: var(--text-muted);">Banken &amp; Plattformen</p>
         <div id="bankenHeroValue" class="text-[32px] sm:text-[34px] leading-[1.08] font-bold tracking-tight tabular break-words">177.488,86 €</div>
-        <p id="bankenHeroSub" class="mt-1.5 text-xs" style="color: var(--text-muted);">Übersicht nach Plattform</p>
+        <p id="bankenHeroSub" class="mt-1.5 text-[14px]" style="color: var(--text-secondary);">Übersicht nach Plattform</p>
       </section>
       <section id="bankenGroupsList" class="space-y-5"></section>
     </main>
@@ -1181,14 +1184,14 @@
           <input id="globalSearchInput" type="search" placeholder="Suchen…" class="input-clean pl-10" autocomplete="off" />
         </div>
         <div class="flex items-center justify-between gap-2">
-          <span id="searchMeta" class="text-xs" style="color: var(--text-muted);">Vorschau</span>
+          <span id="searchMeta" class="text-[13.5px]" style="color: var(--text-secondary);">Vorschau</span>
           <div class="flex items-center gap-3 shrink-0">
             <select id="searchSortSelect" class="sort-select" aria-label="Suchergebnisse sortieren">
               <option value="value">Wert</option>
               <option value="daytrend">Tagestrend</option>
               <option value="performance">Performance</option>
             </select>
-            <button id="clearSearchBtn" class="text-xs font-medium hidden" style="color: var(--accent-green);">Löschen</button>
+            <button id="clearSearchBtn" class="text-[13.5px] font-semibold hidden" style="color: var(--accent-green);">Löschen</button>
           </div>
         </div>
       </section>
@@ -1265,22 +1268,22 @@
             <button type="button" class="pill-btn text-center py-2.5" data-btype="Einnahme">Einnahme</button>
           </div>
           <div>
-            <label class="block text-xs mb-1" style="color: var(--text-secondary);">Beschreibung</label>
+            <label class="block text-[13.5px] font-medium mb-1" style="color: var(--text-secondary);">Beschreibung</label>
             <input type="text" id="bookingDesc" required placeholder="z. B. Supermarkt, Kindergeld" class="input-clean" />
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs mb-1" style="color: var(--text-secondary);">Betrag (€)</label>
+              <label class="block text-[13.5px] font-medium mb-1" style="color: var(--text-secondary);">Betrag (€)</label>
               <input type="number" id="bookingAmount" required min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" class="input-clean tabular" />
             </div>
             <div>
-              <label class="block text-xs mb-1" style="color: var(--text-secondary);">Datum</label>
+              <label class="block text-[13.5px] font-medium mb-1" style="color: var(--text-secondary);">Datum</label>
               <input type="date" id="bookingDate" required class="input-clean tabular" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs mb-1" style="color: var(--text-secondary);">Kategorie</label>
+              <label class="block text-[13.5px] font-medium mb-1" style="color: var(--text-secondary);">Kategorie</label>
               <select id="bookingCategory" class="input-clean">
                 <option value="Variable Ausgaben">Variable Ausgaben</option>
                 <option value="Fixkosten & Abos">Fixkosten & Abos</option>
@@ -1292,7 +1295,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs mb-1" style="color: var(--text-secondary);">Zuständig</label>
+              <label class="block text-[13.5px] font-medium mb-1" style="color: var(--text-secondary);">Zuständig</label>
               <select id="bookingOwner" class="input-clean">
                 <option value="Gemeinsam">Gemeinsam</option>
                 <option value="Gabriel">Gabriel</option>
@@ -1301,7 +1304,7 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs mb-1" style="color: var(--text-secondary);">Notiz (optional)</label>
+            <label class="block text-[13.5px] font-medium mb-1" style="color: var(--text-secondary);">Notiz (optional)</label>
             <input type="text" id="bookingNote" placeholder="Kurzer Hinweis…" class="input-clean" />
           </div>
           <button type="submit" class="primary-btn w-full py-3 mt-1">Buchung lokal speichern</button>
@@ -2384,14 +2387,14 @@
             <div class="flex items-center gap-3 min-w-0 flex-1">
               <span class="cat-dot" style="background-color: ${shades[g.cat]};"></span>
               <div class="min-w-0 flex-1">
-                <div class="text-sm font-semibold truncate">${escapeHtml(g.cat)}</div>
-                <div class="text-[11px] mt-0.5 tabular" style="color: var(--text-muted);">${posLabel}</div>
+                <div class="text-[16.5px] font-bold truncate">${escapeHtml(g.cat)}</div>
+                <div class="text-[13.5px] mt-0.5 tabular" style="color: var(--text-secondary);">${posLabel}</div>
                 ${!isZero ? `<div class="mt-1.5 h-1 w-full max-w-[140px] rounded-full overflow-hidden" style="background-color: var(--bg);"><div style="width:${Math.max(2, g.pct).toFixed(1)}%; height:100%; background-color:${shades[g.cat]}; border-radius:9999px;"></div></div>` : ""}
               </div>
             </div>
             <div class="text-right shrink-0 tabular">
-              <div class="text-sm font-bold">${fmtEur(g.value)}</div>
-              <div class="text-xs mt-0.5" style="color: var(--text-secondary);">${fmtPct(g.pct, false)}</div>
+              <div class="text-[16px] font-bold">${fmtEur(g.value)}</div>
+              <div class="text-[13.5px] mt-0.5" style="color: var(--text-secondary);">${fmtPct(g.pct, false)}</div>
             </div>
           </button>
         `;
@@ -3133,8 +3136,8 @@
           { label: "Sparrate Depots", value: fmtEur(totalPlanRate) }
         ].map((k) => `
           <div class="surface-card p-3.5 min-w-0">
-            <div class="text-[11px] font-medium truncate" style="color: var(--text-muted);">${escapeHtml(k.label)}</div>
-            <div class="text-lg sm:text-xl font-bold tabular mt-1 truncate">${escapeHtml(k.value)}</div>
+            <div class="text-[13px] font-medium truncate" style="color: var(--text-secondary);">${escapeHtml(k.label)}</div>
+            <div class="text-[20px] font-bold tabular mt-1 truncate">${escapeHtml(k.value)}</div>
           </div>
         `).join("");
       }
@@ -3146,8 +3149,8 @@
       ];
       document.getElementById("cashSummaryTiles").innerHTML = tiles.map((tile) => `
         <div class="surface-card p-3.5">
-          <div class="text-[11px] font-medium" style="color: var(--text-muted);">${escapeHtml(tile.label)}</div>
-          <div class="text-[17px] font-bold tabular mt-1 ${tile.cls}">${escapeHtml(tile.value)}</div>
+          <div class="text-[13px] font-medium" style="color: var(--text-secondary);">${escapeHtml(tile.label)}</div>
+          <div class="text-[19px] sm:text-[20px] font-bold tabular mt-1 ${tile.cls}">${escapeHtml(tile.value)}</div>
         </div>
       `).join("");
       // Active Savings Plans list (owner-filtered)
@@ -3156,17 +3159,17 @@
       if (spMeta) spMeta.textContent = `${fmtEur(totalPlanRate)} / Monat · ${plans.length} ${plans.length === 1 ? "Sparplan" : "Sparpläne"}`;
       if (spList) {
         spList.innerHTML = plans.length === 0
-          ? `<div class="py-3 px-2 text-xs" style="color: var(--text-muted);">Keine Sparpläne für ${escapeHtml(mode)}</div>`
+          ? `<div class="py-3 px-2 text-[14px]" style="color: var(--text-secondary);">Keine Sparpläne für ${escapeHtml(mode)}</div>`
           : plans.map((a) => `
           <button type="button" class="surface-row w-full py-2.5 px-1 flex items-center justify-between gap-3 text-left" data-sp-asset="${a.id}">
             <div class="flex items-center gap-2.5 min-w-0">
               ${renderLogoBadge(a, "sm")}
               <div class="min-w-0">
-                <div class="text-sm font-medium truncate">${escapeHtml(a.name)}</div>
-                <div class="text-[11px] truncate mt-0.5" style="color: var(--text-muted);">${escapeHtml(a.depot)}</div>
+                <div class="text-[16px] font-semibold leading-snug truncate">${escapeHtml(a.name)}</div>
+                <div class="text-[13.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(a.depot)}</div>
               </div>
             </div>
-            <div class="text-sm font-semibold tabular shrink-0">${fmtEur(a.savingsRate)}/M</div>
+            <div class="text-[16px] font-bold tabular shrink-0">${fmtEur(a.savingsRate)}/M</div>
           </button>
         `).join("");
         spList.querySelectorAll("[data-sp-asset]").forEach((btn) => {
@@ -3180,17 +3183,17 @@
       const fixMetaEl = document.getElementById("fixkostenMeta");
       if (fixMetaEl) fixMetaEl.textContent = `${fmtEur(fixSum)} / Monat · ${filteredFix.length} ${filteredFix.length === 1 ? "Eintrag" : "Einträge"}`;
       document.getElementById("fixkostenList").innerHTML = filteredFix.length === 0
-        ? `<div class="py-3 px-2 text-xs" style="color: var(--text-muted);">Keine Fixkosten für ${escapeHtml(mode)}</div>`
+        ? `<div class="py-3 px-2 text-[14px]" style="color: var(--text-secondary);">Keine Fixkosten für ${escapeHtml(mode)}</div>`
         : filteredFix.map((f) => {
         const normOwn = normalizeOwnerKey_(f.owner);
-        const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
+        const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
         return `
         <button type="button" class="surface-row w-full py-3 px-2 flex items-center justify-between gap-3 text-left" data-fix-id="${f.id}" style="border-color: var(--border);">
           <div class="min-w-0">
-            <div class="text-sm font-medium truncate">${escapeHtml(f.name)}${ownerBadge}</div>
-            <div class="text-xs truncate mt-0.5" style="color: var(--text-muted);">${escapeHtml(f.category)} · ${escapeHtml(f.rhythm)}</div>
+            <div class="text-[16px] font-semibold leading-snug truncate">${escapeHtml(f.name)}${ownerBadge}</div>
+            <div class="text-[13.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(f.category)} · ${escapeHtml(f.rhythm)}</div>
           </div>
-          <div class="text-sm font-semibold tabular shrink-0">${f.monthly > 0 ? fmtEur(f.monthly) : "–"}</div>
+          <div class="text-[16px] font-bold tabular shrink-0">${f.monthly > 0 ? fmtEur(f.monthly) : "–"}</div>
         </button>
       `;
       }).join("");
@@ -3204,17 +3207,17 @@
       const insMetaEl = document.getElementById("versicherungenMeta");
       if (insMetaEl) insMetaEl.textContent = `${fmtEur(insSum)} / Monat · ${filteredIns.length} ${filteredIns.length === 1 ? "Vertrag" : "Verträge"}`;
       document.getElementById("versicherungenList").innerHTML = filteredIns.length === 0
-        ? `<div class="py-3 px-2 text-xs" style="color: var(--text-muted);">Keine Versicherungen für ${escapeHtml(mode)}</div>`
+        ? `<div class="py-3 px-2 text-[14px]" style="color: var(--text-secondary);">Keine Versicherungen für ${escapeHtml(mode)}</div>`
         : filteredIns.map((v) => {
         const normOwn = normalizeOwnerKey_(v.owner || v.insured);
-        const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
+        const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
         return `
         <button type="button" class="surface-row w-full py-3 px-2 flex items-center justify-between gap-3 text-left" data-ins-id="${v.id}" style="border-color: var(--border);">
           <div class="min-w-0">
-            <div class="text-sm font-medium truncate">${escapeHtml(v.name)}${ownerBadge}</div>
-            <div class="text-xs truncate mt-0.5" style="color: var(--text-muted);">${escapeHtml(v.provider)} · ${escapeHtml(v.insured)}</div>
+            <div class="text-[16px] font-semibold leading-snug truncate">${escapeHtml(v.name)}${ownerBadge}</div>
+            <div class="text-[13.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(v.provider)} · ${escapeHtml(v.insured)}</div>
           </div>
-          <div class="text-sm font-semibold tabular shrink-0">${v.monthly > 0 ? fmtEur(v.monthly) : "–"}</div>
+          <div class="text-[16px] font-bold tabular shrink-0">${v.monthly > 0 ? fmtEur(v.monthly) : "–"}</div>
         </button>
       `;
       }).join("");
@@ -3227,7 +3230,7 @@
       // Buchungen list (owner-filtered)
       document.getElementById("buchungenMeta").textContent = `${filteredBookings.length} ${filteredBookings.length === 1 ? "Eintrag" : "Einträge"} · lokal editierbar`;
       document.getElementById("buchungenList").innerHTML = filteredBookings.length === 0
-        ? `<div class="py-3 px-2 text-xs" style="color: var(--text-muted);">Keine Buchungen für ${escapeHtml(mode)}</div>`
+        ? `<div class="py-3 px-2 text-[14px]" style="color: var(--text-secondary);">Keine Buchungen für ${escapeHtml(mode)}</div>`
         : filteredBookings.map((b) => {
         const isInc = /^einnahme$/i.test(b.type);
         const isNeutral = /umbuchung|^fixkosten/i.test(b.type);
@@ -3235,15 +3238,15 @@
         const valCls = isInc ? "gain" : "";
         const valStyle = isNeutral ? "color: var(--text-secondary);" : "";
         const normOwn = normalizeOwnerKey_(b.owner);
-        const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
+        const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
         return `
           <div class="py-3 px-2 flex items-center justify-between gap-3" style="border-color: var(--border);">
             <button type="button" class="surface-row flex-1 min-w-0 text-left" data-booking-id="${b.id}">
-              <div class="text-sm font-medium truncate">${escapeHtml(b.desc)}${ownerBadge}</div>
-              <div class="text-xs truncate mt-0.5" style="color: var(--text-muted);">${escapeHtml(b.date)} · ${escapeHtml(b.category)}${isNeutral ? " · " + escapeHtml(b.type) : ""}${b.isLocal ? " · lokal" : ""}</div>
+              <div class="text-[16px] font-semibold leading-snug truncate">${escapeHtml(b.desc)}${ownerBadge}</div>
+              <div class="text-[13.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(b.date)} · ${escapeHtml(b.category)}${isNeutral ? " · " + escapeHtml(b.type) : ""}${b.isLocal ? " · lokal" : ""}</div>
             </button>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm font-semibold tabular ${valCls}" style="${valStyle}">${sign}${fmtEur(b.amount)}</span>
+              <span class="text-[16px] font-bold tabular ${valCls}" style="${valStyle}">${sign}${fmtEur(b.amount)}</span>
               <button type="button" class="p-1.5 rounded-full" data-del-booking="${b.id}" aria-label="Buchung löschen" style="color: var(--text-muted);">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
               </button>
@@ -3266,34 +3269,34 @@
       // Steuern & Rücklagen
       document.getElementById("steuernList").innerHTML = `
         <div class="p-3 rounded-xl" style="background-color: var(--surface-elevated); border: 1px solid var(--border);">
-          <div class="text-xs font-semibold mb-1">Steuer-Eckdaten (Ehepaar)</div>
-          <div class="text-xs space-y-1" style="color: var(--text-secondary);">
+          <div class="text-[14.5px] font-bold mb-1.5">Steuer-Eckdaten (Ehepaar)</div>
+          <div class="text-[14px] space-y-1.5" style="color: var(--text-secondary);">
             <div class="flex justify-between"><span>Veranlagung</span><span class="font-medium" style="color: var(--text);">Zusammenveranlagung</span></div>
             <div class="flex justify-between"><span>Steuerklassen</span><span class="font-medium tabular" style="color: var(--text);">4 / 4 · 2 Kinder</span></div>
             <div class="flex justify-between"><span>Sparer-Pauschbetrag frei</span><span class="font-medium tabular gain">2.000,00 €</span></div>
           </div>
         </div>
         <div class="pt-1">
-          <div class="text-[11px] uppercase tracking-wide font-semibold px-2 pb-1.5" style="color: var(--text-muted);">Rücklagen-Töpfe (noch leer im Sheet)</div>
+          <div class="text-[13px] uppercase tracking-wide font-semibold px-2 pb-1.5" style="color: var(--text-secondary);">Rücklagen-Töpfe (noch leer im Sheet)</div>
           <div class="clean-divider">
             ${RESERVES.map((r) => `
-              <div class="py-2.5 px-2 flex items-center justify-between text-sm">
+              <div class="py-2.5 px-2 flex items-center justify-between text-[15.5px]">
                 <span class="truncate pr-2">${escapeHtml(r.name)}</span>
-                <span class="tabular text-xs shrink-0" style="color: var(--text-muted);">0,00 €</span>
+                <span class="tabular text-[14px] shrink-0" style="color: var(--text-secondary);">0,00 €</span>
               </div>
             `).join("")}
           </div>
         </div>
         <div class="pt-1">
-          <div class="text-[11px] uppercase tracking-wide font-semibold px-2 pb-1.5" style="color: var(--text-muted);">Freistellungsaufträge</div>
+          <div class="text-[13px] uppercase tracking-wide font-semibold px-2 pb-1.5" style="color: var(--text-secondary);">Freistellungsaufträge</div>
           <div class="clean-divider">
             ${TAX_ALLOWANCES.map((a) => `
-              <div class="py-2.5 px-2 flex items-center justify-between text-sm">
+              <div class="py-2.5 px-2 flex items-center justify-between text-[15.5px]">
                 <div class="min-w-0">
                   <div class="truncate">${escapeHtml(a.broker)}</div>
                   <div class="text-[11px]" style="color: var(--text-muted);">${escapeHtml(a.owner)}${a.note ? " · " + escapeHtml(a.note) : ""}</div>
                 </div>
-                <span class="tabular text-xs shrink-0" style="color: var(--text-muted);">0,00 €</span>
+                <span class="tabular text-[14px] shrink-0" style="color: var(--text-secondary);">0,00 €</span>
               </div>
             `).join("")}
           </div>
@@ -3620,7 +3623,7 @@
       });
       if (subEl) subEl.textContent = `${byDepot.size} ${byDepot.size === 1 ? "Plattform" : "Plattformen"} · ${vis.length} Pos.`;
       if (vis.length === 0) {
-        wrap.innerHTML = `<div class="surface-card p-6 text-center text-xs" style="color: var(--text-muted);">Für ${escapeHtml(mode)} sind aktuell keine Positionen hinterlegt.</div>`;
+        wrap.innerHTML = `<div class="surface-card p-6 text-center text-[14px]" style="color: var(--text-muted);">Für ${escapeHtml(mode)} sind aktuell keine Positionen hinterlegt.</div>`;
         return;
       }
       const htmlParts = [];
@@ -3647,7 +3650,7 @@
               ? `<span class="${e.gainKnown >= 0 ? "gain" : "loss"}">${fmtEurSigned(e.gainKnown)}</span>`
               : `<span style="color: var(--text-muted);">ohne Einstand</span>`;
           const headerPctHtml = hasGain
-            ? `<div class="text-[11px] font-semibold tabular ${e.gainKnown >= 0 ? "gain" : "loss"}" data-bank-head-pct="1">${fmtPct(retPct)}</div>`
+            ? `<div class="text-[13px] font-semibold tabular ${e.gainKnown >= 0 ? "gain" : "loss"}" data-bank-head-pct="1">${fmtPct(retPct)}</div>`
             : "";
           const sortedItems = e.items.slice().sort((a, b) => getEffectiveAssetValue(b) - getEffectiveAssetValue(a));
           const posRows = sortedItems.map((a) => {
@@ -3661,8 +3664,8 @@
               : `${escapeHtml(a.category)}${a.owner ? " · " + escapeHtml(a.owner) : ""}`;
             const rowValMain = pc ? `${fmtEur(pc.monthlyGuaranteed)}/M` : fmtEur(ev);
             const rowValSub = pc
-              ? `<div class="text-[11px] tabular" style="color: var(--text-muted);">${pc.monthlyProjected ? "hochg. " + fmtEur(pc.monthlyProjected) + "/M" : "garantiert"}</div>`
-              : (hasG ? `<div class="text-[11px] font-semibold ${gVal >= 0 ? "gain" : "loss"}" data-bank-pos-pct="1">${fmtPct(gPct)}</div>` : "");
+              ? `<div class="text-[13px] tabular" style="color: var(--text-secondary);">${pc.monthlyProjected ? "hochg. " + fmtEur(pc.monthlyProjected) + "/M" : "garantiert"}</div>`
+              : (hasG ? `<div class="text-[13px] font-semibold ${gVal >= 0 ? "gain" : "loss"}" data-bank-pos-pct="1">${fmtPct(gPct)}</div>` : "");
             return `
               <button type="button" class="surface-row w-full py-2 px-1 flex items-center justify-between gap-2.5 text-left" data-bank-asset="${escapeHtml(a.id)}">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -3673,7 +3676,7 @@
                   </div>
                 </div>
                 <div class="text-right tabular shrink-0">
-                  <div class="text-sm font-semibold">${rowValMain}</div>
+                  <div class="text-[16.5px] font-bold">${rowValMain}</div>
                   ${rowValSub}
                 </div>
               </button>
@@ -3693,7 +3696,7 @@
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <div class="text-right tabular leading-tight">
-                    <div class="text-sm font-bold">${fmtEur(e.value)}</div>
+                    <div class="text-[16.5px] font-bold">${fmtEur(e.value)}</div>
                     ${headerPctHtml}
                   </div>
                   <span class="count-badge">${e.items.length}</span>
@@ -3709,8 +3712,8 @@
         htmlParts.push(`
           <div class="space-y-2.5">
             <div class="flex items-center justify-between px-0.5">
-              <h2 class="text-xs font-semibold uppercase tracking-wide" style="color: var(--text-muted);">${escapeHtml(grp.label)}</h2>
-              <span class="text-xs font-medium tabular" style="color: var(--text-secondary);">${fmtEur(grpTotal)} · ${fmtPct(grpShare, false)}</span>
+              <h2 class="text-[14px] font-bold uppercase tracking-wide" style="color: var(--text-secondary);">${escapeHtml(grp.label)}</h2>
+              <span class="text-[14px] font-semibold tabular" style="color: var(--text-secondary);">${fmtEur(grpTotal)} · ${fmtPct(grpShare, false)}</span>
             </div>
             <div class="space-y-3">${cards}</div>
           </div>
@@ -4007,7 +4010,7 @@
         : `${matches.length} von ${index.length}`;
       const wrap = document.getElementById("searchResults");
       if (matches.length === 0) {
-        wrap.innerHTML = `<div class="py-12 text-center text-sm" style="color: var(--text-muted);">Keine Treffer</div>`;
+        wrap.innerHTML = `<div class="py-12 text-center text-[15.5px]" style="color: var(--text-muted);">Keine Treffer</div>`;
         return;
       }
       wrap.innerHTML = matches.map((m, i) => `
@@ -4016,11 +4019,11 @@
             ${m.asset ? renderLogoBadge(m.asset, "sm") : `<span class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-1 rounded shrink-0" style="background-color: var(--surface-elevated); color: var(--text-secondary);">${escapeHtml(m.kind.slice(0, 6))}</span>`}
             <div class="min-w-0">
               <div class="text-[16.5px] font-bold leading-snug truncate">${escapeHtml(m.title)}</div>
-              <div class="text-xs truncate mt-0.5" style="color: var(--text-muted);">${escapeHtml(m.sub)}</div>
+              <div class="text-[14px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(m.sub)}</div>
             </div>
           </div>
           <div class="text-right shrink-0 tabular">
-            <div class="text-sm font-semibold">${escapeHtml(m.value)}</div>
+            <div class="text-[16.5px] font-bold">${escapeHtml(m.value)}</div>
             ${m.asset ? `<button type="button" class="perf-pill ${m.cls} mt-1" data-toggle-perf="1" title="Metrik wählen">${escapeHtml(formatPerfValue(m.asset.returnPct, m.asset.gain))}</button>` : ""}
           </div>
         </div>
@@ -4066,9 +4069,9 @@
     }
     function detailRow(label, value, cls = "") {
       return `
-        <div class="flex items-center justify-between py-2.5 text-sm" style="border-bottom: 1px solid var(--border);">
+        <div class="flex items-center justify-between py-3 text-[15.5px]" style="border-bottom: 1px solid var(--border);">
           <span style="color: var(--text-secondary);">${escapeHtml(label)}</span>
-          <span class="font-medium tabular text-right ${cls}">${escapeHtml(value)}</span>
+          <span class="font-semibold tabular text-right ${cls}">${escapeHtml(value)}</span>
         </div>
       `;
     }
@@ -4429,12 +4432,12 @@
             ${renderLogoBadge(a, "lg")}
             <div class="min-w-0">
               <div class="text-lg font-bold tracking-tight leading-tight">${escapeHtml(a.name)}</div>
-              <div class="text-xs mt-0.5" style="color: var(--text-muted);">${escapeHtml(a.category)} · ${escapeHtml(a.depot)}${_isCryptoDetail ? " · 24/7" : ""}</div>
+              <div class="text-[14px] mt-0.5" style="color: var(--text-secondary);">${escapeHtml(a.category)} · ${escapeHtml(a.depot)}${_isCryptoDetail ? " · 24/7" : ""}</div>
             </div>
           </div>
           <div class="mb-1">
             <div id="assetDetailPrice" class="text-3xl font-bold tabular">${fmtAssetUnitPrice_(_detailUnitPrice)}</div>
-            <div id="assetDetailDelta" class="text-xs font-medium tabular mt-1">${_initDeltaHtml}</div>
+            <div id="assetDetailDelta" class="text-[15px] font-semibold tabular mt-1">${_initDeltaHtml}</div>
           </div>
           <div class="asset-chart-wrap" id="assetChartBox">${buildAssetChartSvgMarkup_(null, a.price)}</div>
           <div class="asset-chart-badge" id="assetChartBadge">Live-Verlauf in Apps Script</div>
@@ -4458,7 +4461,7 @@
             ${a.savingsRate > 0 ? detailRow("Monatliche Sparrate", fmtEur(a.savingsRate)) : ""}
             ${a.ticker && a.ticker !== "CASH" ? detailRow("WKN / Ticker", a.ticker) : ""}
           </div>
-          ${a.note ? `<p class="text-xs mt-4 leading-relaxed" style="color: var(--text-muted);">${escapeHtml(a.note)}</p>` : ""}
+          ${a.note ? `<p class="text-[13.5px] mt-4 leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(a.note)}</p>` : ""}
         `);
         selectAssetChartRange("1M");
         return;
@@ -4468,12 +4471,12 @@
           ${renderLogoBadge(a, "lg")}
           <div class="min-w-0">
             <div class="text-lg font-bold tracking-tight leading-tight">${escapeHtml(a.name)}</div>
-            <div class="text-xs mt-0.5" style="color: var(--text-muted);">${escapeHtml(a.category)} · ${escapeHtml(a.depot)}</div>
+            <div class="text-[14px] mt-0.5" style="color: var(--text-secondary);">${escapeHtml(a.category)} · ${escapeHtml(a.depot)}</div>
           </div>
         </div>
         <div class="mb-4">
           <div class="text-3xl font-bold tabular">${fmtEur(val)}</div>
-          <div class="text-sm font-medium tabular mt-1 ${gainCls}">
+          <div class="text-[15px] font-semibold tabular mt-1 ${gainCls}">
             ${a.gain === null ? "Kein Einstand hinterlegt" : `${fmtEurSigned(a.gain)} (${fmtPct(a.returnPct)})`}
           </div>
         </div>
@@ -4486,7 +4489,7 @@
           ${a.savingsRate > 0 ? detailRow("Monatliche Sparrate", fmtEur(a.savingsRate)) : ""}
           ${a.ticker && a.ticker !== "CASH" ? detailRow("WKN / Ticker", a.ticker) : ""}
         </div>
-        ${a.note ? `<p class="text-xs mt-4 leading-relaxed" style="color: var(--text-muted);">${escapeHtml(a.note)}</p>` : ""}
+        ${a.note ? `<p class="text-[13.5px] mt-4 leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(a.note)}</p>` : ""}
       `);
     }
     function openFixedCostDetail(f) {
@@ -4494,7 +4497,7 @@
         <div class="flex items-start justify-between gap-3 mb-4">
           <div>
             <div class="text-lg font-bold tracking-tight">${escapeHtml(f.name)}</div>
-            <div class="text-xs mt-0.5" style="color: var(--text-muted);">Fixkosten &amp; Abos · ${escapeHtml(f.category)}</div>
+            <div class="text-[14px] mt-0.5" style="color: var(--text-secondary);">Fixkosten &amp; Abos · ${escapeHtml(f.category)}</div>
           </div>
         </div>
         <div>
@@ -4513,7 +4516,7 @@
         <div class="flex items-start justify-between gap-3 mb-4">
           <div>
             <div class="text-lg font-bold tracking-tight">${escapeHtml(v.name)}</div>
-            <div class="text-xs mt-0.5" style="color: var(--text-muted);">Versicherung · ${escapeHtml(v.provider)}</div>
+            <div class="text-[14px] mt-0.5" style="color: var(--text-secondary);">Versicherung · ${escapeHtml(v.provider)}</div>
           </div>
         </div>
         <div>
@@ -4524,7 +4527,7 @@
           ${detailRow("Zahlungsrhythmus", v.rhythm)}
           ${v.notice ? detailRow("Frist / Verlängerung", v.notice) : ""}
         </div>
-        ${v.note ? `<p class="text-xs mt-4 leading-relaxed" style="color: var(--text-muted);">${escapeHtml(v.note)}</p>` : ""}
+        ${v.note ? `<p class="text-[13.5px] mt-4 leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(v.note)}</p>` : ""}
       `);
     }
     function openBookingDetail(b) {
@@ -4533,7 +4536,7 @@
         <div class="flex items-start justify-between gap-3 mb-4">
           <div>
             <div class="text-lg font-bold tracking-tight">${escapeHtml(b.desc)}</div>
-            <div class="text-xs mt-0.5" style="color: var(--text-muted);">Buchung · ${escapeHtml(b.type)}</div>
+            <div class="text-[14px] mt-0.5" style="color: var(--text-secondary);">Buchung · ${escapeHtml(b.type)}</div>
           </div>
         </div>
         <div class="text-3xl font-bold tabular mb-4 ${isInc ? "gain" : ""}">${isInc ? "+" : "-"}${fmtEur(b.amount)}</div>
@@ -5335,4 +5338,4 @@
   </script>
 </body>
 </html>
-"index.html" wird angezeigt. 
+"index.html" wird angezeigt.

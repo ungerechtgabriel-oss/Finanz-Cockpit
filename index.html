@@ -397,6 +397,37 @@
       height: 188px;
       overflow: visible;
     }
+    .fc-skeleton {
+      display: inline-block;
+      height: 1em;
+      border-radius: 6px;
+      background: linear-gradient(90deg, rgba(148,163,184,0.14) 25%, rgba(148,163,184,0.28) 50%, rgba(148,163,184,0.14) 75%);
+      background-size: 200% 100%;
+      animation: fcPulse 1.4s ease-in-out infinite;
+      vertical-align: middle;
+    }
+    @keyframes fcPulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .metric-option-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 4px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      text-align: left;
+      transition: opacity 120ms ease, transform 120ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .metric-option-row:active { opacity: 0.6; transform: scale(0.99); }
+    .metric-option-row + .metric-option-row { border-top: 1px solid rgba(255,255,255,0.06); }
     .portfolio-chart-shimmer {
       animation: chartPulse 1.2s ease-in-out infinite;
     }
@@ -1362,6 +1393,15 @@
       </div>
     </div>
 
+    <!-- Trade-Republic-Style Metrik Bottom Sheet -->
+    <div id="metricSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="metricSheetTitle">
+      <div class="sheet-panel pb-7">
+        <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
+        <h3 id="metricSheetTitle" class="text-[22px] font-bold tracking-tight mb-3 mt-1">Metrik</h3>
+        <div id="metricSheetOptions" class="flex flex-col"></div>
+      </div>
+    </div>
+
     <!-- Android Pixel-style Swipe-Back Edge Indicator -->
     <div id="swipeBackIndicator" class="swipe-back-indicator from-right" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1482,6 +1522,59 @@
     // =========================================================================
     // STATE (persisted safely in localStorage)
     // =========================================================================
+    const FC_CACHE_DASH_KEY = "fc_cache_dashboard_v1";
+    const FC_CACHE_TS_KEY = "fc_cache_ts";
+    const FC_CACHE_PCHART_KEY = "fc_cache_portfolio_charts_v1";
+    const FC_CACHE_ACHART_KEY = "fc_cache_asset_charts_v1";
+    const FC_CACHE_CHART_MAX = 25;
+    let isHydratedData = false;
+    let isFetchingDashboard = false;
+
+    function fcReadJson_(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+    function fcWriteJson_(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+    function fcTrimCacheObj_(obj, maxKeys) {
+      const keys = Object.keys(obj || {});
+      if (keys.length <= maxKeys) return obj;
+      const keep = keys.slice(keys.length - maxKeys);
+      const out = {};
+      keep.forEach((k) => { out[k] = obj[k]; });
+      return out;
+    }
+    function fcPersistChartCache_(obj, key) {
+      try {
+        const trimmed = fcTrimCacheObj_(obj, FC_CACHE_CHART_MAX);
+        localStorage.setItem(key, JSON.stringify(trimmed));
+      } catch (e) {}
+    }
+    function fcClearAllCaches_() {
+      try {
+        localStorage.removeItem(FC_CACHE_DASH_KEY);
+        localStorage.removeItem(FC_CACHE_TS_KEY);
+        localStorage.removeItem(FC_CACHE_PCHART_KEY);
+        localStorage.removeItem(FC_CACHE_ACHART_KEY);
+      } catch (e) {}
+      Object.keys(portfolioChartCache || {}).forEach((k) => delete portfolioChartCache[k]);
+      Object.keys(assetChartCache || {}).forEach((k) => delete assetChartCache[k]);
+      ASSETS.length = 0;
+      FIXED_COSTS.length = 0;
+      INSURANCES.length = 0;
+      RESERVES.length = 0;
+      TAX_ALLOWANCES.length = 0;
+      LIABILITIES.length = 0;
+      isHydratedData = false;
+    }
+    function fcFormatTime_(ts) {
+      try { return new Date(ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
+      catch (e) { return ""; }
+    }
+
     const STORAGE_KEY = "ff_neobroker_state_v2";
 
     function loadState() {
@@ -1532,6 +1625,50 @@
     let allocationChart = null;
     let verlaufChart = null;
     let focusedCategory = null;
+    let isClosingFromPopstate = false;
+    let suppressNextPopstate = false;
+    let fcHistoryReady = false;
+
+    function fcHasHistory_() {
+      return typeof window !== "undefined" && window.history && typeof window.history.pushState === "function";
+    }
+    function fcEnsureBaseHistory_(tab) {
+      if (!fcHasHistory_() || fcHistoryReady) return;
+      fcHistoryReady = true;
+      try {
+        if (!window.history.state || !window.history.state.fcType) {
+          window.history.replaceState({ fcType: "tab", tab: tab || "portfolio" }, "");
+        }
+      } catch (e) {}
+    }
+    function fcPushTabHistory_(tab) {
+      if (!fcHasHistory_()) return;
+      fcEnsureBaseHistory_(tab);
+      try {
+        const cur = window.history.state;
+        if (cur && cur.fcType === "tab" && cur.tab === tab) return;
+        window.history.pushState({ fcType: "tab", tab: tab }, "");
+      } catch (e) {}
+    }
+    function fcPushSheetHistory_(sheetName) {
+      if (!fcHasHistory_()) return;
+      fcEnsureBaseHistory_(state.activeTab || "portfolio");
+      try {
+        const cur = window.history.state;
+        if (cur && cur.fcType === "sheet" && cur.sheet === sheetName) return;
+        window.history.pushState({ fcType: "sheet", sheet: sheetName }, "");
+      } catch (e) {}
+    }
+    function fcPopSheetHistoryIfTop_(sheetName) {
+      if (!fcHasHistory_() || isClosingFromPopstate) return;
+      try {
+        const cur = window.history.state;
+        if (cur && cur.fcType === "sheet" && (!sheetName || cur.sheet === sheetName)) {
+          suppressNextPopstate = true;
+          window.history.back();
+        }
+      } catch (e) {}
+    }
     let bookingTypeSelection = "Ausgabe";
 
     // =========================================================================
@@ -1738,12 +1875,80 @@
       return returnPct === null || returnPct === undefined || Number.isNaN(Number(returnPct)) ? "–" : fmtPct(returnPct);
     };
 
-    const togglePerfMode = (e) => {
-      if (e) e.stopPropagation();
-      state.perfMode = state.perfMode === "eur" ? "pct" : "eur";
+    const METRIC_MODE_KEY = "fc_metric_mode_v1";
+    const METRIC_OPTIONS = [
+      { key: "total_pct", label: "Seit Kauf relativ" },
+      { key: "total_eur", label: "Seit Kauf absolut" },
+      { key: "day_pct",   label: "Tagestrend relativ" },
+      { key: "day_eur",   label: "Tagestrend absolut" }
+    ];
+    const VALID_METRIC_KEYS = METRIC_OPTIONS.map((o) => o.key);
+
+    function getMetricMode_() {
+      try {
+        const saved = localStorage.getItem(METRIC_MODE_KEY);
+        if (saved && VALID_METRIC_KEYS.includes(saved)) return saved;
+      } catch (e) {}
+      return "day_pct";
+    }
+    let metricMode = getMetricMode_();
+
+    function setMetricMode_(key) {
+      if (!VALID_METRIC_KEYS.includes(key)) return;
+      metricMode = key;
+      try { localStorage.setItem(METRIC_MODE_KEY, key); } catch (e) {}
+      // Keep legacy state.perfMode aligned for non-TR categories if needed
+      state.perfMode = (key === "total_eur" || key === "day_eur") ? "eur" : "pct";
       saveState();
+      closeMetricSheet();
       renderPositionsList();
       if (state.activeTab === "suche") renderSearchResults();
+    }
+
+    function renderMetricSheetOptions_() {
+      const host = document.getElementById("metricSheetOptions");
+      if (!host) return;
+      host.innerHTML = METRIC_OPTIONS.map((o) => {
+        const active = metricMode === o.key;
+        const checkSvg = active
+          ? `<svg class="w-5 h-5 shrink-0" style="color: var(--text-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+          : "";
+        return `<button type="button" class="metric-option-row" data-metric-choice="${o.key}" aria-pressed="${active ? "true" : "false"}"><span>${o.label}</span>${checkSvg}</button>`;
+      }).join("");
+      host.querySelectorAll("[data-metric-choice]").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          setMetricMode_(btn.dataset.metricChoice);
+        });
+      });
+    }
+
+    function openMetricSheet() {
+      const backdrop = document.getElementById("metricSheet");
+      if (!backdrop) return;
+      renderMetricSheetOptions_();
+      const panel = backdrop.querySelector(".sheet-panel");
+      resetSheetDragState_(backdrop);
+      if (panel) panel.scrollTop = 0;
+      const wasOpen = backdrop.classList.contains("open");
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+      if (!wasOpen) fcPushSheetHistory_("metric");
+    }
+
+    function closeMetricSheet(opts) {
+      const backdrop = document.getElementById("metricSheet");
+      if (!backdrop) return;
+      const wasOpen = backdrop.classList.contains("open");
+      resetSheetDragState_(backdrop);
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+      if (wasOpen && !(opts && opts.fromPopstate)) fcPopSheetHistoryIfTop_("metric");
+    }
+
+    const togglePerfMode = (e) => {
+      if (e) e.stopPropagation();
+      openMetricSheet();
     };
 
     const fmtShares = (v) => {
@@ -1790,6 +1995,9 @@
           tabHistory.push(prevTab);
           if (tabHistory.length > 20) tabHistory.shift();
         }
+      }
+      if (!opts.fromPopstate && !opts.skipHistory && prevTab !== tab) {
+        fcPushTabHistory_(tab);
       }
       state.activeTab = tab;
       validTabs.forEach((t) => {
@@ -1926,18 +2134,29 @@
         reBtn.style.borderColor = includeImmo ? "rgba(46, 125, 50, 0.5)" : "var(--border)";
       }
 
+      const isInitialLoading = !isHydratedData && ASSETS.length === 0;
       const labelPrefix = includeImmo ? "Nettovermögen" : "Gesamtvermögen";
-      document.getElementById("portfolioHeroLabel").textContent = labelPrefix;
-      document.getElementById("portfolioHeroValue").textContent = fmtEur(displayVal);
+      const heroLabelEl = document.getElementById("portfolioHeroLabel");
+      const heroValEl = document.getElementById("portfolioHeroValue");
+      const perfEl = document.getElementById("portfolioHeroPerf");
+      if (isInitialLoading) {
+        heroLabelEl.textContent = labelPrefix;
+        heroValEl.innerHTML = `<span class="fc-skeleton" style="width: 170px; height: 34px;"></span>`;
+        perfEl.className = "mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium tabular neutral";
+        perfEl.innerHTML = `<span class="font-normal" style="color: var(--text-muted);">Lade …</span>`;
+        renderPortfolioCategoryPills();
+        return;
+      }
+      heroLabelEl.textContent = labelPrefix;
+      heroValEl.textContent = fmtEur(displayVal);
 
       renderPortfolioCategoryPills();
       const activePCat = state.portfolioCategory || "Gesamt";
       const catStats = getPortfolioCategoryStats(activePCat);
       if (activePCat !== "Gesamt") {
-        document.getElementById("portfolioHeroLabel").textContent = activePCat;
-        document.getElementById("portfolioHeroValue").textContent = fmtEur(catStats.value);
+        heroLabelEl.textContent = activePCat;
+        heroValEl.textContent = fmtEur(catStats.value);
       }
-      const perfEl = document.getElementById("portfolioHeroPerf");
       const displayStats = activePCat === "Gesamt" ? stats : catStats;
       if (displayStats.count === 0) {
         perfEl.className = "mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium tabular neutral";
@@ -2162,17 +2381,26 @@
       return { eur, pct };
     }
 
-    function formatDayChangeDisplay_(dayPct, dayEur) {
-      const mode = state.perfMode === "eur" ? "eur" : "pct";
-      const val = mode === "eur" ? dayEur : dayPct;
-      if (val === null || val === undefined || !isFinite(Number(val))) {
+    function formatMetricDisplay_(modeKey, dayPct, dayEur, totalPct, totalEur) {
+      const k = VALID_METRIC_KEYS.includes(modeKey) ? modeKey : "day_pct";
+      let raw = null;
+      const isEur = (k === "day_eur" || k === "total_eur");
+      if (k === "day_pct") raw = dayPct;
+      else if (k === "day_eur") raw = dayEur;
+      else if (k === "total_pct") raw = totalPct;
+      else if (k === "total_eur") raw = totalEur;
+      if (raw === null || raw === undefined || !isFinite(Number(raw))) {
         return { cls: "neutral", html: "—" };
       }
-      const n = Number(val);
+      const n = Number(raw);
       const cls = n > 0 ? "gain" : n < 0 ? "loss" : "neutral";
       const tri = n > 0 ? '<span class="text-[10px]">▲</span>' : n < 0 ? '<span class="text-[10px]">▼</span>' : "";
-      const txt = mode === "eur" ? fmtEurSigned(n) : fmtPct(n);
+      const txt = isEur ? fmtEurSigned(n) : fmtPct(n);
       return { cls, html: `${tri}${tri ? " " : ""}${txt}` };
+    }
+
+    function formatDayChangeDisplay_(dayPct, dayEur, totalPct, totalEur) {
+      return formatMetricDisplay_(metricMode, dayPct, dayEur, totalPct, totalEur);
     }
 
     function getCategoryAggregates() {
@@ -2400,6 +2628,15 @@
       const visibleCount = getVisibleAssets().length;
       const mode = state.ownerFilter || "Gesamt";
       if (visibleCount === 0) {
+        if (!isHydratedData && ASSETS.length === 0) {
+          wrap.innerHTML = `
+            <div class="surface-card px-5 py-5 space-y-3">
+              <div class="flex items-center justify-between"><span class="fc-skeleton" style="width: 110px; height: 16px;"></span><span class="fc-skeleton" style="width: 85px; height: 16px;"></span></div>
+              <div class="flex items-center justify-between"><span class="fc-skeleton" style="width: 140px; height: 14px;"></span><span class="fc-skeleton" style="width: 65px; height: 14px;"></span></div>
+              <div class="flex items-center justify-between"><span class="fc-skeleton" style="width: 125px; height: 14px;"></span><span class="fc-skeleton" style="width: 72px; height: 14px;"></span></div>
+            </div>`;
+          return;
+        }
         wrap.innerHTML = `
           <div class="surface-card px-5 py-6 text-center">
             <div class="text-sm font-medium" style="color: var(--text-muted);">Keine Positionen</div>
@@ -2424,7 +2661,7 @@
         const immoLoanTotal = immoLoans.reduce((s, l) => s + (Number(l.balance) || 0), 0);
         const immoNetEquity = g.value - immoLoanTotal;
         const isTrDayCat = TR_DAY_CATS.includes(g.cat);
-        const catDay = isTrDayCat ? formatDayChangeDisplay_(g.dayPct, g.dayEur) : null;
+        const catDay = isTrDayCat ? formatDayChangeDisplay_(g.dayPct, g.dayEur, g.returnPct, g.gain) : null;
         const headerSubHtml = isTrDayCat
           ? fmtEur(g.value)
           : showPensionsHere
@@ -2444,7 +2681,7 @@
                 const val = a.id === "a5" ? a.value + state.localCashDelta : a.value;
                 if (isTrDayCat) {
                   const dc = getAssetDayChange_(a);
-                  const dDisp = formatDayChangeDisplay_(dc.pct, dc.eur);
+                  const dDisp = formatDayChangeDisplay_(dc.pct, dc.eur, a.returnPct, a.gain);
                   return `
                     <div role="button" tabindex="0" class="surface-row w-full py-2.5 px-1 flex items-center justify-between gap-2.5 text-left cursor-pointer" data-asset-id="${a.id}">
                       <div class="flex items-center gap-2.5 min-w-0">
@@ -2455,7 +2692,7 @@
                         </div>
                       </div>
                       <div class="text-right shrink-0 tabular">
-                        <button type="button" class="day-delta-btn ${dDisp.cls}" data-toggle-perf="1" title="Zwischen % und € wechseln">${dDisp.html}</button>
+                        <button type="button" class="day-delta-btn ${dDisp.cls}" data-toggle-perf="1" title="Metrik wählen">${dDisp.html}</button>
                       </div>
                     </div>
                   `;
@@ -2476,7 +2713,7 @@
                     </div>
                     <div class="text-right shrink-0 tabular">
                       <div class="text-[14px] font-semibold">${fmtEur(val)}</div>
-                      <button type="button" class="perf-pill ${aRetCls} mt-1" data-toggle-perf="1" title="Zwischen % und € wechseln">${aRetLabel}</button>
+                      <button type="button" class="perf-pill ${aRetCls} mt-1" data-toggle-perf="1" title="Metrik wählen">${aRetLabel}</button>
                     </div>
                   </div>
                 `;
@@ -2527,12 +2764,12 @@
               <div class="flex items-center gap-2.5 shrink-0">
                 ${isTrDayCat ? `
                 <div class="text-right tabular">
-                  <button type="button" class="day-delta-btn day-delta-btn-lg ${catDay.cls}" data-toggle-perf="1" title="Zwischen % und € wechseln">${catDay.html}</button>
+                  <button type="button" class="day-delta-btn day-delta-btn-lg ${catDay.cls}" data-toggle-perf="1" title="Metrik wählen">${catDay.html}</button>
                 </div>
                 ` : `
                 <div class="text-right tabular">
                   <div class="text-[15px] font-bold">${fmtEur(g.value)}</div>
-                  <button type="button" class="perf-pill ${retClass} mt-1" data-toggle-perf="1" title="Zwischen % und € wechseln">${retText}</button>
+                  <button type="button" class="perf-pill ${retClass} mt-1" data-toggle-perf="1" title="Metrik wählen">${retText}</button>
                 </div>
                 `}
                 <span class="count-badge">${displayCount}</span>
@@ -2666,7 +2903,7 @@
       };
     }
 
-    const portfolioChartCache = {};
+    const portfolioChartCache = fcReadJson_(FC_CACHE_PCHART_KEY) || {};
     let activePortfolioRequestKey = "";
 
     function fmtPortfolioAxisVal_(v) {
@@ -2944,6 +3181,22 @@
 
       if (portfolioChartCache[cacheKey]) {
         applyPortfolioChartSeries_(portfolioChartCache[cacheKey], ctx, false);
+        const _cachedTs = Number(portfolioChartCache[cacheKey]._cachedAt || 0);
+        const _hasGasBg = typeof google !== "undefined" && google.script && google.script.run && typeof google.script.run.getPortfolioChartHistory === "function";
+        if (!_hasGasBg || (Date.now() - _cachedTs) < 120000) return;
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.supported) {
+              res._cachedAt = Date.now();
+              portfolioChartCache[cacheKey] = res;
+              fcPersistChartCache_(portfolioChartCache, FC_CACHE_PCHART_KEY);
+              if (activePortfolioRequestKey === cacheKey) {
+                applyPortfolioChartSeries_(res, getPortfolioLiveContext_(), false);
+              }
+            }
+          })
+          .withFailureHandler(() => {})
+          .getPortfolioChartHistory(ctx.mode, ctx.tfNorm, ctx.activePCat, includeImmo);
         return;
       }
 
@@ -2979,7 +3232,7 @@
 
       google.script.run
         .withSuccessHandler((res) => {
-          if (res && res.supported) portfolioChartCache[cacheKey] = res;
+          if (res && res.supported) { res._cachedAt = Date.now(); portfolioChartCache[cacheKey] = res; fcPersistChartCache_(portfolioChartCache, FC_CACHE_PCHART_KEY); }
           if (activePortfolioRequestKey !== cacheKey) return;
           applyPortfolioChartSeries_(res, getPortfolioLiveContext_(), false);
         })
@@ -3944,7 +4197,7 @@
           </div>
           <div class="text-right shrink-0 tabular">
             <div class="text-sm font-semibold">${escapeHtml(m.value)}</div>
-            ${m.asset ? `<button type="button" class="perf-pill ${m.cls} mt-1" data-toggle-perf="1" title="Zwischen % und € wechseln">${escapeHtml(formatPerfValue(m.asset.returnPct, m.asset.gain))}</button>` : ""}
+            ${m.asset ? `<button type="button" class="perf-pill ${m.cls} mt-1" data-toggle-perf="1" title="Metrik wählen">${escapeHtml(formatPerfValue(m.asset.returnPct, m.asset.gain))}</button>` : ""}
           </div>
         </div>
       `).join("");
@@ -3978,15 +4231,19 @@
       const panel = backdrop.querySelector(".sheet-panel");
       resetSheetDragState_(backdrop);
       if (panel) panel.scrollTop = 0;
+      const wasOpen = backdrop.classList.contains("open");
       backdrop.classList.add("open");
       backdrop.setAttribute("aria-hidden", "false");
+      if (!wasOpen) fcPushSheetHistory_("detail");
     }
 
-    function closeDetailSheet() {
+    function closeDetailSheet(opts) {
       const backdrop = document.getElementById("detailSheet");
+      const wasOpen = backdrop.classList.contains("open");
       resetSheetDragState_(backdrop);
       backdrop.classList.remove("open");
       backdrop.setAttribute("aria-hidden", "true");
+      if (wasOpen && !(opts && opts.fromPopstate)) fcPopSheetHistoryIfTop_("detail");
     }
 
     function detailRow(label, value, cls = "") {
@@ -3999,7 +4256,7 @@
     }
 
     const ASSET_CHART_RANGES = ["1T", "1W", "1M", "6M", "1J", "5J", "Max"];
-    const assetChartCache = {};
+    const assetChartCache = fcReadJson_(FC_CACHE_ACHART_KEY) || {};
     let activeDetailAsset = null;
     let activeDetailRange = "1M";
     let activeDetailChartData = null;
@@ -4285,7 +4542,7 @@
 
       google.script.run
         .withSuccessHandler((res) => {
-          if (res && res.supported) assetChartCache[cacheKey] = res;
+          if (res && res.supported) { assetChartCache[cacheKey] = res; fcPersistChartCache_(assetChartCache, FC_CACHE_ACHART_KEY); }
           applyAssetChartData_(a, range, res, false);
         })
         .withFailureHandler(() => {
@@ -4459,15 +4716,19 @@
       const panel = backdrop.querySelector(".sheet-panel");
       resetSheetDragState_(backdrop);
       if (panel) panel.scrollTop = 0;
+      const wasOpen = backdrop.classList.contains("open");
       backdrop.classList.add("open");
       backdrop.setAttribute("aria-hidden", "false");
+      if (!wasOpen) fcPushSheetHistory_("booking");
     }
 
-    function closeBookingModal() {
+    function closeBookingModal(opts) {
       const backdrop = document.getElementById("bookingSheet");
+      const wasOpen = backdrop.classList.contains("open");
       resetSheetDragState_(backdrop);
       backdrop.classList.remove("open");
       backdrop.setAttribute("aria-hidden", "true");
+      if (wasOpen && !(opts && opts.fromPopstate)) fcPopSheetHistoryIfTop_("booking");
     }
 
     // =========================================================================
@@ -4711,11 +4972,20 @@
     });
     attachSheetSwipeToClose("detailSheet", closeDetailSheet);
     attachSheetSwipeToClose("bookingSheet", closeBookingModal);
+    attachSheetSwipeToClose("metricSheet", closeMetricSheet);
+    const _metricBd = document.getElementById("metricSheet");
+    if (_metricBd) _metricBd.addEventListener("click", (e) => { if (e.target === _metricBd) closeMetricSheet(); });
 
     // Android Pixel-style Edge Swipe-Back (both edges + non-edge inside open detail sheets)
     let tabHistory = [];
 
     function handleNavigateBack() {
+      const ms = document.getElementById("metricSheet");
+      if (ms && ms.classList.contains("open")) {
+        isClosingFromPopstate = true;
+        try { closeMetricSheet({ fromPopstate: true }); } finally { isClosingFromPopstate = false; }
+        return;
+      }
       const ds = document.getElementById("detailSheet");
       const bs = document.getElementById("bookingSheet");
       if (ds && ds.classList.contains("open")) {
@@ -4828,10 +5098,10 @@
         const vw = window.innerWidth || 360;
         startX = t.clientX;
         startY = t.clientY;
-        edge = startX <= EDGE_WIDTH ? "left" : (startX >= vw - EDGE_WIDTH ? "right" : null);
-
-        // Outside open detail sheets, require starting at left or right edge
-        if (!edge && !anySheetOpen) return;
+        // Let Android Pixel OS handle the outer edge (< 40px) via native popstate Back gesture
+        if (startX <= EDGE_WIDTH || startX >= vw - EDGE_WIDTH) return;
+        edge = null;
+        if (!anySheetOpen) return;
         if (isSwipeBackExcludedTarget(e.target)) return;
 
         active = true;
@@ -4910,8 +5180,34 @@
     }
 
     initSwipeBackGesture();
+    window.addEventListener("popstate", (e) => {
+      if (suppressNextPopstate) {
+        suppressNextPopstate = false;
+        return;
+      }
+      const ds = document.getElementById("detailSheet");
+      const bs = document.getElementById("bookingSheet");
+      if (ds && ds.classList.contains("open")) {
+        isClosingFromPopstate = true;
+        try { closeDetailSheet({ fromPopstate: true }); } finally { isClosingFromPopstate = false; }
+        return;
+      }
+      if (bs && bs.classList.contains("open")) {
+        isClosingFromPopstate = true;
+        try { closeBookingModal({ fromPopstate: true }); } finally { isClosingFromPopstate = false; }
+        return;
+      }
+      const st = e && e.state;
+      if (st && st.fcType === "tab" && st.tab) {
+        switchTab(st.tab, { fromBack: true, fromPopstate: true });
+      } else if (state.activeTab && state.activeTab !== "portfolio") {
+        switchTab("portfolio", { fromBack: true, fromPopstate: true });
+      }
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
+      const ms = document.getElementById("metricSheet");
+      if (ms && ms.classList.contains("open")) { closeMetricSheet(); return; }
       const ds = document.getElementById("detailSheet");
       const bs = document.getElementById("bookingSheet");
       if (ds && ds.classList.contains("open")) closeDetailSheet();
@@ -4993,8 +5289,9 @@
     // =========================================================================
     // LIVE GOOGLE SHEETS SYNC (google.script.run)
     // =========================================================================
-    function hydrateFromServer(data) {
+    function hydrateFromServer(data, fromCache) {
       if (!data) return;
+      isHydratedData = true;
       if (data.base) Object.assign(SHEET_BASE, data.base);
       if (data.trLifetime) Object.assign(TR_LIFETIME, data.trLifetime);
       if (Array.isArray(data.assets)) {
@@ -5030,42 +5327,48 @@
       state.localCashDelta = 0;
       state.localIncomeDelta = 0;
       state.localExpenseDelta = 0;
+      if (!fromCache) {
+        try {
+          localStorage.setItem(FC_CACHE_DASH_KEY, JSON.stringify(data));
+          localStorage.setItem(FC_CACHE_TS_KEY, String(Date.now()));
+        } catch (e) {}
+      }
       const syncBadge = document.getElementById("liveSyncBadge");
       if (syncBadge) {
-        const lbl = data.lastUpdatedLabel || new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-        syncBadge.textContent = "Stand " + lbl;
+        const tsVal = Number(localStorage.getItem(FC_CACHE_TS_KEY) || 0);
+        const lbl = data.lastUpdatedLabel || (tsVal ? fcFormatTime_(tsVal) : new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
+        syncBadge.textContent = fromCache ? ("Stand " + lbl + " · aktualisiere…") : ("Stand " + lbl);
       }
       renderAll();
     }
 
     function loadLiveData(isManual) {
       if (typeof google === "undefined" || !google.script || !google.script.run) {
-        const syncBadge = document.getElementById("liveSyncBadge");
-        if (syncBadge) syncBadge.textContent = "Stand " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-        renderAll();
         return;
       }
+      if (isFetchingDashboard && !isManual) return;
+      isFetchingDashboard = true;
       if (isManual) {
         showToast("Aktualisiere Kurse…");
         google.script.run
           .withSuccessHandler(() => {
             google.script.run
-              .withSuccessHandler((res) => { hydrateFromServer(res); showToast("Kurse aktualisiert"); })
-              .withFailureHandler((err) => { showToast("Ladefehler: " + ((err && err.message) || "Unbekannt")); renderAll(); })
+              .withSuccessHandler((res) => { isFetchingDashboard = false; hydrateFromServer(res, false); showToast("Kurse aktualisiert"); })
+              .withFailureHandler((err) => { isFetchingDashboard = false; showToast("Ladefehler: " + ((err && err.message) || "Unbekannt")); renderAll(); })
               .getDashboardData();
           })
           .withFailureHandler(() => {
             google.script.run
-              .withSuccessHandler((res) => { hydrateFromServer(res); showToast("Sheet neu geladen"); })
-              .withFailureHandler((err) => { showToast("Ladefehler: " + ((err && err.message) || "Unbekannt")); renderAll(); })
+              .withSuccessHandler((res) => { isFetchingDashboard = false; hydrateFromServer(res, false); showToast("Sheet neu geladen"); })
+              .withFailureHandler((err) => { isFetchingDashboard = false; showToast("Ladefehler: " + ((err && err.message) || "Unbekannt")); renderAll(); })
               .getDashboardData();
           })
           .refreshLivePrices();
         return;
       }
       google.script.run
-        .withSuccessHandler((res) => { hydrateFromServer(res); })
-        .withFailureHandler(() => { renderAll(); })
+        .withSuccessHandler((res) => { isFetchingDashboard = false; hydrateFromServer(res, false); })
+        .withFailureHandler(() => { isFetchingDashboard = false; renderAll(); })
         .getDashboardData();
     }
     const _refreshBtn = document.getElementById("btnRefreshLive");
@@ -5076,11 +5379,17 @@
       btn.addEventListener("click", () => setOwnerFilter(btn.dataset.ownerFilter));
     });
 
-    // Boot
+    // Boot (SWR: sofort aus lokalem Handy-Cache rendern, Live-Fetch startet nach Polyfill-Init)
     applyPrivacyMode(isPrivacyMode);
     applyTheme(state.theme);
-    switchTab(state.activeTab);
-    loadLiveData();
+    const _cachedDashBoot = fcReadJson_(FC_CACHE_DASH_KEY);
+    if (_cachedDashBoot && Array.isArray(_cachedDashBoot.assets) && _cachedDashBoot.assets.length > 0) {
+      hydrateFromServer(_cachedDashBoot, true);
+    }
+    switchTab(state.activeTab, { skipHistory: true });
+    fcEnsureBaseHistory_(state.activeTab);
+    window.fcClearAllCaches_ = fcClearAllCaches_;
+    window.fcCacheTsKey_ = FC_CACHE_TS_KEY;
   </script>
 
   <div id="pwaSetupOverlay" class="hidden fixed inset-0 z-[200] flex items-center justify-center px-5" style="background-color: var(--bg);">
@@ -5153,6 +5462,7 @@
             if (data && data.ok === false) {
               if (data.error === 'unauthorized') {
                 try { localStorage.removeItem(TOK_KEY); } catch (e) {}
+                if (typeof window.fcClearAllCaches_ === 'function') window.fcClearAllCaches_();
                 showSetup('Token ungültig oder abgelaufen.');
               }
               if (onErr) onErr(new Error(data.error || 'api_error'));
@@ -5173,11 +5483,11 @@
           withSuccessHandler: function(fn) { _ok = fn; return api; },
           withFailureHandler: function(fn) { _err = fn; return api; },
           getDashboardData: function() { apiGet('dashboard', {}, _ok, _err); },
-          getPortfolioChartHistory: function(owner, catKey, range, includeImmo) {
+          getPortfolioChartHistory: function(owner, range, catKey, includeImmo) {
             apiGet('portfolioChart', {
               owner: owner || 'Gesamt',
-              catKey: catKey || 'Gesamt',
               range: range || 'Max',
+              catKey: catKey || 'Gesamt',
               includeImmo: includeImmo ? 'true' : 'false'
             }, _ok, _err);
           },
@@ -5228,6 +5538,8 @@
         if (logoutBtn) {
           logoutBtn.addEventListener('click', () => {
             try { localStorage.removeItem(TOK_KEY); } catch (e) {}
+            if (typeof window.fcClearAllCaches_ === 'function') window.fcClearAllCaches_();
+            if (typeof renderAll === 'function') renderAll();
             const tokEl = document.getElementById('pwaTokenInput');
             if (tokEl) tokEl.value = '';
             showSetup('');
@@ -5237,6 +5549,22 @@
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
+
+        // Sofort nach Polyfill-Init im Hintergrund Live-Daten holen (SWR)
+        if (c.url && c.token && typeof loadLiveData === 'function') {
+          loadLiveData(false);
+        }
+
+        // Beim Zurückkehren in die App still aktualisieren (falls Cache > 2 Min alt)
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState !== 'visible') return;
+          const cc = getCreds();
+          if (!cc.url || !cc.token || typeof loadLiveData !== 'function') return;
+          const lastTs = Number(localStorage.getItem(window.fcCacheTsKey_ || 'fc_cache_ts') || 0);
+          if ((Date.now() - lastTs) > 120000) {
+            loadLiveData(false);
+          }
+        });
       });
     })();
   </script>

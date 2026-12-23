@@ -1,3 +1,6 @@
+
+sw.js
+100 %
 const CACHE_NAME = 'fc-shell-v2';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
@@ -26,3 +29,4 @@ self.addEventListener('fetch', (event) => {
     fetch(event.request).catch(() => caches.match(event.request))
   );
 });
+"index.html" wird angezeigt. 

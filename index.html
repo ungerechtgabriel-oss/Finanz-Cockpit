@@ -131,8 +131,8 @@
     }
     .tf-btn {
       border-radius: 9999px;
-      padding: 5px 9px;
-      font-size: 12px;
+      padding: 6px 10px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text-secondary);
       background: transparent;
@@ -166,7 +166,7 @@
       justify-content: center;
       gap: 3px;
       padding: 9px 2px 8px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 500;
       letter-spacing: -0.01em;
       color: var(--text-muted);
@@ -369,6 +369,8 @@
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
+        :root, html.dark { --tr-dim-curve: rgba(255, 255, 255, 0.14); }
+    html.light { --tr-dim-curve: rgba(0, 0, 0, 0.16); }
     .metric-option-row {
       width: 100%;
       display: flex;
@@ -402,10 +404,10 @@
       flex: 1 1 0;
       min-width: 0;
       text-align: center;
-      padding: 5px 2px;
-      font-size: 11.5px;
+      padding: 7px 2px;
+      font-size: 14px;
       font-weight: 600;
-      border-radius: 8px;
+      border-radius: 10px;
       color: var(--text-muted);
       white-space: nowrap;
       transition: background-color 0.15s ease, color 0.15s ease;
@@ -413,6 +415,7 @@
     #portfolioTimeframes .tf-btn.active {
       background-color: var(--surface-elevated);
       color: var(--text-primary);
+      font-weight: 700;
     }
     @keyframes chartPulse {
       0%, 100% { opacity: 0.45; }
@@ -432,9 +435,9 @@
       align-items: center;
       justify-content: flex-end;
       border-radius: 9999px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 600;
+      padding: 3px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
       border: none;
       background-color: var(--surface-elevated);
@@ -493,8 +496,8 @@
     }
     .kpi-mini-card {
       flex: 0 0 auto;
-      min-width: 104px;
-      padding: 10px 14px;
+      min-width: 112px;
+      padding: 13px 18px;
       border-radius: 14px;
       background-color: var(--surface);
       border: none;
@@ -589,6 +592,12 @@
     .accordion-content > * {
       min-height: 0;
       overflow: hidden;
+    }
+    .accordion-item:not(.open) .accordion-content > * {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      border-top-width: 0 !important;
+      border-bottom-width: 0 !important;
     }
     .accordion-item.open .accordion-content {
       grid-template-rows: 1fr;
@@ -886,8 +895,8 @@
       background: none;
       border: none;
       padding: 4px 2px;
-      font-size: 14.5px;
-      font-weight: 600;
+      font-size: 16.5px;
+      font-weight: 700;
       line-height: 1.2;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
@@ -899,7 +908,7 @@
       transform: scale(0.97);
     }
     .day-delta-btn.day-delta-btn-lg {
-      font-size: 15px;
+      font-size: 16.5px;
       font-weight: 700;
     }
     .day-delta-btn.gain { color: var(--gain-text, #22C55E); }
@@ -989,7 +998,7 @@
           </div>
         </div>
         <div id="portfolioHeroValue" class="text-[36px] sm:text-[38px] leading-[1.12] font-bold tracking-tight tabular break-words">— €</div>
-        <div id="portfolioHeroPerf" class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium tabular gain"><span>—</span></div>
+        <div id="portfolioHeroPerf" class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[15px] font-semibold tabular gain"><span>—</span></div>
       </section>
       <!-- Borderless Line Chart (Trade-Republic-Style SVG + rechte Wertskala) -->
       <section class="space-y-2.5">
@@ -1014,7 +1023,7 @@
       <!-- Expandable Asset Category Tiles (Accordion) -->
       <section class="space-y-2.5">
         <div class="flex items-center justify-between pb-0.5 gap-2">
-          <h2 class="text-base font-semibold tracking-tight">Investments</h2>
+          <h2 class="text-[18px] font-bold tracking-tight">Investments</h2>
         </div>
         <div id="categoryAccordionList" class="space-y-3"></div>
       </section>
@@ -1060,7 +1069,7 @@
       </section>
       <!-- Clean Weighting List -->
       <section class="space-y-2">
-        <h2 class="text-base font-semibold tracking-tight">Investments</h2>
+        <h2 class="text-[18px] font-bold tracking-tight">Investments</h2>
         <div id="allocationLegend" class="surface-card px-3 py-1 clean-divider w-full max-w-full overflow-hidden"></div>
       </section>
     </main>
@@ -1415,7 +1424,7 @@
     // =========================================================================
     const FC_CACHE_DASH_KEY = "fc_cache_dashboard_v1";
     const FC_CACHE_TS_KEY = "fc_cache_ts";
-    const FC_CACHE_PCHART_KEY = "fc_cache_portfolio_charts_v1";
+    const FC_CACHE_PCHART_KEY = "fc_cache_portfolio_charts_v2";
     const FC_CACHE_ACHART_KEY = "fc_cache_asset_charts_v1";
     const FC_CACHE_CHART_MAX = 25;
     let isHydratedData = false;
@@ -1880,6 +1889,8 @@
           renderPortfolioChart();
           setTimeout(() => { if (portfolioChart) portfolioChart.resize(); }, 60);
         });
+      } else if (tab === "banken") {
+        renderBankenTab();
       } else if (tab === "suche") {
         renderSearchResults();
       }
@@ -2051,7 +2062,7 @@
       return PENSIONS.contracts.find((c) => c.id === id) || null;
     }
     function buildPensionPortfolioRowsHtml() {
-      if (!PENSIONS || !PENSIONS.drv) return `<div class="drawer-surface px-4 py-3 text-xs" style="color: var(--text-muted);">Leer</div>`;
+      if (!PENSIONS || !PENSIONS.drv) return "";
       const drv = PENSIONS.drv;
       const tot = PENSIONS.totals || {};
       const iconHtml = `<div class="logo-badge shrink-0" style="width:30px;height:30px;">${POSITION_ICON_SVGS.pension || POSITION_ICON_SVGS.bank}</div>`;
@@ -2151,7 +2162,7 @@
       }
       host.innerHTML = cards.map((c) => `
         <button type="button" class="kpi-mini-card" data-kpi-action="${c.action}">
-          <div class="text-[13px] font-semibold truncate" style="color: var(--text-primary);">${escapeHtml(c.label)}</div>
+          <div class="text-[15px] font-semibold truncate" style="color: var(--text-primary);">${escapeHtml(c.label)}</div>
         </button>
       `).join("");
       host.querySelectorAll("[data-kpi-action]").forEach((btn) => {
@@ -2374,7 +2385,7 @@
               <span class="cat-dot" style="background-color: ${shades[g.cat]};"></span>
               <div class="min-w-0 flex-1">
                 <div class="text-sm font-semibold truncate">${escapeHtml(g.cat)}</div>
-                <div class="text-[11px] mt-0.5 tabular" style="color: var(--text-muted);">${posLabel}${isZero ? " · noch leer" : ""}</div>
+                <div class="text-[11px] mt-0.5 tabular" style="color: var(--text-muted);">${posLabel}</div>
                 ${!isZero ? `<div class="mt-1.5 h-1 w-full max-w-[140px] rounded-full overflow-hidden" style="background-color: var(--bg);"><div style="width:${Math.max(2, g.pct).toFixed(1)}%; height:100%; background-color:${shades[g.cat]}; border-radius:9999px;"></div></div>` : ""}
               </div>
             </div>
@@ -2451,7 +2462,7 @@
           </div>`;
         return;
       }
-      const aggs = getCategoryAggregates();
+      const aggs = getCategoryAggregates().filter((g) => g.items.length > 0 || (g.cat === "Altersvorsorge" && isPensionVisibleForOwner(mode)));
       wrap.innerHTML = aggs.map((g) => {
         const isOpen = state.expandedCategories.includes(g.cat);
         const retClass = g.returnPct === null ? "neutral" : g.returnPct > 0 ? "gain" : g.returnPct < 0 ? "loss" : "neutral";
@@ -2481,7 +2492,7 @@
         const innerHtml = showPensionsHere
           ? buildPensionPortfolioRowsHtml()
           : g.items.length === 0
-          ? `<div class="drawer-surface px-4 py-3 text-xs" style="color: var(--text-muted);">Leer</div>`
+          ? ""
           : `<div class="drawer-surface py-1.5 pr-3"><div class="drawer-guide">
               ${g.items.map((a) => {
                 const val = a.id === "a5" ? a.value + state.localCashDelta : a.value;
@@ -2493,8 +2504,8 @@
                       <div class="flex items-center gap-2.5 min-w-0">
                         ${renderLogoBadge(a, "sm")}
                         <div class="min-w-0">
-                          <div class="text-[14px] font-semibold truncate">${escapeHtml(a.name)}</div>
-                          <div class="text-[12px] truncate mt-0.5 tabular" style="color: var(--text-muted);">${fmtEur(val)}</div>
+                          <div class="text-[16.5px] font-bold leading-snug truncate">${escapeHtml(a.name)}</div>
+                          <div class="text-[14px] truncate mt-0.5 tabular" style="color: var(--text-secondary);">${fmtEur(val)}</div>
                         </div>
                       </div>
                       <div class="text-right shrink-0 tabular">
@@ -2513,12 +2524,12 @@
                     <div class="flex items-center gap-2.5 min-w-0">
                       ${renderLogoBadge(a, "sm")}
                       <div class="min-w-0">
-                        <div class="text-[14px] font-medium truncate">${escapeHtml(a.name)}</div>
-                        <div class="text-[11px] truncate mt-0.5" style="color: var(--text-muted);">${escapeHtml(subtitleParts.join(" · "))}</div>
+                        <div class="text-[16.5px] font-bold leading-snug truncate">${escapeHtml(a.name)}</div>
+                        <div class="text-[13.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(subtitleParts.join(" · "))}</div>
                       </div>
                     </div>
                     <div class="text-right shrink-0 tabular">
-                      <div class="text-[14px] font-semibold">${fmtEur(val)}</div>
+                      <div class="text-[16.5px] font-bold">${fmtEur(val)}</div>
                       <button type="button" class="perf-pill ${aRetCls} mt-1" data-toggle-perf="1" title="Metrik wählen">${aRetLabel}</button>
                     </div>
                   </div>
@@ -2562,8 +2573,8 @@
             <div role="button" tabindex="0" class="acc-header-surface w-full pl-5 pr-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer" style="--card-accent: ${shades[g.cat] || "var(--chart-line)"};" data-cat-toggle="${escapeHtml(g.cat)}">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="min-w-0">
-                  <div class="text-[15.5px] font-semibold tracking-tight truncate">${escapeHtml(g.cat)}</div>
-                  <div class="text-xs mt-0.5 tabular" style="color: var(--text-muted);">${headerSubHtml}</div>
+                  <div class="text-[17px] font-bold tracking-tight truncate">${escapeHtml(g.cat)}</div>
+                  <div class="text-[14px] mt-0.5 tabular" style="color: var(--text-secondary);">${headerSubHtml}</div>
                 </div>
               </div>
               <div class="flex items-center gap-2.5 shrink-0">
@@ -2573,7 +2584,7 @@
                 </div>
                 ` : `
                 <div class="text-right tabular">
-                  <div class="text-[15px] font-bold">${fmtEur(g.value)}</div>
+                  <div class="text-[16.5px] font-bold">${fmtEur(g.value)}</div>
                   <button type="button" class="perf-pill ${retClass} mt-1" data-toggle-perf="1" title="Metrik wählen">${retText}</button>
                 </div>
                 `}
@@ -2763,9 +2774,9 @@
             <line x1="${padL}" y1="${yMid.toFixed(1)}" x2="${(padL + plotW).toFixed(1)}" y2="${yMid.toFixed(1)}" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="1.5 4.5" stroke-linecap="round" stroke-opacity="0.55" />
             <circle cx="${(padL + plotW).toFixed(1)}" cy="${yMid.toFixed(1)}" r="3.5" fill="var(--text-muted)" />
             <rect x="${(padL + plotW + 2).toFixed(1)}" y="${padT - 8}" width="${(padR - 2).toFixed(1)}" height="${plotH + 16}" fill="var(--bg)" fill-opacity="0.82" />
-            <text x="${W - 2}" y="${(padT + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)" class="tabular">+2,0 %</text>
-            <text x="${W - 2}" y="${(yMid + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-secondary)" font-weight="600" class="tabular">0,00 %</text>
-            <text x="${W - 2}" y="${(padT + plotH).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)" class="tabular">−2,0 %</text>
+            <text x="${W - 2}" y="${(padT + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="var(--text-muted)" class="tabular">+2,0 %</text>
+            <text x="${W - 2}" y="${(yMid + 3.5).toFixed(1)}" text-anchor="end" font-size="11.5" fill="var(--text-secondary)" font-weight="600" class="tabular">0,00 %</text>
+            <text x="${W - 2}" y="${(padT + plotH).toFixed(1)}" text-anchor="end" font-size="11.5" fill="var(--text-muted)" class="tabular">−2,0 %</text>
             ${xLabelsHtml}
           </svg>`;
       }
@@ -2801,7 +2812,7 @@
       }
       axisTicks.sort((a, b) => a.y - b.y);
       const yLabelsHtml = axisTicks.map((tk) =>
-        `<text x="${W - 2}" y="${(tk.y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="${tk.isBase ? "var(--text-secondary)" : "var(--text-muted)"}" font-weight="${tk.isBase ? "600" : "500"}" class="tabular">${escapeHtml(tk.label)}</text>`
+        `<text x="${W - 2}" y="${(tk.y + 3.5).toFixed(1)}" text-anchor="end" font-size="11.5" fill="${tk.isBase ? "var(--text-secondary)" : "var(--text-muted)"}" font-weight="${tk.isBase ? "600" : "500"}" class="tabular">${escapeHtml(tk.label)}</text>`
       ).join("");
       const xTickCount = Math.min(5, pts.length);
       const xLabelsHtml = [];
@@ -2818,27 +2829,40 @@
               <stop offset="0%" stop-color="${softFill}" />
               <stop offset="100%" stop-color="rgba(0,0,0,0)" />
             </linearGradient>
+            <clipPath id="portfolioSplitClip">
+              <rect id="portfolioSplitClipRect" x="0" y="0" width="${W}" height="${H}" />
+            </clipPath>
           </defs>
           <line x1="${padL}" y1="${yBase.toFixed(1)}" x2="${(padL + plotW).toFixed(1)}" y2="${yBase.toFixed(1)}" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="1.5 4.5" stroke-linecap="round" stroke-opacity="0.55" />
-          <path d="${areaPath}" fill="url(#portfolioAreaGrad)" />
-          <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" />
-          <circle cx="${(padL + plotW).toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.5" fill="${color}" />
+          <path d="${linePath}" fill="none" stroke="var(--tr-dim-curve)" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" />
+          <g clip-path="url(#portfolioSplitClip)">
+            <path d="${areaPath}" fill="url(#portfolioAreaGrad)" />
+            <path id="portfolioBrightLine" d="${linePath}" fill="none" stroke="${color}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" />
+          </g>
+          <circle id="portfolioEndDot" cx="${(padL + plotW).toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.5" fill="${color}" style="transition: opacity 100ms ease;" />
           <rect x="${(padL + plotW + 2).toFixed(1)}" y="${padT - 8}" width="${(padR - 2).toFixed(1)}" height="${plotH + 16}" fill="var(--bg)" fill-opacity="0.86" />
           ${yLabelsHtml}
-          ${xLabelsHtml.join("")}
-          <line id="portfolioCrossLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 3" opacity="0" />
-          <circle id="portfolioCrossDot" cx="0" cy="0" r="4.5" fill="${color}" stroke="var(--bg)" stroke-width="2" opacity="0" />
+          <g id="portfolioXAxisGroup" opacity="0" style="transition: opacity 140ms ease; pointer-events: none;">${xLabelsHtml.join("")}</g>
+          <circle id="portfolioCrossHalo" cx="0" cy="0" r="10" fill="${color}" fill-opacity="0.28" opacity="0" style="pointer-events: none;" />
+          <circle id="portfolioCrossDot" cx="0" cy="0" r="4.3" fill="${color}" opacity="0" style="pointer-events: none;" />
+          <text id="portfolioCrossTopTime" x="0" y="12" text-anchor="middle" font-size="13" font-weight="500" fill="var(--text-muted)" opacity="0" class="tabular" style="pointer-events: none;"></text>
         </svg>`;
     }
     function bindPortfolioCrosshair_(series, ctx) {
       const svg = document.getElementById("portfolioHeroSvg");
       if (!svg || !series || !Array.isArray(series.points) || series.points.length < 2) return;
-      const line = document.getElementById("portfolioCrossLine");
+      const clipRect = document.getElementById("portfolioSplitClipRect");
+      const endDot = document.getElementById("portfolioEndDot");
+      const halo = document.getElementById("portfolioCrossHalo");
       const dot = document.getElementById("portfolioCrossDot");
+      const brightLine = document.getElementById("portfolioBrightLine");
+      const xAxisG = document.getElementById("portfolioXAxisGroup");
+      const topTimeEl = document.getElementById("portfolioCrossTopTime");
       const heroValEl = document.getElementById("portfolioHeroValue");
       const heroPerfEl = document.getElementById("portfolioHeroPerf");
       const noteEl = document.getElementById("portfolioChartNote");
-      if (!line || !dot || !heroValEl || !heroPerfEl) return;
+      if (!clipRect || !dot || !heroValEl || !heroPerfEl) return;
+      const origLineStroke = brightLine ? brightLine.getAttribute("stroke") : "var(--gain-text, #00c853)";
       const origValHtml = heroValEl.textContent;
       const origPerfHtml = heroPerfEl.innerHTML;
       const origPerfCls = heroPerfEl.className;
@@ -2858,8 +2882,13 @@
       const plotW = 360 - padL - padR;
       const plotH = 188 - padT - padB;
       const resetReadout = () => {
-        line.setAttribute("opacity", "0");
+        clipRect.setAttribute("width", "360");
+        if (brightLine) brightLine.setAttribute("stroke", origLineStroke);
+        if (endDot) endDot.setAttribute("opacity", "1");
+        if (halo) halo.setAttribute("opacity", "0");
         dot.setAttribute("opacity", "0");
+        if (xAxisG) xAxisG.setAttribute("opacity", "0");
+        if (topTimeEl) topTimeEl.setAttribute("opacity", "0");
         heroValEl.textContent = origValHtml;
         heroPerfEl.innerHTML = origPerfHtml;
         heroPerfEl.className = origPerfCls;
@@ -2875,17 +2904,33 @@
         if (!p) return;
         const cx = padL + (idx / (pts.length - 1)) * plotW;
         const cy = padT + (1 - (p.price - minP) / (maxP - minP)) * plotH;
-        line.setAttribute("x1", cx.toFixed(1));
-        line.setAttribute("x2", cx.toFixed(1));
-        line.setAttribute("opacity", "0.85");
+        const timeLbl = formatTrScrubTime_(p, ctx.tfNorm);
+        const beamColor = (p.price - base) < 0 ? "var(--loss-text, #ef4444)" : "var(--gain-text, #00c853)";
+        clipRect.setAttribute("width", Math.max(0, cx).toFixed(1));
+        if (brightLine) brightLine.setAttribute("stroke", beamColor);
+        if (endDot) endDot.setAttribute("opacity", "0");
+        if (halo) {
+          halo.setAttribute("cx", cx.toFixed(1));
+          halo.setAttribute("cy", cy.toFixed(1));
+          halo.setAttribute("fill", beamColor);
+          halo.setAttribute("opacity", "1");
+        }
         dot.setAttribute("cx", cx.toFixed(1));
         dot.setAttribute("cy", cy.toFixed(1));
+        dot.setAttribute("fill", beamColor);
         dot.setAttribute("opacity", "1");
+        if (xAxisG) xAxisG.setAttribute("opacity", "1");
+        if (topTimeEl) {
+          const halfW = Math.min(72, Math.max(30, timeLbl.length * 3.1));
+          const tx = Math.max(padL + halfW, Math.min(padL + plotW - halfW, cx));
+          topTimeEl.setAttribute("x", tx.toFixed(1));
+          topTimeEl.textContent = timeLbl;
+          topTimeEl.setAttribute("opacity", "1");
+        }
         const diffAbs = p.price - base;
         const diffPct = base > 0 ? (diffAbs / base) * 100 : 0;
         const cls = diffAbs > 0 ? "gain" : diffAbs < 0 ? "loss" : "neutral";
         const arrow = diffAbs > 0 ? "▲ " : diffAbs < 0 ? "▼ " : "";
-        const timeLbl = formatCrosshairTimeLabel_(p.label, ctx.tfNorm);
         heroValEl.textContent = fmtEur(p.price);
         heroPerfEl.className = `mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium tabular ${cls}`;
         heroPerfEl.innerHTML = `<span>${arrow}${isPrivacyMode ? "•••• € (" : fmtEurSigned(diffAbs) + " ("}${fmtPct(diffPct)})</span><span class="neutral">· ${escapeHtml(timeLbl)}</span>`;
@@ -2900,6 +2945,11 @@
         if (e.touches && e.touches.length === 1) updateAtX(e.touches[0].clientX);
       }, { passive: true });
       svg.addEventListener("touchend", resetReadout, { passive: true });
+      svg.addEventListener("touchcancel", resetReadout, { passive: true });
+      svg.addEventListener("pointerdown", (e) => { if (e && e.clientX !== undefined) updateAtX(e.clientX); });
+      svg.addEventListener("pointermove", (e) => { if (e && e.buttons !== 0 && e.clientX !== undefined) updateAtX(e.clientX); });
+      svg.addEventListener("pointerup", resetReadout);
+      svg.addEventListener("pointercancel", resetReadout);
     }
     function applyPortfolioChartSeries_(series, ctx, isOffline) {
       const host = document.getElementById("portfolioSvgHost");
@@ -2916,10 +2966,24 @@
         const diffAbs = last - base;
         const diffPct = base > 0 ? (diffAbs / base) * 100 : 0;
         if (heroPerfEl) {
-          const cls = diffAbs > 0 ? "gain" : diffAbs < 0 ? "loss" : "neutral";
-          const arrow = diffAbs > 0 ? "▲ " : diffAbs < 0 ? "▼ " : "";
+          // Auf "Max" immer den echten Sheet-Einstand (Seit Kauf) zeigen, sofern vorhanden —
+          // niemals durch simulierten Rückwärts-Chart (heutige Stückzahl × historischer Kurs) überschreiben!
+          let useEinstand = false;
+          let showAbs = diffAbs;
+          let showPct = diffPct;
+          if (ctx.tfNorm === "Max") {
+            const st = ctx.activePCat === "Gesamt" ? getOwnerStats() : getPortfolioCategoryStats(ctx.activePCat);
+            const cBasis = ctx.activePCat === "Gesamt" ? (st.costKnown || 0) : (st.costBasis || 0);
+            if (cBasis > 0) {
+              useEinstand = true;
+              showAbs = st.gainKnown || 0;
+              showPct = st.returnPct || 0;
+            }
+          }
+          const cls = showAbs > 0 ? "gain" : showAbs < 0 ? "loss" : "neutral";
+          const arrow = showAbs > 0 ? "▲ " : showAbs < 0 ? "▼ " : "";
           heroPerfEl.className = `mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium tabular ${cls}`;
-          heroPerfEl.innerHTML = `<span>${arrow}${isPrivacyMode ? "•••• € (" : fmtEurSigned(diffAbs) + " ("}${fmtPct(diffPct)})</span><span class="neutral">· ${escapeHtml(ctx.tfNorm)}</span>`;
+          heroPerfEl.innerHTML = `<span>${arrow}${isPrivacyMode ? "•••• € (" : fmtEurSigned(showAbs) + " ("}${fmtPct(showPct)})</span><span class="neutral">· ${useEinstand ? "Seit Kauf" : escapeHtml(ctx.tfNorm)}</span>`;
         }
         if (noteEl) {
           noteEl.textContent = `${formatCrosshairTimeLabel_(series.points[0].label, ctx.tfNorm)} – ${formatCrosshairTimeLabel_(series.points[series.points.length - 1].label, ctx.tfNorm)}`;
@@ -3476,7 +3540,13 @@
     // =========================================================================
     // TAB 4: BANKEN & PLATTFORMEN (ohne Doppelzählung)
     // =========================================================================
-    const BANK_GROUPS = [];
+    const BANK_GROUPS = [
+      { id: "broker", label: "Broker & Depots" },
+      { id: "bank", label: "Banken & Konten" },
+      { id: "crypto", label: "Krypto-Plattformen" },
+      { id: "physical", label: "Physisch & Sachwerte" },
+      { id: "other", label: "Altersvorsorge & Sonstiges" }
+    ];
     function classifyBank(depot, category) {
       const d = String(depot || "").trim();
       if (/trade republic|scalable capital|consorsbank/i.test(d)) return "broker";
@@ -3598,8 +3668,8 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                   ${renderLogoBadge(a, "sm")}
                   <div class="min-w-0">
-                    <div class="text-sm font-medium truncate">${escapeHtml(a.name)}</div>
-                    <div class="text-[11px] truncate mt-0.5" style="color: var(--text-muted);">${rowSub}</div>
+                    <div class="text-[16.5px] font-bold leading-snug truncate">${escapeHtml(a.name)}</div>
+                    <div class="text-[13.5px] truncate mt-0.5" style="color: var(--text-secondary);">${rowSub}</div>
                   </div>
                 </div>
                 <div class="text-right tabular shrink-0">
@@ -3617,8 +3687,8 @@
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="logo-badge shrink-0" style="width:36px;height:36px;">${getBankIconSvg(e.depot)}</div>
                   <div class="min-w-0">
-                    <div class="text-[15.5px] font-semibold tracking-tight truncate">${escapeHtml(e.depot)}</div>
-                    <div class="text-[11px] mt-0.5 truncate" style="color: var(--text-muted);">${fmtPct(share, false)} · ${subGainLine}</div>
+                    <div class="text-[17px] font-bold tracking-tight truncate">${escapeHtml(e.depot)}</div>
+                    <div class="text-[13.5px] mt-0.5 truncate" style="color: var(--text-secondary);">${fmtPct(share, false)} · ${subGainLine}</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -3945,7 +4015,7 @@
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             ${m.asset ? renderLogoBadge(m.asset, "sm") : `<span class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-1 rounded shrink-0" style="background-color: var(--surface-elevated); color: var(--text-secondary);">${escapeHtml(m.kind.slice(0, 6))}</span>`}
             <div class="min-w-0">
-              <div class="text-[14px] font-medium truncate">${escapeHtml(m.title)}</div>
+              <div class="text-[16.5px] font-bold leading-snug truncate">${escapeHtml(m.title)}</div>
               <div class="text-xs truncate mt-0.5" style="color: var(--text-muted);">${escapeHtml(m.sub)}</div>
             </div>
           </div>
@@ -4052,6 +4122,27 @@
       if (shares === null || shares === undefined) return "–";
       return fmtShares(shares);
     }
+    function formatTrScrubTime_(point, tfNorm) {
+      if (!point) return "";
+      const tsNum = Number(point.ts);
+      const tf = String(tfNorm || "Max");
+      if (isFinite(tsNum) && tsNum > 1e11) {
+        const d = new Date(tsNum);
+        const months = ["Jan.", "Feb.", "Mär.", "Apr.", "Mai", "Jun.", "Jul.", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mo = months[d.getMonth()];
+        const yy = d.getFullYear();
+        if (tf === "1T") return `${hh}:${mm} Uhr`;
+        if (tf === "1W" || tf === "1M" || tf === "6M" || tf === "1J") {
+          const hasTime = (hh !== "00" || mm !== "00") && (tf === "1W" || tf === "1M");
+          return hasTime ? `${d.getDate()} ${mo} · ${hh}:${mm}` : `${d.getDate()} ${mo} ${yy}`;
+        }
+        return `${dd}.${String(d.getMonth() + 1).padStart(2, "0")}.${yy}`;
+      }
+      return formatCrosshairTimeLabel_(point.label || "", tf);
+    }
     function formatCrosshairTimeLabel_(rawLabel, range) {
       const s = String(rawLabel || "").trim();
       if (!s) return "";
@@ -4126,14 +4217,20 @@
               <stop offset="0%" stop-color="${softFill}" />
               <stop offset="100%" stop-color="rgba(0,0,0,0)" />
             </linearGradient>
+            <clipPath id="assetSplitClip">
+              <rect id="assetSplitClipRect" x="0" y="0" width="${W}" height="${H}" />
+            </clipPath>
           </defs>
           <line x1="${padL}" y1="${yBase.toFixed(1)}" x2="${padL + plotW}" y2="${yBase.toFixed(1)}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 4" stroke-opacity="0.55" />
-          <path d="${areaPath}" fill="url(#assetAreaGrad)" />
-          <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
-          <circle cx="${(padL + plotW).toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.5" fill="${color}" />
+          <path d="${linePath}" fill="none" stroke="var(--tr-dim-curve)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+          <g clip-path="url(#assetSplitClip)">
+            <path d="${areaPath}" fill="url(#assetAreaGrad)" />
+            <path id="assetBrightLine" d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+          </g>
+          <circle id="assetEndDot" cx="${(padL + plotW).toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.5" fill="${color}" style="transition: opacity 100ms ease;" />
           <text x="${W - 2}" y="${(padT + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(maxLbl)}</text>
           <text x="${W - 2}" y="${(padT + plotH).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(minLbl)}</text>
-          ${(() => {
+          <g id="assetXAxisGroup" opacity="0" style="transition: opacity 140ms ease; pointer-events: none;">${(() => {
             const xTickCount = Math.min(5, pts.length);
             if (xTickCount < 2) return "";
             const arr = [];
@@ -4145,20 +4242,27 @@
               arr.push(`<text x="${x.toFixed(1)}" y="${H - 2}" text-anchor="${anchor}" font-size="9.5" fill="var(--text-muted)">${escapeHtml(lbl)}</text>`);
             }
             return arr.join("");
-          })()}
-          <line id="assetCrossLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 3" opacity="0" />
-          <circle id="assetCrossDot" cx="0" cy="0" r="4.5" fill="${color}" stroke="var(--surface)" stroke-width="2" opacity="0" />
+          })()}</g>
+          <circle id="assetCrossHalo" cx="0" cy="0" r="10" fill="${color}" fill-opacity="0.28" opacity="0" style="pointer-events: none;" />
+          <circle id="assetCrossDot" cx="0" cy="0" r="4.3" fill="${color}" opacity="0" style="pointer-events: none;" />
+          <text id="assetCrossTopTime" x="0" y="12" text-anchor="middle" font-size="13" font-weight="500" fill="var(--text-muted)" opacity="0" class="tabular" style="pointer-events: none;"></text>
         </svg>`;
     }
     function bindAssetChartCrosshair_(series, range) {
       const svg = document.getElementById("assetDetailChartSvg");
       if (!svg || !series || !Array.isArray(series.points) || series.points.length < 2) return;
-      const line = document.getElementById("assetCrossLine");
+      const clipRect = document.getElementById("assetSplitClipRect");
+      const endDot = document.getElementById("assetEndDot");
+      const halo = document.getElementById("assetCrossHalo");
       const dot = document.getElementById("assetCrossDot");
+      const brightLine = document.getElementById("assetBrightLine");
+      const xAxisG = document.getElementById("assetXAxisGroup");
+      const topTimeEl = document.getElementById("assetCrossTopTime");
       const priceEl = document.getElementById("assetDetailPrice");
       const deltaEl = document.getElementById("assetDetailDelta");
       const badgeEl = document.getElementById("assetChartBadge");
-      if (!line || !dot) return;
+      if (!clipRect || !dot) return;
+      const origLineStroke = brightLine ? brightLine.getAttribute("stroke") : "var(--gain-text, #00c853)";
       const pts = series.points;
       const prices = pts.map((p) => Number(p.price));
       const base = (typeof series.prevClose === "number" && series.prevClose > 0) ? series.prevClose : prices[0];
@@ -4173,8 +4277,13 @@
       const plotW = 360 - padL - padR;
       const plotH = 176 - padT - padB;
       const resetReadout = () => {
-        line.setAttribute("opacity", "0");
+        clipRect.setAttribute("width", "360");
+        if (brightLine) brightLine.setAttribute("stroke", origLineStroke);
+        if (endDot) endDot.setAttribute("opacity", "1");
+        if (halo) halo.setAttribute("opacity", "0");
         dot.setAttribute("opacity", "0");
+        if (xAxisG) xAxisG.setAttribute("opacity", "0");
+        if (topTimeEl) topTimeEl.setAttribute("opacity", "0");
         if (priceEl) priceEl.textContent = fmtAssetUnitPrice_(series.currentPrice);
         if (deltaEl) deltaEl.innerHTML = renderAssetDeltaHtml_(series.changePct, series.changeAbs, range, false);
         if (badgeEl) badgeEl.textContent = pts.length > 1 ? `${formatCrosshairTimeLabel_(pts[0].label, range)} – ${formatCrosshairTimeLabel_(pts[pts.length - 1].label, range)}` : "";
@@ -4189,15 +4298,31 @@
         if (!p) return;
         const cx = padL + (idx / (pts.length - 1)) * plotW;
         const cy = padT + (1 - (p.price - minP) / (maxP - minP)) * plotH;
-        line.setAttribute("x1", cx.toFixed(1));
-        line.setAttribute("x2", cx.toFixed(1));
-        line.setAttribute("opacity", "0.85");
-        dot.setAttribute("cx", cx.toFixed(1));
-        dot.setAttribute("cy", cy.toFixed(1));
-        dot.setAttribute("opacity", "1");
         const diffAbs = p.price - base;
         const diffPct = base > 0 ? ((p.price - base) / base) * 100 : 0;
-        const tLbl = formatCrosshairTimeLabel_(p.label, range);
+        const tLbl = formatTrScrubTime_(p, range);
+        const beamColor = diffAbs < 0 ? "var(--loss-text, #ef4444)" : "var(--gain-text, #00c853)";
+        clipRect.setAttribute("width", Math.max(0, cx).toFixed(1));
+        if (brightLine) brightLine.setAttribute("stroke", beamColor);
+        if (endDot) endDot.setAttribute("opacity", "0");
+        if (halo) {
+          halo.setAttribute("cx", cx.toFixed(1));
+          halo.setAttribute("cy", cy.toFixed(1));
+          halo.setAttribute("fill", beamColor);
+          halo.setAttribute("opacity", "1");
+        }
+        dot.setAttribute("cx", cx.toFixed(1));
+        dot.setAttribute("cy", cy.toFixed(1));
+        dot.setAttribute("fill", beamColor);
+        dot.setAttribute("opacity", "1");
+        if (xAxisG) xAxisG.setAttribute("opacity", "1");
+        if (topTimeEl) {
+          const halfW = Math.min(72, Math.max(30, tLbl.length * 3.1));
+          const tx = Math.max(padL + halfW, Math.min(padL + plotW - halfW, cx));
+          topTimeEl.setAttribute("x", tx.toFixed(1));
+          topTimeEl.textContent = tLbl;
+          topTimeEl.setAttribute("opacity", "1");
+        }
         if (priceEl) priceEl.textContent = fmtAssetUnitPrice_(p.price);
         if (deltaEl) deltaEl.innerHTML = renderAssetDeltaHtml_(diffPct, diffAbs, tLbl, false);
         if (badgeEl) badgeEl.textContent = tLbl;
@@ -4211,6 +4336,11 @@
         if (e.touches && e.touches.length === 1) updateAtClientX(e.touches[0].clientX);
       }, { passive: true });
       svg.addEventListener("touchend", resetReadout, { passive: true });
+      svg.addEventListener("touchcancel", resetReadout, { passive: true });
+      svg.addEventListener("pointerdown", (e) => { if (e && e.clientX !== undefined) updateAtClientX(e.clientX); });
+      svg.addEventListener("pointermove", (e) => { if (e && e.buttons !== 0 && e.clientX !== undefined) updateAtClientX(e.clientX); });
+      svg.addEventListener("pointerup", resetReadout);
+      svg.addEventListener("pointercancel", resetReadout);
     }
     function applyAssetChartData_(asset, range, data, isOffline) {
       if (!activeDetailAsset || activeDetailAsset.id !== asset.id || activeDetailRange !== range) return;
@@ -5205,4 +5335,4 @@
   </script>
 </body>
 </html>
-"index.html" wird angezeigt.
+"index.html" wird angezeigt. 

@@ -1,3 +1,7 @@
+
+index.html
+
+
 <!DOCTYPE html>
 <html lang="de" class="dark">
 <head>
@@ -34,7 +38,6 @@
       --chart-fill-top: rgba(0, 200, 83, 0.18);
       --chart-fill-bottom: rgba(0, 200, 83, 0.0);
     }
-
     html.light {
       --bg: #ffffff;
       --surface: #f4f4f5;
@@ -56,12 +59,10 @@
       --chart-fill-top: rgba(0, 168, 67, 0.16);
       --chart-fill-bottom: rgba(0, 168, 67, 0.0);
     }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-
     html, body {
       margin: 0;
       padding: 0;
@@ -74,12 +75,10 @@
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
-
     .tabular {
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
     }
-
     .app-shell {
       width: 100%;
       max-width: 480px;
@@ -90,26 +89,21 @@
       overflow-x: hidden;
       padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
     }
-
     .clean-divider > * + * {
       border-top: 1px solid var(--border);
     }
-
     .surface-card {
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
     }
-
     .surface-row {
       transition: background-color 0.15s ease, transform 0.1s ease;
     }
-
     .surface-row:active {
       background-color: var(--surface);
       transform: scale(0.992);
     }
-
     .pill-scroll {
       display: flex;
       gap: 8px;
@@ -118,11 +112,9 @@
       -ms-overflow-style: none;
       padding-bottom: 2px;
     }
-
     .pill-scroll::-webkit-scrollbar {
       display: none;
     }
-
     .pill-btn {
       white-space: nowrap;
       border-radius: 9999px;
@@ -135,13 +127,11 @@
       transition: all 0.15s ease;
       cursor: pointer;
     }
-
     .pill-btn.active {
       background-color: var(--pill-active-bg);
       color: var(--pill-active-text);
       border-color: var(--pill-active-bg);
     }
-
     .tf-btn {
       border-radius: 9999px;
       padding: 5px 9px;
@@ -154,12 +144,10 @@
       transition: all 0.15s ease;
       white-space: nowrap;
     }
-
     .tf-btn.active {
       color: var(--accent-green);
       background-color: var(--accent-green-soft);
     }
-
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -174,7 +162,6 @@
       z-index: 40;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-
     .nav-btn {
       display: flex;
       flex-direction: column;
@@ -196,11 +183,9 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .nav-btn.active {
       color: var(--text);
     }
-
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -213,12 +198,10 @@
       align-items: flex-end;
       justify-content: center;
     }
-
     .sheet-backdrop.open {
       opacity: 1;
       pointer-events: auto;
     }
-
     .sheet-panel {
       width: 100%;
       max-width: 480px;
@@ -236,16 +219,13 @@
       padding: 8px 20px calc(24px + env(safe-area-inset-bottom, 0px));
       will-change: transform;
     }
-
     .sheet-backdrop.open .sheet-panel {
       transform: translateY(0);
     }
-
     .sheet-backdrop.dragging,
     .sheet-panel.dragging {
       transition: none !important;
     }
-
     .sheet-drag-zone {
       display: flex;
       justify-content: center;
@@ -256,18 +236,15 @@
       -webkit-user-select: none;
       user-select: none;
     }
-
     .sheet-drag-zone:active {
       cursor: grabbing;
     }
-
     .sheet-handle {
       width: 40px;
       height: 4px;
       border-radius: 9999px;
       background-color: var(--border);
     }
-
     .asset-chart-wrap {
       position: relative;
       width: 100%;
@@ -276,14 +253,12 @@
       -webkit-user-select: none;
       touch-action: pan-y;
     }
-
     .asset-chart-svg {
       display: block;
       width: 100%;
       height: 176px;
       overflow: visible;
     }
-
     .asset-tf-row {
       display: flex;
       align-items: center;
@@ -292,7 +267,6 @@
       gap: 3px;
       margin: 6px 0 14px;
     }
-
     .asset-tf-btn {
       flex: 1 1 0;
       min-width: 0;
@@ -308,17 +282,14 @@
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
-
     .asset-tf-btn.active {
       background-color: var(--surface-elevated);
       color: var(--text);
     }
-
     html, body, .sheet-panel {
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
-
     html::-webkit-scrollbar,
     body::-webkit-scrollbar,
     .sheet-panel::-webkit-scrollbar {
@@ -326,7 +297,6 @@
       width: 0;
       height: 0;
     }
-
     .asset-kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -334,7 +304,6 @@
       align-items: stretch;
       margin-bottom: 16px;
     }
-
     .asset-kpi-card {
       display: flex;
       flex-direction: column;
@@ -345,11 +314,9 @@
       padding: 14px;
       min-width: 0;
     }
-
     html.light .asset-kpi-card {
       background-color: #F4F5F7;
     }
-
     .asset-kpi-label {
       font-size: 12px;
       font-weight: 500;
@@ -357,7 +324,6 @@
       line-height: 1.2;
       margin-bottom: 6px;
     }
-
     .asset-kpi-value {
       font-size: 17px;
       font-weight: 600;
@@ -368,7 +334,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .asset-kpi-sub {
       font-size: 11px;
       line-height: 1.25;
@@ -378,7 +343,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .asset-chart-badge {
       font-size: 11px;
       color: var(--text-muted);
@@ -386,11 +350,9 @@
       margin-top: 2px;
       min-height: 16px;
     }
-
     .asset-chart-shimmer {
       animation: chartPulse 1.2s ease-in-out infinite;
     }
-
     .portfolio-chart-svg {
       display: block;
       width: 100%;
@@ -455,24 +417,19 @@
       background-color: var(--surface-elevated);
       color: var(--text-primary);
     }
-
     @keyframes chartPulse {
       0%, 100% { opacity: 0.45; }
       50% { opacity: 0.9; }
     }
-
     .gain {
       color: var(--accent-green);
     }
-
     .loss {
       color: var(--accent-red);
     }
-
     .neutral {
       color: var(--text-secondary);
     }
-
     .perf-pill {
       display: inline-flex;
       align-items: center;
@@ -500,7 +457,6 @@
     .perf-pill:active {
       transform: scale(0.95);
     }
-
     .monogram, .logo-badge {
       width: 40px;
       height: 40px;
@@ -518,7 +474,6 @@
       position: relative;
       overflow: hidden;
     }
-
     .monogram {
       background-color: var(--surface-elevated);
     }
@@ -572,7 +527,6 @@
       background-color: #161618;
       color: #F4F4F5;
     }
-
     .logo-badge.sm {
       width: 34px;
       height: 34px;
@@ -608,7 +562,6 @@
       color: #fff;
       line-height: 1;
     }
-
     .toast {
       position: fixed;
       top: 16px;
@@ -627,31 +580,25 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       white-space: nowrap;
     }
-
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-
     .accordion-content {
       display: grid;
       grid-template-rows: 0fr;
       transition: grid-template-rows 0.24s ease;
     }
-
     .accordion-content > * {
       min-height: 0;
       overflow: hidden;
     }
-
     .accordion-item.open .accordion-content {
       grid-template-rows: 1fr;
     }
-
     .accordion-item.open .accordion-chevron {
       transform: rotate(180deg);
     }
-
     .donut-center {
       position: absolute;
       inset: 0;
@@ -663,15 +610,12 @@
       text-align: center;
       padding: 0 18px;
     }
-
     .cat-dot {
       width: 10px;
       height: 10px;
       border-radius: 9999px;
       flex-shrink: 0;
     }
-
-
     /* 3-way Owner Segmented Control (Gemeinsam / Gabriel / Annika) */
     .owner-seg {
       display: inline-flex;
@@ -718,11 +662,9 @@
       background-color: var(--pill-active-bg);
       color: var(--pill-active-text);
     }
-
     .accordion-chevron {
       transition: transform 0.2s ease;
     }
-
     .input-clean {
       width: 100%;
       background-color: var(--bg);
@@ -734,11 +676,9 @@
       outline: none;
       transition: border-color 0.15s ease;
     }
-
     .input-clean:focus {
       border-color: var(--text-secondary);
     }
-
     .primary-btn {
       background-color: var(--pill-active-bg);
       color: var(--pill-active-text);
@@ -750,12 +690,10 @@
       cursor: pointer;
       transition: opacity 0.15s ease, transform 0.1s ease;
     }
-
     .primary-btn:active {
       opacity: 0.85;
       transform: scale(0.98);
     }
-
     .ghost-btn {
       background-color: var(--surface-elevated);
       color: var(--text);
@@ -766,7 +704,6 @@
       font-weight: 500;
       cursor: pointer;
     }
-
     @media (min-width: 520px) {
       .app-shell {
         border-left: 1px solid var(--border);
@@ -779,7 +716,6 @@
     body.privacy-mode #privacyToggle * {
       color: var(--accent-green);
     }
-
     .cat-accordion-active {
       border-color: var(--chart-line) !important;
       box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
@@ -788,7 +724,6 @@
     .surface-card.accordion-item {
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
     :root {
       --card-header-bg: #161618;
       --drawer-bg: #0A0A0C;
@@ -842,7 +777,6 @@
       border-color: var(--chart-line) !important;
       box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
     }
-
     .surface-card.accordion-item {
       background-color: var(--card-header-bg);
       border: none !important;
@@ -1004,7 +938,6 @@
   <div class="app-shell">
     <!-- Toast -->
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
     <!-- Top Header (compact single-row, TR-style) -->
     <header class="sticky top-0 z-30 px-3 sm:px-5 pb-2" style="padding-top: calc(8px + env(safe-area-inset-top, 0px)); background-color: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);">
       <span id="liveSyncBadge" class="sr-only">Stand —</span>
@@ -1046,7 +979,6 @@
         </div>
       </div>
     </header>
-
     <!-- TAB 1: PORTFOLIO -->
     <main id="tab-portfolio" class="px-4 sm:px-5 pt-4 space-y-6 w-full max-w-full overflow-x-hidden">
       <!-- Hero with Brutto / Netto Toggle -->
@@ -1062,7 +994,6 @@
         <div id="portfolioHeroValue" class="text-[36px] sm:text-[38px] leading-[1.12] font-bold tracking-tight tabular break-words">— €</div>
         <div id="portfolioHeroPerf" class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium tabular gain"><span>—</span></div>
       </section>
-
       <!-- Borderless Line Chart (Trade-Republic-Style SVG + rechte Wertskala) -->
       <section class="space-y-2.5">
         <div id="portfolioSvgHost" class="relative w-full max-w-full overflow-visible" style="min-height: 184px; touch-action: pan-y; user-select: none; -webkit-user-select: none;"></div>
@@ -1079,12 +1010,10 @@
           <span id="portfolioChartNote" class="text-[11px] truncate" style="color: var(--text-muted);">seit 2026-12</span>
         </div>
       </section>
-
       <!-- Compact KPI Strip (Trade-Republic-Style, borderless horizontal scroll) -->
       <section aria-label="Schnellkennzahlen">
         <div id="portfolioKpiStrip"></div>
       </section>
-
       <!-- Expandable Asset Category Tiles (Accordion) -->
       <section class="space-y-2.5">
         <div class="flex items-center justify-between pb-0.5 gap-2">
@@ -1092,7 +1021,6 @@
         </div>
         <div id="categoryAccordionList" class="space-y-3"></div>
       </section>
-
       <!-- Collapsible Open Items Card (hidden automatically when empty) -->
       <section id="openItemsSection" class="pt-1 hidden">
         <div class="surface-card accordion-item" id="acc-open-items">
@@ -1109,7 +1037,6 @@
         </div>
       </section>
     </main>
-
     <!-- TAB 2: ALLOKATION -->
     <main id="tab-allokation" class="px-4 sm:px-5 pt-4 space-y-6 w-full max-w-full overflow-x-hidden hidden">
       <section class="flex items-end justify-between gap-3">
@@ -1119,7 +1046,6 @@
         </div>
         <button type="button" id="resetDonutFocusBtn" class="ghost-btn text-xs py-1.5 px-3 hidden shrink-0">Alle</button>
       </section>
-
       <!-- Large Interactive Doughnut Chart -->
       <section class="surface-card p-5 w-full max-w-full overflow-hidden">
         <div class="relative h-60 w-full max-w-[260px] mx-auto">
@@ -1135,14 +1061,12 @@
           <button type="button" id="goToCategoryBtn" class="primary-btn text-xs py-2 px-3.5 shrink-0">Ansehen →</button>
         </div>
       </section>
-
       <!-- Clean Weighting List -->
       <section class="space-y-2">
         <h2 class="text-base font-semibold tracking-tight">Investments</h2>
         <div id="allocationLegend" class="surface-card px-3 py-1 clean-divider w-full max-w-full overflow-hidden"></div>
       </section>
     </main>
-
     <!-- TAB 3: CASH -->
     <main id="tab-cash" class="px-4 sm:px-5 pt-4 space-y-6 w-full max-w-full overflow-x-hidden hidden">
       <!-- Hero Cash -->
@@ -1157,19 +1081,16 @@
         </div>
         <button id="openAddBookingBtn" class="primary-btn shrink-0">+ Buchung</button>
       </section>
-
       <!-- Top KPIs: Sparquote & Sparrate Depots -->
       <section class="grid grid-cols-2 gap-2.5 w-full max-w-full" id="cashTopKpis"></section>
-
       <!-- Compact Monthly Summary Tiles -->
       <section class="grid grid-cols-2 gap-2.5" id="cashSummaryTiles"></section>
-
       <!-- Active Savings Plans Card -->
       <section class="surface-card accordion-item open" id="acc-sparplaene">
         <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left gap-3">
           <div class="min-w-0">
             <div class="text-sm font-semibold">Aktive Sparpläne</div>
-            <div id="sparplaeneMeta" class="text-xs tabular mt-0.5" style="color: var(--text-secondary);">816,66 € / M · 6 aktiv</div>
+            <div id="sparplaeneMeta" class="text-xs tabular mt-0.5" style="color: var(--text-secondary);">— · 6 aktiv</div>
           </div>
           <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </button>
@@ -1177,7 +1098,6 @@
           <div id="sparplaeneList" class="px-3 pb-2 clean-divider" style="border-top: 1px solid var(--border);"></div>
         </div>
       </section>
-
       <!-- Collapsible Sections -->
       <section class="space-y-2.5">
         <!-- Fixkosten & Abos -->
@@ -1193,7 +1113,6 @@
             <div id="fixkostenList" class="px-2 pb-2 clean-divider"></div>
           </div>
         </div>
-
         <!-- Versicherungen -->
         <div class="surface-card accordion-item" id="acc-versicherungen">
           <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left">
@@ -1207,7 +1126,6 @@
             <div id="versicherungenList" class="px-2 pb-2 clean-divider"></div>
           </div>
         </div>
-
         <!-- Buchungen -->
         <div class="surface-card accordion-item open" id="acc-buchungen">
           <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left">
@@ -1221,7 +1139,6 @@
             <div id="buchungenList" class="px-2 pb-2 clean-divider"></div>
           </div>
         </div>
-
         <!-- Steuern & Rücklagen -->
         <div class="surface-card accordion-item" id="acc-steuern">
           <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left">
@@ -1237,7 +1154,6 @@
         </div>
       </section>
     </main>
-
     <!-- TAB 3: VERLAUF -->
     <!-- TAB 4: BANKEN & PLATTFORMEN -->
     <main id="tab-banken" class="px-4 sm:px-5 pt-4 space-y-5 w-full max-w-full overflow-x-hidden hidden">
@@ -1248,7 +1164,6 @@
       </section>
       <section id="bankenGroupsList" class="space-y-5"></section>
     </main>
-
     <!-- TAB 4: SUCHE -->
     <main id="tab-suche" class="px-4 sm:px-5 pt-4 space-y-5 w-full max-w-full overflow-x-hidden hidden">
       <section class="space-y-3">
@@ -1271,10 +1186,8 @@
           </div>
         </div>
       </section>
-
       <section id="searchResults" class="clean-divider"></section>
     </main>
-
     <!-- Bottom Navigation (5 Tabs) -->
     <nav class="bottom-nav" aria-label="Hauptnavigation">
       <div class="grid grid-cols-5">
@@ -1321,7 +1234,6 @@
         </button>
       </div>
     </nav>
-
     <!-- Detail Bottom-Sheet -->
     <div id="detailSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
       <div class="sheet-panel">
@@ -1331,7 +1243,6 @@
         <div id="detailSheetBody"></div>
       </div>
     </div>
-
     <!-- Add Booking Bottom-Sheet -->
     <div id="bookingSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
       <div class="sheet-panel">
@@ -1392,7 +1303,6 @@
         </form>
       </div>
     </div>
-
     <!-- Trade-Republic-Style Metrik Bottom Sheet -->
     <div id="metricSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="metricSheetTitle">
       <div class="sheet-panel pb-7">
@@ -1401,13 +1311,11 @@
         <div id="metricSheetOptions" class="flex flex-col"></div>
       </div>
     </div>
-
     <!-- Android Pixel-style Swipe-Back Edge Indicator -->
     <div id="swipeBackIndicator" class="swipe-back-indicator from-right" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </div>
   </div>
-
   <script>
     // =========================================================================
     // PWA SHELL (data-free: live data loaded via token-authenticated API)
@@ -1428,7 +1336,6 @@
       renditeBekannt: 27.9,
       liabilitiesTotal: 111771.74
     };
-
     const CATEGORIES = [
       "Alle",
       "ETFs & Fonds",
@@ -1441,7 +1348,6 @@
       "Kunst",
       "Weiteres"
     ];
-
     // Harmonious, muted Neobroker palette for Doughnut chart & category tiles
     const CATEGORY_SHADES_DARK = {
       "ETFs & Fonds": "#e4e4e7",
@@ -1456,7 +1362,6 @@
       "Kunst": "#3f3f46",
       "Weiteres": "#3f3f46"
     };
-
     const CATEGORY_SHADES_LIGHT = {
       "ETFs & Fonds": "#18181b",
       "Krypto": "#059669",
@@ -1470,26 +1375,16 @@
       "Kunst": "#a1a1aa",
       "Weiteres": "#a1a1aa"
     };
-
     // Sheet-consistent known cost basis / category performance metadata
     const CATEGORY_PERF_META = {};
-
     const ASSETS = [];
-
     const FIXED_COSTS = [];
-
     const INSURANCES = [];
-
     const INITIAL_BOOKINGS = [];
-
     const RESERVES = [];
-
     const TAX_ALLOWANCES = [];
-
     const INITIAL_SNAPSHOTS = [];
-
     const LIABILITIES = [];
-
     function getOpenItems() {
       const list = [];
       const vis = getVisibleAssets();
@@ -1518,7 +1413,6 @@
       }
       return list;
     }
-
     // =========================================================================
     // STATE (persisted safely in localStorage)
     // =========================================================================
@@ -1529,7 +1423,6 @@
     const FC_CACHE_CHART_MAX = 25;
     let isHydratedData = false;
     let isFetchingDashboard = false;
-
     function fcReadJson_(key) {
       try {
         const raw = localStorage.getItem(key);
@@ -1574,9 +1467,7 @@
       try { return new Date(ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
       catch (e) { return ""; }
     }
-
     const STORAGE_KEY = "ff_neobroker_state_v2";
-
     function loadState() {
       const defaults = {
         theme: "dark",
@@ -1612,13 +1503,11 @@
         return defaults;
       }
     }
-
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
     }
-
     const state = loadState();
     if (!Array.isArray(state.expandedCategories)) state.expandedCategories = [];
     let portfolioChart = null;
@@ -1628,7 +1517,6 @@
     let isClosingFromPopstate = false;
     let suppressNextPopstate = false;
     let fcHistoryReady = false;
-
     function fcHasHistory_() {
       return typeof window !== "undefined" && window.history && typeof window.history.pushState === "function";
     }
@@ -1670,7 +1558,6 @@
       } catch (e) {}
     }
     let bookingTypeSelection = "Ausgabe";
-
     // =========================================================================
     // LOGO & ICON REGISTRY (Sync-ready for Google Sheets / Apps Script Index.html)
     // -------------------------------------------------------------------------
@@ -1744,7 +1631,6 @@
       barmenia_gothaer: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#003366"/><path d="M12 24.5c2.2-6 7.5-9.5 14-9.5" fill="none" stroke="#00A6B6" stroke-width="2.4" stroke-linecap="round"/><text x="20" y="24.5" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800" letter-spacing="0.3" font-family="Inter,sans-serif">BG</text></svg>`,
       ruv: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#003E7E"/><rect x="8" y="27.5" width="24" height="2.6" rx="1.3" fill="#FFD200"/><text x="20" y="23.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="900" letter-spacing="0.2" font-family="Inter,sans-serif">R+V</text></svg>`
     };
-
     const POSITION_ICON_RULES = [
       { test: (p) => /bitcoin|\bbtc\b/i.test(`${p.name} ${p.ticker} ${p.symbol}`), key: "btc" },
       { test: (p) => /staked\s*ether|steth/i.test(`${p.name} ${p.ticker} ${p.symbol}`), key: "steth" },
@@ -1770,7 +1656,6 @@
       { test: (p) => p.category === "Immobilien", key: "realestate" },
       { test: (p) => p.category === "Kunst", key: "art" }
     ];
-
     function resolvePositionIcon(position) {
       const p = position || {};
       const explicitKey = p.iconKey && POSITION_ICON_SVGS[p.iconKey] ? p.iconKey : null;
@@ -1785,7 +1670,6 @@
         subBadge
       };
     }
-
     function renderLogoBadge(position, size = "") {
       const icon = resolvePositionIcon(position);
       const sizeClass = size ? ` ${size}` : "";
@@ -1793,13 +1677,11 @@
       const subDot = icon.subBadge
         ? `<span class="logo-sub-dot" title="${escapeHtml(icon.subBadge.title)}" style="background-color:${icon.subBadge.bg};">${escapeHtml(icon.subBadge.label)}</span>`
         : "";
-
       // If an optional Sheet Logo-URL is provided later, prefer it with seamless inline-SVG fallback
       if (icon.logoUrl) {
         const safeUrl = escapeHtml(icon.logoUrl);
         return `<div class="logo-badge${sizeClass}"><img src="${safeUrl}" alt="${escapeHtml(position.name || "")}" onerror="this.remove();this.nextElementSibling.style.display='block';" /><span style="display:none;width:100%;height:100%;">${icon.svg || fallbackText}</span>${subDot}</div>`;
       }
-
       const DARK_LOGO_KEYS = {
         netflix: 1, palantir: 1, nike: 1, spacex: 1, darkhorse: 1,
         crowdstrike: 1, droneshield: 1, nvidia: 1, amazon: 1, microsoft: 1,
@@ -1814,15 +1696,12 @@
       }
       return `<div class="monogram${sizeClass}">${fallbackText}</div>`;
     }
-
     // =========================================================================
     // FORMATTERS (de-DE)
     // =========================================================================
-
     const PRIVACY_KEY = "ff_privacy_mode_v1";
     let isPrivacyMode = false;
     try { isPrivacyMode = localStorage.getItem(PRIVACY_KEY) === "1"; } catch (e) {}
-
     function applyPrivacyMode(enabled) {
       isPrivacyMode = !!enabled;
       document.body.classList.toggle("privacy-mode", isPrivacyMode);
@@ -1840,13 +1719,11 @@
       }
       try { localStorage.setItem(PRIVACY_KEY, isPrivacyMode ? "1" : "0"); } catch (e) {}
     }
-
     const fmtEur = (v) => {
       if (isPrivacyMode) return "•••• €";
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "–";
       return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(Number(v));
     };
-
     const fmtEurSigned = (v) => {
       if (isPrivacyMode) return "•••• €";
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "–";
@@ -1854,27 +1731,23 @@
       const prefix = n > 0 ? "+" : "";
       return prefix + fmtEur(n);
     };
-
     const fmtEurCompact = (v) => {
       if (isPrivacyMode) return "•••• €";
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "–";
       return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Number(v));
     };
-
     const fmtPct = (v, signed = true) => {
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "–";
       const n = Number(v);
       const prefix = signed && n > 0 ? "+" : "";
       return prefix + new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
     };
-
     const formatPerfValue = (returnPct, gainEur) => {
       if (state.perfMode === "eur") {
         return gainEur === null || gainEur === undefined || Number.isNaN(Number(gainEur)) ? "–" : fmtEurSigned(gainEur);
       }
       return returnPct === null || returnPct === undefined || Number.isNaN(Number(returnPct)) ? "–" : fmtPct(returnPct);
     };
-
     const METRIC_MODE_KEY = "fc_metric_mode_v1";
     const METRIC_OPTIONS = [
       { key: "total_pct", label: "Seit Kauf relativ" },
@@ -1883,7 +1756,6 @@
       { key: "day_eur",   label: "Tagestrend absolut" }
     ];
     const VALID_METRIC_KEYS = METRIC_OPTIONS.map((o) => o.key);
-
     function getMetricMode_() {
       try {
         const saved = localStorage.getItem(METRIC_MODE_KEY);
@@ -1892,7 +1764,6 @@
       return "day_pct";
     }
     let metricMode = getMetricMode_();
-
     function setMetricMode_(key) {
       if (!VALID_METRIC_KEYS.includes(key)) return;
       metricMode = key;
@@ -1904,7 +1775,6 @@
       renderPositionsList();
       if (state.activeTab === "suche") renderSearchResults();
     }
-
     function renderMetricSheetOptions_() {
       const host = document.getElementById("metricSheetOptions");
       if (!host) return;
@@ -1922,7 +1792,6 @@
         });
       });
     }
-
     function openMetricSheet() {
       const backdrop = document.getElementById("metricSheet");
       if (!backdrop) return;
@@ -1935,7 +1804,6 @@
       backdrop.setAttribute("aria-hidden", "false");
       if (!wasOpen) fcPushSheetHistory_("metric");
     }
-
     function closeMetricSheet(opts) {
       const backdrop = document.getElementById("metricSheet");
       if (!backdrop) return;
@@ -1945,20 +1813,16 @@
       backdrop.setAttribute("aria-hidden", "true");
       if (wasOpen && !(opts && opts.fromPopstate)) fcPopSheetHistoryIfTop_("metric");
     }
-
     const togglePerfMode = (e) => {
       if (e) e.stopPropagation();
       openMetricSheet();
     };
-
     const fmtShares = (v) => {
       if (isPrivacyMode) return "•••";
       if (v === null || v === undefined || Number.isNaN(Number(v))) return null;
       return new Intl.NumberFormat("de-DE", { maximumFractionDigits: 6 }).format(Number(v));
     };
-
     const escapeHtml = (str) => String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
     const showToast = (msg) => {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -1966,9 +1830,7 @@
       clearTimeout(el._timer);
       el._timer = setTimeout(() => el.classList.remove("show"), 2300);
     };
-
     const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
     // =========================================================================
     // THEME & NAVIGATION
     // =========================================================================
@@ -1983,7 +1845,6 @@
       renderPortfolioChart();
       renderVerlaufChart();
     }
-
     function switchTab(tab, opts = {}) {
       const validTabs = ["portfolio", "allokation", "cash", "banken", "suche"];
       if (!validTabs.includes(tab)) tab = "portfolio";
@@ -2027,11 +1888,9 @@
       }
       window.scrollTo({ top: 0, behavior: "instant" });
     }
-
     // =========================================================================
     // PORTFOLIO TAB
     // =========================================================================
-
     // =========================================================================
     // 3-WAY OWNER FILTER HELPERS (Gemeinsam / Gabriel / Annika)
     // =========================================================================
@@ -2041,19 +1900,16 @@
       if (/^gemeinsam$/i.test(o)) return "Gemeinsam";
       return "Gabriel";
     }
-
     function getVisibleAssets() {
       const mode = state.ownerFilter || "Gesamt";
       if (mode === "Gesamt") return ASSETS;
       return ASSETS.filter((a) => getNormalizedOwner(a) === mode);
     }
-
     function isRealEstateOrForest(a) {
       if (!a) return false;
       const c = String(a.category || "").trim().toLowerCase();
       return c === "immobilien" || c === "wald / sachwerte" || c === "immobilien & wald" || c === "wald" || c === "sachwerte";
     }
-
     function normalizeDisplayCategory(cat) {
       const c = String(cat || "").trim().toLowerCase();
       if (c === "immobilien" || c === "wald / sachwerte" || c === "immobilien & wald" || c === "wald" || c === "sachwerte") {
@@ -2061,7 +1917,6 @@
       }
       return String(cat || "Weiteres").trim() || "Weiteres";
     }
-
     function getOwnerStats() {
       const mode = state.ownerFilter || "Gesamt";
       const includeImmo = state.includeRealEstate === true;
@@ -2085,7 +1940,6 @@
       const returnPct = costKnown > 0 ? (gainKnown / costKnown) * 100 : null;
       return { mode, list, count: list.length, assets, cash, costKnown, gainKnown, returnPct, savingsRate };
     }
-
     function updateOwnerSegUI() {
       const mode = state.ownerFilter || "Gesamt";
     document.querySelectorAll("[data-owner-filter]").forEach((btn) => {
@@ -2094,7 +1948,6 @@
         btn.setAttribute("aria-selected", active ? "true" : "false");
       });
     }
-
     function setOwnerFilter(mode) {
       const valid = ["Gesamt", "Gemeinsam", "Gabriel", "Annika"];
       state.ownerFilter = valid.includes(mode) ? mode : "Gesamt";
@@ -2102,7 +1955,6 @@
       saveState();
       renderAll();
     }
-
     function getLiveTotals() {
       const stats = getOwnerStats();
       const income = SHEET_BASE.einnahmen + state.localIncomeDelta;
@@ -2111,7 +1963,6 @@
       const savingsRate = income > 0 ? (surplus / income) * 100 : 0;
       return { cash: stats.cash, assets: stats.assets, income, expenses, surplus, savingsRate };
     }
-
     function renderPortfolioHeader() {
       updateOwnerSegUI();
       const stats = getOwnerStats();
@@ -2124,7 +1975,6 @@
             .reduce((sum, l) => sum + (Number(l.balance) || 0), 0)
         : 0;
       const displayVal = t.assets - totalLiab;
-
       const reBtn = document.getElementById("toggleRealEstateBtn");
       if (reBtn) {
         reBtn.setAttribute("aria-pressed", includeImmo ? "true" : "false");
@@ -2133,7 +1983,6 @@
         reBtn.style.color = includeImmo ? "#4ADE80" : "var(--text-muted)";
         reBtn.style.borderColor = includeImmo ? "rgba(46, 125, 50, 0.5)" : "var(--border)";
       }
-
       const isInitialLoading = !isHydratedData && ASSETS.length === 0;
       const labelPrefix = includeImmo ? "Nettovermögen" : "Gesamtvermögen";
       const heroLabelEl = document.getElementById("portfolioHeroLabel");
@@ -2149,7 +1998,6 @@
       }
       heroLabelEl.textContent = labelPrefix;
       heroValEl.textContent = fmtEur(displayVal);
-
       renderPortfolioCategoryPills();
       const activePCat = state.portfolioCategory || "Gesamt";
       const catStats = getPortfolioCategoryStats(activePCat);
@@ -2171,7 +2019,6 @@
         perfEl.innerHTML = `<span>${isGain ? "▲" : "▼"} ${fmtEurSigned(displayStats.gainKnown)} (${fmtPct(displayStats.returnPct)})</span>${extraNote}`;
       }
     }
-
     function renderOpenItems() {
       const sec = document.getElementById("openItemsSection");
       const meta = document.getElementById("openItemsMeta");
@@ -2194,23 +2041,18 @@
         </div>
       `).join("");
     }
-
     function getEffectiveAssetValue(a) {
       const base = Number(a && a.value) || 0;
       return a && a.id === "a5" ? base + (Number(state.localCashDelta) || 0) : base;
     }
-
     let PENSIONS = { totals: {}, drv: {}, contracts: [] };
-
     function isPensionVisibleForOwner(mode) {
       return mode === "Gesamt" || mode === "Gabriel";
     }
-
     function getPensionContractById(id) {
       if (!PENSIONS || !Array.isArray(PENSIONS.contracts)) return null;
       return PENSIONS.contracts.find((c) => c.id === id) || null;
     }
-
     function buildPensionPortfolioRowsHtml() {
       if (!PENSIONS || !PENSIONS.drv) return `<div class="drawer-surface px-4 py-3 text-xs" style="color: var(--text-muted);">Leer</div>`;
       const drv = PENSIONS.drv;
@@ -2241,7 +2083,6 @@
             </div>
           </div>`;
       }).join("");
-
       const drvRow = `
         <div class="surface-row w-full py-2 px-1 flex items-center justify-between gap-2.5 text-left">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -2256,7 +2097,6 @@
             <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Hochrechnung</div>
           </div>
         </div>`;
-
       const summaryRow = `
         <div class="surface-row w-full py-2.5 px-1 flex items-center justify-between gap-2.5 text-left">
           <div class="min-w-0">
@@ -2268,10 +2108,8 @@
             <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">mit R+V hochg. ${fmtEur(tot.projectedPlusRuvHighMonthly || 0)}/M</div>
           </div>
         </div>`;
-
       return `<div class="drawer-surface py-1.5 pr-3"><div class="drawer-guide">${drvRow}${contractRows}${summaryRow}</div></div>`;
     }
-
     function getAssetSortMetric_(a, sortMode) {
       if (!a) return null;
       if (sortMode === "daytrend") {
@@ -2285,7 +2123,6 @@
       }
       return getEffectiveAssetValue(a);
     }
-
     function compareAssetsBySort_(a, b, sortMode) {
       const m = sortMode || "value";
       if (m === "value") {
@@ -2301,7 +2138,6 @@
       if (vb !== va) return vb - va;
       return (a.name || "").localeCompare(b.name || "", "de");
     }
-
     function renderPortfolioKpiStrip() {
       const host = document.getElementById("portfolioKpiStrip");
       if (!host) return;
@@ -2309,7 +2145,6 @@
       const rente = (typeof isPensionVisibleForOwner === "function" && isPensionVisibleForOwner(mode) && PENSIONS && PENSIONS.totals)
         ? (Number(PENSIONS.totals.projectedPlusBavMonthly) || 0)
         : 0;
-
       const cards = [
         { label: "Sparrate", action: "cash" },
         { label: "Überschuss", action: "cash" }
@@ -2317,13 +2152,11 @@
       if (rente > 0) {
         cards.push({ label: "Altersvorsorge", action: "pension" });
       }
-
       host.innerHTML = cards.map((c) => `
         <button type="button" class="kpi-mini-card" data-kpi-action="${c.action}">
           <div class="text-[13px] font-semibold truncate" style="color: var(--text-primary);">${escapeHtml(c.label)}</div>
         </button>
       `).join("");
-
       host.querySelectorAll("[data-kpi-action]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const act = btn.dataset.kpiAction;
@@ -2344,16 +2177,12 @@
         });
       });
     }
-
     function syncSortSelects_() {
       const val = state.positionSort || "value";
       const s2 = document.getElementById("searchSortSelect");
       if (s2 && s2.value !== val) s2.value = val;
     }
-
-
     const TR_DAY_CATS = ["Aktien", "ETFs & Fonds", "Krypto", "Edelmetalle"];
-
     function getAssetDayChange_(a) {
       if (!a) return { eur: null, pct: null };
       const val = getEffectiveAssetValue(a);
@@ -2362,7 +2191,6 @@
       if (typeof a.dayChangeEur === "number" && isFinite(a.dayChangeEur)) eur = a.dayChangeEur;
       else if (typeof a.dayChange === "number" && isFinite(a.dayChange)) eur = a.dayChange;
       if (typeof a.dayChangePct === "number" && isFinite(a.dayChangePct)) pct = a.dayChangePct;
-
       if (eur === null && typeof a.prevClose === "number" && isFinite(a.prevClose) && a.prevClose > 0) {
         if (a.shares !== null && a.shares !== undefined && Number(a.shares) > 0) {
           eur = val - (Number(a.shares) * a.prevClose);
@@ -2380,7 +2208,6 @@
       }
       return { eur, pct };
     }
-
     function formatMetricDisplay_(modeKey, dayPct, dayEur, totalPct, totalEur) {
       const k = VALID_METRIC_KEYS.includes(modeKey) ? modeKey : "day_pct";
       let raw = null;
@@ -2398,11 +2225,9 @@
       const txt = isEur ? fmtEurSigned(n) : fmtPct(n);
       return { cls, html: `${tri}${tri ? " " : ""}${txt}` };
     }
-
     function formatDayChangeDisplay_(dayPct, dayEur, totalPct, totalEur) {
       return formatMetricDisplay_(metricMode, dayPct, dayEur, totalPct, totalEur);
     }
-
     function getCategoryAggregates() {
       const visible = getVisibleAssets();
       const totalAssets = getOwnerStats().assets || 1;
@@ -2450,7 +2275,6 @@
         };
       });
     }
-
     function updateDonutCenter(label, value, pctText) {
       const lEl = document.getElementById("donutCenterLabel");
       const vEl = document.getElementById("donutCenterValue");
@@ -2459,12 +2283,10 @@
       if (vEl) vEl.textContent = value;
       if (pEl) pEl.textContent = pctText;
     }
-
     function renderAllocationBar() {
       const canvas = document.getElementById("allocationChart");
       const legend = document.getElementById("allocationLegend");
       if (!canvas || !legend) return;
-
       const shades = state.theme === "light" ? CATEGORY_SHADES_LIGHT : CATEGORY_SHADES_DARK;
       const includeImmo = state.includeRealEstate === true;
       const aggs = getCategoryAggregates().filter((g) => includeImmo || g.cat !== "Immobilien");
@@ -2472,11 +2294,9 @@
       const nonZero = aggs.filter((g) => g.value > 0);
       const summaryEl = document.getElementById("selectedCategorySummary");
       if (summaryEl) summaryEl.textContent = `${nonZero.length} Anlageklassen · ${includeImmo ? getVisibleAssets().length : getVisibleAssets().filter((a) => !isRealEstateOrForest(a)).length} Positionen`;
-
       const resetBtn = document.getElementById("resetDonutFocusBtn");
       const actionBar = document.getElementById("allocationActionBar");
       const actionText = document.getElementById("allocationActionText");
-
       if (focusedCategory) {
         const found = aggs.find((g) => g.cat === focusedCategory);
         if (found) {
@@ -2490,7 +2310,6 @@
         if (resetBtn) resetBtn.classList.add("hidden");
         if (actionBar) actionBar.classList.add("hidden");
       }
-
       if (typeof Chart !== "undefined") {
         const ctx = canvas.getContext("2d");
         const borderCol = getCssVar("--surface");
@@ -2498,7 +2317,6 @@
         const textCol = getCssVar("--text");
         const mutedCol = getCssVar("--text-muted");
         const tooltipBorder = getCssVar("--border");
-
         if (allocationChart) allocationChart.destroy();
         allocationChart = new Chart(ctx, {
           type: "doughnut",
@@ -2548,7 +2366,6 @@
           }
         });
       }
-
       // Clean weighting list below donut (all 8 categories; 0-€ ones subtle at bottom)
       legend.innerHTML = aggs.map((g) => {
         const isFocused = focusedCategory === g.cat;
@@ -2571,7 +2388,6 @@
           </button>
         `;
       }).join("");
-
       legend.querySelectorAll("[data-legend-cat]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const cat = btn.dataset.legendCat;
@@ -2580,11 +2396,9 @@
         });
       });
     }
-
     function slugifyCat(cat) {
       return cat.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     }
-
     function toggleCategoryExpanded(cat, forceOpen = null) {
       const idx = state.expandedCategories.indexOf(cat);
       let isNowOpen = idx !== -1;
@@ -2615,15 +2429,12 @@
       renderPortfolioChart();
       renderPositionsList();
     }
-
     function renderCategoryPills() {
       // Legacy stub no longer used; category tiles replace filter pills
     }
-
     function renderPositionsList() {
       const wrap = document.getElementById("categoryAccordionList");
       if (!wrap) return;
-
       const shades = state.theme === "light" ? CATEGORY_SHADES_LIGHT : CATEGORY_SHADES_DARK;
       const visibleCount = getVisibleAssets().length;
       const mode = state.ownerFilter || "Gesamt";
@@ -2644,7 +2455,6 @@
         return;
       }
       const aggs = getCategoryAggregates();
-
       wrap.innerHTML = aggs.map((g) => {
         const isOpen = state.expandedCategories.includes(g.cat);
         const retClass = g.returnPct === null ? "neutral" : g.returnPct > 0 ? "gain" : g.returnPct < 0 ? "loss" : "neutral";
@@ -2671,7 +2481,6 @@
           : isImmoExcluded
           ? `<span class="opacity-80">Nicht im Gesamt</span>`
           : fmtPct(g.pct, false);
-
         const innerHtml = showPensionsHere
           ? buildPensionPortfolioRowsHtml()
           : g.items.length === 0
@@ -2751,7 +2560,6 @@
                   </div>
               ` : ""}
             </div></div>`;
-
         return `
           <div class="surface-card accordion-item ${isOpen ? "open" : ""} ${state.portfolioCategory === g.cat ? "cat-accordion-active" : ""}" id="cat-tile-${slugifyCat(g.cat)}">
             <div role="button" tabindex="0" class="acc-header-surface w-full pl-5 pr-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer" style="--card-accent: ${shades[g.cat] || "var(--chart-line)"};" data-cat-toggle="${escapeHtml(g.cat)}">
@@ -2782,15 +2590,12 @@
           </div>
         `;
       }).join("");
-
       wrap.querySelectorAll("[data-cat-toggle]").forEach((btn) => {
         btn.addEventListener("click", () => toggleCategoryExpanded(btn.dataset.catToggle));
       });
-
       wrap.querySelectorAll("[data-toggle-perf]").forEach((pill) => {
         pill.addEventListener("click", togglePerfMode);
       });
-
       wrap.querySelectorAll("[data-asset-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const asset = ASSETS.find((x) => x.id === btn.dataset.assetId);
@@ -2798,17 +2603,13 @@
         });
       });
     }
-
-
     function pad2_(n) {
       return String(Math.floor(n)).padStart(2, "0");
     }
-
     function formatNowHHMM_(dateObj) {
       const d = dateObj instanceof Date ? dateObj : new Date();
       return `${pad2_(d.getHours())}:${pad2_(d.getMinutes())}`;
     }
-
     function getIntradayValueForCategory_(entry, activePCat) {
       if (!entry || typeof entry !== "object") return null;
       if (!activePCat || activePCat === "Gesamt") {
@@ -2833,7 +2634,6 @@
       const v = Number(cats[key]);
       return Number.isFinite(v) && v >= 0 ? v : null;
     }
-
     function buildIntradayHourTicks_(nowDate, is24x7) {
       const d = nowDate instanceof Date ? nowDate : new Date();
       const nowMin = d.getHours() * 60 + d.getMinutes();
@@ -2851,12 +2651,10 @@
       else labels[labels.length - 1] = nowLbl;
       return labels;
     }
-
     function buildIntradaySeries_(liveTotal, activePCat, mode, intradayRaw, nowDate) {
       const d = nowDate instanceof Date ? nowDate : new Date();
       const todayIso = `${d.getFullYear()}-${pad2_(d.getMonth() + 1)}-${pad2_(d.getDate())}`;
       const nowLbl = formatNowHHMM_(d);
-
       // Only household-level Gesamt has shared intraday snapshots.
       // Single owners never fall back to household totals — always honest flat line over HH:mm axis.
       if (mode === "Gesamt" && Array.isArray(intradayRaw) && intradayRaw.length > 0) {
@@ -2870,7 +2668,6 @@
           })
           .map((e) => ({ label: String(e.label).trim(), val: getIntradayValueForCategory_(e, activePCat) }))
           .filter((p) => p.val !== null);
-
         if (pts.length >= 2) {
           const labels = pts.map((p) => p.label);
           const data = pts.map((p) => p.val);
@@ -2890,7 +2687,6 @@
           };
         }
       }
-
       // Honest flat baseline over real HH:mm hour ticks until >=2 intraday snapshots exist
       const is24x7Cat = !activePCat || /^gesamt$/i.test(activePCat) || /^krypto$/i.test(activePCat);
       const labels = buildIntradayHourTicks_(d, is24x7Cat);
@@ -2902,10 +2698,8 @@
         isFlat: true
       };
     }
-
     const portfolioChartCache = fcReadJson_(FC_CACHE_PCHART_KEY) || {};
     let activePortfolioRequestKey = "";
-
     function fmtPortfolioAxisVal_(v) {
       if (isPrivacyMode) return "••••";
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "–";
@@ -2919,7 +2713,6 @@
       }
       return new Intl.NumberFormat("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n) + " €";
     }
-
     function getPortfolioLiveContext_() {
       const activePCat = state.portfolioCategory || "Gesamt";
       const mode = state.ownerFilter || "Gesamt";
@@ -2938,7 +2731,6 @@
       const tfNorm = tfRaw === "MAX" ? "Max" : tfRaw;
       return { activePCat, mode, isNet, totalLiab, grossLive, liveVal, tfRaw, tfNorm };
     }
-
     function fmtPortfolioAxisPct_(pctVal) {
       if (!isFinite(pctVal) || Math.abs(pctVal) < 0.005) return "0,00 %";
       const sign = pctVal > 0 ? "+" : "−";
@@ -2946,7 +2738,6 @@
       const dec = abs >= 1 ? 1 : 2;
       return `${sign}${abs.toLocaleString("de-DE", { minimumFractionDigits: dec, maximumFractionDigits: dec })} %`;
     }
-
     function buildPortfolioSvgMarkup_(series, ctx) {
       const W = 360;
       const H = 188;
@@ -2956,12 +2747,10 @@
       const padB = 26;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
-
       const offset = ctx.totalLiab || 0;
       const pts = (series && Array.isArray(series.points) && series.points.length >= 2)
         ? series.points.map((p) => ({ ts: p.ts, label: p.label, price: Number(p.price) - offset }))
         : null;
-
       if (!pts) {
         const yMid = padT + plotH / 2;
         const xTicks = ctx.tfNorm === "1T"
@@ -2972,7 +2761,6 @@
           const anchor = idx === 0 ? "start" : (idx === xTicks.length - 1 ? "end" : "middle");
           return `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="10" fill="var(--text-muted)">${escapeHtml(lbl)}</text>`;
         }).join("");
-
         return `
           <svg class="portfolio-chart-svg" id="portfolioHeroSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Vermögensverlauf">
             <line x1="${padL}" y1="${yMid.toFixed(1)}" x2="${(padL + plotW).toFixed(1)}" y2="${yMid.toFixed(1)}" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="1.5 4.5" stroke-linecap="round" stroke-opacity="0.55" />
@@ -2984,14 +2772,12 @@
             ${xLabelsHtml}
           </svg>`;
       }
-
       const prices = pts.map((p) => p.price);
       const base = (typeof series.prevClose === "number" ? series.prevClose : (pts[0].price + offset)) - offset;
       const last = prices[prices.length - 1];
       const isUp = last >= base;
       const color = isUp ? "var(--accent-green, #22C55E)" : "var(--accent-red, #F43F5E)";
       const softFill = isUp ? "rgba(34,197,94,0.12)" : "rgba(244,63,94,0.12)";
-
       let minP = Math.min(...prices, base);
       let maxP = Math.max(...prices, base);
       if (maxP - minP < 1e-6) {
@@ -2999,16 +2785,13 @@
         minP -= pad;
         maxP += pad;
       }
-
       const xAt = (i) => padL + (i / (pts.length - 1)) * plotW;
       const yAt = (v) => padT + (1 - (v - minP) / (maxP - minP)) * plotH;
       const pctAt = (v) => (base > 0 ? ((v - base) / base) * 100 : 0);
-
       const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.price).toFixed(1)}`).join(" ");
       const areaPath = `${linePath} L${(padL + plotW).toFixed(1)},${(padT + plotH).toFixed(1)} L${padL.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
       const yBase = yAt(base);
       const yLast = yAt(last);
-
       // Right-side % Y-axis ticks (always include crisp 0,00 % at yBase, avoid collisions)
       const axisTicks = [{ y: yBase, label: "0,00 %", isBase: true }];
       const steps = 3;
@@ -3023,7 +2806,6 @@
       const yLabelsHtml = axisTicks.map((tk) =>
         `<text x="${W - 2}" y="${(tk.y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="${tk.isBase ? "var(--text-secondary)" : "var(--text-muted)"}" font-weight="${tk.isBase ? "600" : "500"}" class="tabular">${escapeHtml(tk.label)}</text>`
       ).join("");
-
       const xTickCount = Math.min(5, pts.length);
       const xLabelsHtml = [];
       for (let t = 0; t < xTickCount; t++) {
@@ -3032,7 +2814,6 @@
         const anchor = t === 0 ? "start" : (t === xTickCount - 1 ? "end" : "middle");
         xLabelsHtml.push(`<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="10" fill="var(--text-muted)">${escapeHtml(pts[idx].label || "")}</text>`);
       }
-
       return `
         <svg class="portfolio-chart-svg" id="portfolioHeroSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Vermögensverlauf">
           <defs>
@@ -3052,7 +2833,6 @@
           <circle id="portfolioCrossDot" cx="0" cy="0" r="4.5" fill="${color}" stroke="var(--bg)" stroke-width="2" opacity="0" />
         </svg>`;
     }
-
     function bindPortfolioCrosshair_(series, ctx) {
       const svg = document.getElementById("portfolioHeroSvg");
       if (!svg || !series || !Array.isArray(series.points) || series.points.length < 2) return;
@@ -3062,17 +2842,14 @@
       const heroPerfEl = document.getElementById("portfolioHeroPerf");
       const noteEl = document.getElementById("portfolioChartNote");
       if (!line || !dot || !heroValEl || !heroPerfEl) return;
-
       const origValHtml = heroValEl.textContent;
       const origPerfHtml = heroPerfEl.innerHTML;
       const origPerfCls = heroPerfEl.className;
       const origNote = noteEl ? noteEl.textContent : "";
-
       const offset = ctx.totalLiab || 0;
       const pts = series.points.map((p) => ({ ts: p.ts, label: p.label, price: Number(p.price) - offset }));
       const prices = pts.map((p) => p.price);
       const base = (typeof series.prevClose === "number" ? series.prevClose : (pts[0].price + offset)) - offset;
-
       let minP = Math.min(...prices, base);
       let maxP = Math.max(...prices, base);
       if (maxP - minP < 1e-6) {
@@ -3080,11 +2857,9 @@
         minP -= pad;
         maxP += pad;
       }
-
       const padL = 2, padR = 54, padT = 16, padB = 26;
       const plotW = 360 - padL - padR;
       const plotH = 188 - padT - padB;
-
       const resetReadout = () => {
         line.setAttribute("opacity", "0");
         dot.setAttribute("opacity", "0");
@@ -3093,7 +2868,6 @@
         heroPerfEl.className = origPerfCls;
         if (noteEl) noteEl.textContent = origNote;
       };
-
       const updateAtX = (clientX) => {
         const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : { left: 0, width: 360 };
         const w = Math.max(1, rect.width || 360);
@@ -3102,7 +2876,6 @@
         const idx = Math.round(ratio * (pts.length - 1));
         const p = pts[idx];
         if (!p) return;
-
         const cx = padL + (idx / (pts.length - 1)) * plotW;
         const cy = padT + (1 - (p.price - minP) / (maxP - minP)) * plotH;
         line.setAttribute("x1", cx.toFixed(1));
@@ -3111,19 +2884,16 @@
         dot.setAttribute("cx", cx.toFixed(1));
         dot.setAttribute("cy", cy.toFixed(1));
         dot.setAttribute("opacity", "1");
-
         const diffAbs = p.price - base;
         const diffPct = base > 0 ? (diffAbs / base) * 100 : 0;
         const cls = diffAbs > 0 ? "gain" : diffAbs < 0 ? "loss" : "neutral";
         const arrow = diffAbs > 0 ? "▲ " : diffAbs < 0 ? "▼ " : "";
         const timeLbl = formatCrosshairTimeLabel_(p.label, ctx.tfNorm);
-
         heroValEl.textContent = fmtEur(p.price);
         heroPerfEl.className = `mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium tabular ${cls}`;
         heroPerfEl.innerHTML = `<span>${arrow}${isPrivacyMode ? "•••• € (" : fmtEurSigned(diffAbs) + " ("}${fmtPct(diffPct)})</span><span class="neutral">· ${escapeHtml(timeLbl)}</span>`;
         if (noteEl) noteEl.textContent = timeLbl;
       };
-
       svg.addEventListener("mousemove", (e) => updateAtX(e.clientX));
       svg.addEventListener("mouseleave", resetReadout);
       svg.addEventListener("touchstart", (e) => {
@@ -3134,14 +2904,12 @@
       }, { passive: true });
       svg.addEventListener("touchend", resetReadout, { passive: true });
     }
-
     function applyPortfolioChartSeries_(series, ctx, isOffline) {
       const host = document.getElementById("portfolioSvgHost");
       const noteEl = document.getElementById("portfolioChartNote");
       if (!host) return;
       host.classList.remove("portfolio-chart-shimmer");
       host.innerHTML = buildPortfolioSvgMarkup_(series, ctx);
-
       if (series && series.supported && Array.isArray(series.points) && series.points.length >= 2) {
         const heroPerfEl = document.getElementById("portfolioHeroPerf");
         const offset = ctx.totalLiab || 0;
@@ -3165,7 +2933,6 @@
         else noteEl.textContent = isOffline ? "Live-Verlauf in Apps Script" : "ab erstem Snapshot";
       }
     }
-
     function renderPortfolioChart() {
       const host = document.getElementById("portfolioSvgHost");
       if (!host) return;
@@ -3173,12 +2940,10 @@
       const includeImmo = state.includeRealEstate === true;
       const cacheKey = `${ctx.mode}::${ctx.activePCat}::${includeImmo ? 'RE1' : 'RE0'}::${ctx.tfNorm}`;
       activePortfolioRequestKey = cacheKey;
-
       if (ctx.liveVal <= 0) {
         applyPortfolioChartSeries_(null, ctx, false);
         return;
       }
-
       if (portfolioChartCache[cacheKey]) {
         applyPortfolioChartSeries_(portfolioChartCache[cacheKey], ctx, false);
         const _cachedTs = Number(portfolioChartCache[cacheKey]._cachedAt || 0);
@@ -3199,7 +2964,6 @@
           .getPortfolioChartHistory(ctx.mode, ctx.tfNorm, ctx.activePCat, includeImmo);
         return;
       }
-
       if (ctx.tfNorm === "1T" && Array.isArray(state.intraday) && state.intraday.length >= 2 && ctx.mode === "Gesamt") {
         const localPts = state.intraday
           .map((p) => {
@@ -3218,18 +2982,15 @@
           return;
         }
       }
-
       const hasGas = typeof google !== "undefined" && google.script && google.script.run && typeof google.script.run.getPortfolioChartHistory === "function";
       if (!hasGas) {
         applyPortfolioChartSeries_(null, ctx, true);
         return;
       }
-
       host.innerHTML = buildPortfolioSvgMarkup_(null, ctx);
       host.classList.add("portfolio-chart-shimmer");
       const noteEl = document.getElementById("portfolioChartNote");
       if (noteEl) noteEl.textContent = "Lade Kursverlauf…";
-
       google.script.run
         .withSuccessHandler((res) => {
           if (res && res.supported) { res._cachedAt = Date.now(); portfolioChartCache[cacheKey] = res; fcPersistChartCache_(portfolioChartCache, FC_CACHE_PCHART_KEY); }
@@ -3242,7 +3003,6 @@
         })
         .getPortfolioChartHistory(ctx.mode, ctx.tfNorm, ctx.activePCat, includeImmo);
     }
-
     function normalizeOwnerKey_(raw) {
       const s = String(raw || "").trim();
       if (!s) return "";
@@ -3251,12 +3011,10 @@
       if (/^(annika|partner\s*2)/i.test(s)) return "Annika";
       return s;
     }
-
     function matchesCashOwner_(rawOwner, mode) {
       if (!mode || mode === "Gesamt") return true;
       return normalizeOwnerKey_(rawOwner) === mode;
     }
-
     function renderCashTab() {
       const mode = state.ownerFilter || "Gesamt";
       const t = getLiveTotals();
@@ -3268,29 +3026,45 @@
           <div class="logo-badge" style="width:20px;height:20px;border-color:var(--bg);">${POSITION_ICON_SVGS.bank}</div>
         `;
       }
-
       // Consistent owner-filtered datasets for ALL 6 KPI tiles & ALL 4 accordion lists
       const plans = getVisibleAssets()
         .filter((a) => (Number(a.savingsRate) || 0) > 0 && !/altersvorsorge|bav/i.test(String(a.category || "")))
         .sort((a, b) => (Number(b.savingsRate) || 0) - (Number(a.savingsRate) || 0));
       const totalPlanRate = plans.reduce((sum, a) => sum + (Number(a.savingsRate) || 0), 0);
-
       const filteredFix = FIXED_COSTS.filter((f) => matchesCashOwner_(f.owner, mode));
       const fixSum = filteredFix.reduce((sum, f) => sum + (Number(f.monthly) || 0), 0);
-
       const filteredIns = INSURANCES.filter((v) => matchesCashOwner_(v.owner || v.insured, mode));
       const insSum = filteredIns.reduce((sum, v) => sum + (Number(v.monthly) || 0), 0);
-
-      const filteredBookings = state.bookings.filter((b) => matchesCashOwner_(b.owner, mode));
-      const incomeSum = filteredBookings
-        .filter((b) => /^einnahme$/i.test(String(b.type || "").trim()))
+      // Interne monatliche Umbuchungen nach Gemeinsam (Hauskonto / Haushaltskonto)
+      // In "Gesamt" streng neutral (keine Doppelzählung!)
+      const isInternalJointTransfer_ = (b) => {
+        if (!/^umbuchung$/i.test(String(b.type || "").trim())) return false;
+        if (!/(hauskonto|haushaltskonto)/i.test(String(b.category || ""))) return false;
+        const own = normalizeOwnerKey_(b.owner);
+        return own === "Gabriel" || own === "Annika";
+      };
+      const allJointTransfers = state.bookings.filter(isInternalJointTransfer_);
+      const transferInGemeinsam = allJointTransfers.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const transferOutOwner = (mode === "Gabriel" || mode === "Annika")
+        ? allJointTransfers
+            .filter((b) => normalizeOwnerKey_(b.owner) === mode)
+            .reduce((s, b) => s + (Number(b.amount) || 0), 0)
+        : 0;
+      const filteredBookings = state.bookings.filter((b) => {
+        if (mode === "Gemeinsam" && isInternalJointTransfer_(b)) return true;
+        return matchesCashOwner_(b.owner, mode);
+      });
+      const baseIncomeSum = state.bookings
+        .filter((b) => matchesCashOwner_(b.owner, mode) && /^einnahme$/i.test(String(b.type || "").trim()))
         .reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
-      const extraExpensesSum = filteredBookings
-        .filter((b) => /^ausgabe$/i.test(String(b.type || "").trim()))
+      const incomeSum = mode === "Gemeinsam" ? (baseIncomeSum + transferInGemeinsam) : baseIncomeSum;
+      const extraExpensesSum = state.bookings
+        .filter((b) => matchesCashOwner_(b.owner, mode) && /^ausgabe$/i.test(String(b.type || "").trim()))
         .reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
-      const surplusVal = incomeSum - (fixSum + insSum + extraExpensesSum);
-      const savingsRateVal = incomeSum > 0 ? (surplusVal / incomeSum) * 100 : null;
-
+      // Freier Überschuss: abzgl. Fixkosten, Versicherungen, Ausgaben, Umbuchungen an Gemeinsam & Depot-Sparraten
+      const surplusVal = incomeSum - (fixSum + insSum + extraExpensesSum + transferOutOwner + totalPlanRate);
+      // Sparquote = gesamter Vermögensaufbau (Depot-Sparraten + freier Überschuss) / Einnahmen
+      const savingsRateVal = incomeSum > 0 ? ((totalPlanRate + surplusVal) / incomeSum) * 100 : null;
       const topKpiEl = document.getElementById("cashTopKpis");
       if (topKpiEl) {
         topKpiEl.innerHTML = [
@@ -3303,21 +3077,18 @@
           </div>
         `).join("");
       }
-
       const tiles = [
-        { label: "Einnahmen", value: fmtEur(incomeSum), cls: incomeSum > 0 ? "gain" : "" },
-        { label: "Überschuss", value: fmtEur(surplusVal), cls: surplusVal > 0 ? "gain" : surplusVal < 0 ? "loss" : "" },
+        { label: mode === "Gemeinsam" ? "Einnahmen (inkl. Umb.)" : "Einnahmen", value: fmtEur(incomeSum), cls: incomeSum > 0 ? "gain" : "" },
+        { label: "Freier Überschuss", value: fmtEur(surplusVal), cls: surplusVal > 0 ? "gain" : surplusVal < 0 ? "loss" : "" },
         { label: "Fixkosten & Abos", value: fmtEur(fixSum), cls: "" },
         { label: "Versicherungen", value: fmtEur(insSum), cls: "" }
       ];
-
       document.getElementById("cashSummaryTiles").innerHTML = tiles.map((tile) => `
         <div class="surface-card p-3.5">
           <div class="text-[11px] font-medium" style="color: var(--text-muted);">${escapeHtml(tile.label)}</div>
           <div class="text-[17px] font-bold tabular mt-1 ${tile.cls}">${escapeHtml(tile.value)}</div>
         </div>
       `).join("");
-
       // Active Savings Plans list (owner-filtered)
       const spMeta = document.getElementById("sparplaeneMeta");
       const spList = document.getElementById("sparplaeneList");
@@ -3344,7 +3115,6 @@
           });
         });
       }
-
       // Fixkosten list (owner-filtered)
       const fixMetaEl = document.getElementById("fixkostenMeta");
       if (fixMetaEl) fixMetaEl.textContent = `${fmtEur(fixSum)} / Monat · ${filteredFix.length} ${filteredFix.length === 1 ? "Eintrag" : "Einträge"}`;
@@ -3369,7 +3139,6 @@
           if (item) openFixedCostDetail(item);
         });
       });
-
       // Versicherungen list (owner-filtered; Familie -> Gemeinsam, Partner 1 -> Gabriel, Partner 2 -> Annika)
       const insMetaEl = document.getElementById("versicherungenMeta");
       if (insMetaEl) insMetaEl.textContent = `${fmtEur(insSum)} / Monat · ${filteredIns.length} ${filteredIns.length === 1 ? "Vertrag" : "Verträge"}`;
@@ -3394,7 +3163,6 @@
           if (item) openInsuranceDetail(item);
         });
       });
-
       // Buchungen list (owner-filtered)
       document.getElementById("buchungenMeta").textContent = `${filteredBookings.length} ${filteredBookings.length === 1 ? "Eintrag" : "Einträge"} · lokal editierbar`;
       document.getElementById("buchungenList").innerHTML = filteredBookings.length === 0
@@ -3422,21 +3190,18 @@
           </div>
         `;
       }).join("");
-
       document.querySelectorAll("[data-booking-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = state.bookings.find((x) => x.id === btn.dataset.bookingId);
           if (item) openBookingDetail(item);
         });
       });
-
       document.querySelectorAll("[data-del-booking]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           deleteBooking(btn.dataset.delBooking);
         });
       });
-
       // Steuern & Rücklagen
       document.getElementById("steuernList").innerHTML = `
         <div class="p-3 rounded-xl" style="background-color: var(--surface-elevated); border: 1px solid var(--border);">
@@ -3474,7 +3239,6 @@
         </div>
       `;
     }
-
     function deleteBooking(id) {
       const idx = state.bookings.findIndex((b) => b.id === id);
       if (idx === -1) return;
@@ -3493,7 +3257,6 @@
       renderAll();
       showToast("Buchung entfernt");
     }
-
     // =========================================================================
     // VERLAUF TAB
     // =========================================================================
@@ -3512,7 +3275,6 @@
       });
       return Object.values(groups);
     }
-
     function getActiveVerlaufSeries() {
       const gran = state.verlaufGranularity || "month";
       if (gran === "day") {
@@ -3523,7 +3285,6 @@
       }
       return { gran: "month", heading: "Monats-Snapshots", items: (state.snapshots || []).map((m) => ({ ...m, label: m.month })) };
     }
-
     const TR_LIFETIME = {
       period: "01.10.2020 – 20.12.2026",
       payIn: 72100.00,
@@ -3552,7 +3313,6 @@
       cardFees: -10.00,
       cardFeesCount: 2
     };
-
     function renderTrLifetimeCard() {
       const card = document.getElementById("trLifetimeCard");
       if (!card) return;
@@ -3560,7 +3320,6 @@
       const allStats = getOwnerStats("Gesamt");
       const bookIsGain = allStats.gainKnown >= 0;
       const trIsGain = tr.totalGain >= 0;
-
       const bookEl = document.getElementById("trCmpBookGain");
       const bookPctEl = document.getElementById("trCmpBookPct");
       if (bookEl) {
@@ -3570,7 +3329,6 @@
       if (bookPctEl) {
         bookPctEl.textContent = `${fmtPct(allStats.returnPct)} auf vergleichb. Einstand`;
       }
-
       const trEl = document.getElementById("trCmpTotalGain");
       const trPctEl = document.getElementById("trCmpTotalPct");
       if (trEl) {
@@ -3580,10 +3338,8 @@
       if (trPctEl) {
         trPctEl.textContent = `${fmtPct(tr.totalReturnPct)} auf Netto-Einzahlungen`;
       }
-
       const periodEl = document.getElementById("trLifetimePeriod");
       if (periodEl) periodEl.textContent = `${tr.period} · 3.505 geprüfte Cashkonto-Buchungen`;
-
       const intYr = tr.interestByYear || {};
       const rows = [
         { label: `Einzahlungen (PayIn · ${tr.payInCount})`, val: fmtEurSigned(tr.payIn), cls: "" },
@@ -3596,7 +3352,6 @@
         { label: `Saveback / Bonus / Empfehlung (${tr.bonusCount})`, val: fmtEurSigned(tr.bonusSaveback), cls: "gain" },
         { label: `Kartengebühren (${tr.cardFeesCount})`, val: fmtEurSigned(tr.cardFees), cls: "loss" }
       ];
-
       const listEl = document.getElementById("trLifetimeRows");
       if (listEl) {
         listEl.innerHTML = rows.map(r => `
@@ -3610,8 +3365,6 @@
         `).join("");
       }
     }
-
-
     function getVerlaufCategoryDefs() {
       const defs = [
         { key: "Gesamt", label: "Gesamt" },
@@ -3626,7 +3379,6 @@
       if (weiteresVal > 0) defs.push({ key: "Weiteres", label: "Weiteres" });
       return defs;
     }
-
     function getCategoryLiveStats(catKey) {
       const list = ASSETS.filter((a) => {
         if (catKey === "Gesamt") return true;
@@ -3645,7 +3397,6 @@
       });
       return { value, costBasis, gain };
     }
-
     function getSnapshotValueForCategory(snap, catKey) {
       if (!snap || typeof snap !== "object") return null;
       if (!catKey || catKey === "Gesamt") {
@@ -3671,8 +3422,6 @@
       const val = Number(c[field]);
       return Number.isFinite(val) && val >= 0 ? val : null;
     }
-
-
     // =========================================================================
     // PORTFOLIO CATEGORY PILL BAR & UNIFIED CHART HELPERS
     // =========================================================================
@@ -3696,7 +3445,6 @@
       const returnPct = costBasis > 0 ? (gainKnown / costBasis) * 100 : null;
       return { value, costBasis, gainKnown, returnPct, count: filtered.length };
     }
-
     function renderPortfolioCategoryPills() {
       const wrap = document.getElementById("portfolioCategoryPills");
       if (!wrap) return;
@@ -3728,12 +3476,10 @@
         });
       });
     }
-
     // =========================================================================
     // TAB 4: BANKEN & PLATTFORMEN (ohne Doppelzählung)
     // =========================================================================
     const BANK_GROUPS = [];
-
     function classifyBank(depot, category) {
       const d = String(depot || "").trim();
       if (/trade republic|scalable capital|consorsbank/i.test(d)) return "broker";
@@ -3743,8 +3489,6 @@
       if (/altersvorsorge/i.test(d) || /altersvorsorge/i.test(category || "")) return "other";
       return "other";
     }
-
-
     function getBankAccentColor(depot) {
       const d = String(depot || "").toLowerCase();
       if (d.includes("trade republic")) return "#FFFFFF";
@@ -3759,7 +3503,6 @@
       if (d.includes("barmenia") || d.includes("gothaer") || d.includes("r+v")) return "#8B9CB5";
       return "#71717A";
     }
-
     function getBankIconSvg(depot) {
       const d = String(depot || "").toLowerCase();
       if (d.includes("trade republic")) return POSITION_ICON_SVGS.traderepublic || POSITION_ICON_SVGS.bank;
@@ -3774,20 +3517,17 @@
       if (d.includes("edelmetalle")) return POSITION_ICON_SVGS.gold || POSITION_ICON_SVGS.bank;
       return POSITION_ICON_SVGS.bank || `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11"/></svg>`;
     }
-
     function renderBankenTab() {
       const wrap = document.getElementById("bankenGroupsList");
       if (!wrap) return;
       const mode = state.ownerFilter || "Gesamt";
       const vis = getVisibleAssets();
       const totalAll = vis.reduce((s, a) => s + getEffectiveAssetValue(a), 0);
-
       const lblEl = document.getElementById("bankenHeroLabel");
       const valEl = document.getElementById("bankenHeroValue");
       const subEl = document.getElementById("bankenHeroSub");
       if (lblEl) lblEl.textContent = "Banken & Plattformen";
       if (valEl) valEl.textContent = fmtEur(totalAll);
-
       // Aggregate by exact depot string (zero double-counting)
       const byDepot = new Map();
       vis.forEach((a) => {
@@ -3811,24 +3551,19 @@
           entry.gainKnown += (effVal - a.costBasis);
         }
       });
-
       if (subEl) subEl.textContent = `${byDepot.size} ${byDepot.size === 1 ? "Plattform" : "Plattformen"} · ${vis.length} Pos.`;
-
       if (vis.length === 0) {
         wrap.innerHTML = `<div class="surface-card p-6 text-center text-xs" style="color: var(--text-muted);">Für ${escapeHtml(mode)} sind aktuell keine Positionen hinterlegt.</div>`;
         return;
       }
-
       const htmlParts = [];
       BANK_GROUPS.forEach((grp) => {
         const entries = Array.from(byDepot.values())
           .filter((e) => e.groupId === grp.id)
           .sort((a, b) => b.value - a.value);
         if (entries.length === 0) return;
-
         const grpTotal = entries.reduce((s, e) => s + e.value, 0);
         const grpShare = totalAll > 0 ? (grpTotal / totalAll) * 100 : 0;
-
         const cards = entries.map((e) => {
           const share = totalAll > 0 ? (e.value / totalAll) * 100 : 0;
           const hasGain = e.costBasis > 0;
@@ -3904,7 +3639,6 @@
             </div>
           `;
         }).join("");
-
         htmlParts.push(`
           <div class="space-y-2.5">
             <div class="flex items-center justify-between px-0.5">
@@ -3915,9 +3649,7 @@
           </div>
         `);
       });
-
       wrap.innerHTML = htmlParts.join("");
-
       wrap.querySelectorAll("[data-bank-toggle]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.bankToggle;
@@ -3930,7 +3662,6 @@
           else state.openBankIds.delete(id);
         });
       });
-
       wrap.querySelectorAll("[data-bank-asset]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const asset = ASSETS.find((x) => x.id === btn.dataset.bankAsset);
@@ -3938,7 +3669,6 @@
         });
       });
     }
-
     function renderVerlaufTab() {
       if (!document.getElementById("tab-verlauf")) return;
       if (document.getElementById("trLifetimeCard")) renderTrLifetimeCard();
@@ -3946,20 +3676,17 @@
       const series = getActiveVerlaufSeries();
       const items = series.items;
       const latest = items[items.length - 1];
-
       document.querySelectorAll(".verlauf-gran-btn").forEach((btn) => {
         const active = btn.dataset.gran === series.gran;
         btn.style.backgroundColor = active ? "var(--pill-active-bg)" : "transparent";
         btn.style.color = active ? "var(--pill-active-text)" : "var(--text-secondary)";
       });
-
       document.querySelectorAll("#verlaufTimeframes .tf-btn").forEach((btn) => {
         const isActive = (series.gran === "day" && btn.dataset.vtf === "1T")
           || (series.gran === "week" && btn.dataset.vtf === "1W")
           || (series.gran === "month" && btn.dataset.vtf === "MAX");
         btn.classList.toggle("active", isActive);
       });
-
       // Asset-class timeline pill bar
       const catDefs = getVerlaufCategoryDefs();
       if (!catDefs.some((d) => d.key === state.verlaufCategory)) state.verlaufCategory = "Gesamt";
@@ -3977,20 +3704,17 @@
           });
         });
       }
-
       const activeCatKey = state.verlaufCategory || "Gesamt";
       const activeCatDef = catDefs.find((d) => d.key === activeCatKey) || catDefs[0];
       const catLive = getCategoryLiveStats(activeCatKey);
       const getVal = (s) => getSnapshotValueForCategory(s, activeCatKey);
       const latestVal = latest ? getVal(latest) : catLive.value;
-
       const heroTitleEl = document.querySelector("#tab-verlauf p.uppercase");
       if (heroTitleEl) heroTitleEl.textContent = activeCatKey === "Gesamt" ? "Nettovermögen-Verlauf" : `${activeCatDef.label}-Verlauf`;
       document.getElementById("verlaufHeroValue").textContent = fmtEur(activeCatKey === "Gesamt" ? (latest ? latest.net : t.assets) : (catLive.value || latestVal));
       document.getElementById("verlaufHeroSub").textContent = latest
         ? `Letzter Snapshot: ${latest.label}${activeCatKey !== "Gesamt" ? " · " + activeCatDef.label : ""}`
         : "Noch kein täglicher Snapshot gespeichert";
-
       const perfEl = document.getElementById("verlaufHeroPerf");
       if (perfEl) {
         if (catLive.costBasis > 0) {
@@ -4003,12 +3727,10 @@
           perfEl.textContent = "";
         }
       }
-
       document.getElementById("verlaufSparquote").textContent = fmtPct(t.savingsRate, false);
       const sdEl = document.getElementById("verlaufSparrateDepots"); if (sdEl) sdEl.textContent = fmtEur(816.66);
       document.getElementById("snapshotsHeading").textContent = series.heading;
       document.getElementById("snapshotsCount").textContent = `${items.length} ${items.length === 1 ? "Eintrag" : "Einträge"}`;
-
       const deltaBadge = document.getElementById("verlaufDeltaBadge");
       const hintEl = document.getElementById("verlaufChartHint");
       if (items.length >= 2) {
@@ -4023,7 +3745,6 @@
       } else if (deltaBadge) {
         deltaBadge.textContent = "";
       }
-
       if (hintEl) {
         if (items.length < 2) {
           const label = latest ? latest.label : "2026-12";
@@ -4032,7 +3753,6 @@
           hintEl.textContent = `${items.length} echte ${series.gran === "day" ? "Tages" : series.gran === "week" ? "Wochen" : "Monats"}-Snapshots für ${activeCatDef.label} vorhanden.`;
         }
       }
-
       if (items.length === 0) {
         document.getElementById("snapshotsList").innerHTML = `
           <div class="surface-card p-5 text-center text-xs leading-relaxed" style="color: var(--text-muted);">
@@ -4041,7 +3761,6 @@
         `;
         return;
       }
-
       document.getElementById("snapshotsList").innerHTML = items.slice().reverse().map((s, idx, arr) => {
         const prev = arr[idx + 1];
         const diff = prev ? s.net - prev.net : null;
@@ -4061,12 +3780,10 @@
         `;
       }).join("");
     }
-
     function renderVerlaufChart() {
       const canvas = document.getElementById("verlaufChart");
       if (!canvas || typeof Chart === "undefined") return;
       const ctx = canvas.getContext("2d");
-
       const series = getActiveVerlaufSeries();
       const activeCatKey = state.verlaufCategory || "Gesamt";
       const liveTotal = getCategoryLiveStats(activeCatKey).value;
@@ -4077,11 +3794,9 @@
       const mutedColor = getCssVar("--text-muted");
       const surfaceColor = getCssVar("--surface-elevated");
       const borderColor = getCssVar("--border");
-
       const gradient = ctx.createLinearGradient(0, 0, 0, 190);
       gradient.addColorStop(0, getCssVar("--chart-fill-top"));
       gradient.addColorStop(1, getCssVar("--chart-fill-bottom"));
-
       if (verlaufChart) verlaufChart.destroy();
       verlaufChart = new Chart(ctx, {
         type: "line",
@@ -4133,19 +3848,16 @@
         }
       });
     }
-
     function getNextMonthString(current) {
       const [y, m] = current.split("-").map(Number);
       const nextDate = new Date(y, m, 1);
       return `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
     }
-
     function getNextDateString(current) {
       const dt = new Date(current + "T12:00:00");
       dt.setDate(dt.getDate() + 1);
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
     }
-
     function addSnapshot() {
       if (typeof google !== "undefined" && google.script && google.script.run) {
         const isDaily = state.verlaufGranularity === "day" || state.verlaufGranularity === "week";
@@ -4179,7 +3891,6 @@
         showToast(`Tages-Snapshot ${nextDate} gespeichert`);
         return;
       }
-
       const last = state.snapshots[state.snapshots.length - 1];
       const nextMonth = last ? getNextMonthString(last.month) : "2027-01";
       state.snapshots.push({
@@ -4198,7 +3909,6 @@
       renderPortfolioChart();
       showToast(`Snapshot ${nextMonth} gespeichert`);
     }
-
     // =========================================================================
     // SUCHE TAB
     // =========================================================================
@@ -4210,13 +3920,11 @@
       state.bookings.forEach((b) => items.push({ kind: "Buchung", title: b.desc, sub: `${b.date} · ${b.category}`, value: `${b.type === "Einnahme" ? "+" : "-"}${fmtEur(b.amount)}`, cls: b.type === "Einnahme" ? "gain" : "neutral", open: () => openBookingDetail(b), q: `${b.desc} ${b.category} ${b.owner} ${b.note}`.toLowerCase() }));
       return items;
     }
-
     function renderSearchResults() {
       const input = document.getElementById("globalSearchInput");
       const query = (input.value || "").trim().toLowerCase();
       const index = buildSearchIndex();
       const matches = query ? index.filter((item) => item.q.includes(query)) : index.slice(0, 18);
-
       const activeSort = state.positionSort || "value";
       if (activeSort !== "value") {
         matches.sort((a, b) => {
@@ -4230,13 +3938,11 @@
       document.getElementById("searchMeta").textContent = query
         ? `${matches.length} Treffer`
         : `${matches.length} von ${index.length}`;
-
       const wrap = document.getElementById("searchResults");
       if (matches.length === 0) {
         wrap.innerHTML = `<div class="py-12 text-center text-sm" style="color: var(--text-muted);">Keine Treffer</div>`;
         return;
       }
-
       wrap.innerHTML = matches.map((m, i) => `
         <div role="button" tabindex="0" class="surface-row w-full py-3 px-1 flex items-center justify-between gap-3 text-left cursor-pointer" data-search-idx="${i}">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -4252,16 +3958,13 @@
           </div>
         </div>
       `).join("");
-
       wrap.querySelectorAll("[data-toggle-perf]").forEach((pill) => {
         pill.addEventListener("click", togglePerfMode);
       });
-
       wrap.querySelectorAll("[data-search-idx]").forEach((btn) => {
         btn.addEventListener("click", () => matches[Number(btn.dataset.searchIdx)].open());
       });
     }
-
     // =========================================================================
     // DETAIL BOTTOM-SHEET
     // =========================================================================
@@ -4275,7 +3978,6 @@
         panel.style.transform = "";
       }
     }
-
     function openDetailSheet(html) {
       document.getElementById("detailSheetBody").innerHTML = html;
       const backdrop = document.getElementById("detailSheet");
@@ -4287,7 +3989,6 @@
       backdrop.setAttribute("aria-hidden", "false");
       if (!wasOpen) fcPushSheetHistory_("detail");
     }
-
     function closeDetailSheet(opts) {
       const backdrop = document.getElementById("detailSheet");
       const wasOpen = backdrop.classList.contains("open");
@@ -4296,7 +3997,6 @@
       backdrop.setAttribute("aria-hidden", "true");
       if (wasOpen && !(opts && opts.fromPopstate)) fcPopSheetHistoryIfTop_("detail");
     }
-
     function detailRow(label, value, cls = "") {
       return `
         <div class="flex items-center justify-between py-2.5 text-sm" style="border-bottom: 1px solid var(--border);">
@@ -4305,20 +4005,17 @@
         </div>
       `;
     }
-
     const ASSET_CHART_RANGES = ["1T", "1W", "1M", "6M", "1J", "5J", "Max"];
     const assetChartCache = fcReadJson_(FC_CACHE_ACHART_KEY) || {};
     let activeDetailAsset = null;
     let activeDetailRange = "1M";
     let activeDetailChartData = null;
-
     function canShowAssetChart(a) {
       if (!a || typeof a !== "object") return false;
       const cat = String(a.category || a.assetClass || "").trim().toLowerCase();
       const note = String(a.note || "").toLowerCase();
       const ticker = String(a.ticker || "").trim().toUpperCase();
       if (ticker === "CASH") return false;
-
       const blockedCats = [
         "cash", "cash / tagesgeld", "tagesgeld", "girokonto",
         "immobilien", "immobilie",
@@ -4341,7 +4038,6 @@
         cat.indexOf("crypto") !== -1
       );
     }
-
     function fmtAssetUnitPrice_(price) {
       if (isPrivacyMode) return "•••• €";
       if (price === null || price === undefined || Number.isNaN(Number(price))) return "–";
@@ -4354,20 +4050,17 @@
         maximumFractionDigits: frac
       }).format(n);
     }
-
     function fmtSharesMasked_(shares) {
       if (isPrivacyMode) return "••• Stk.";
       if (shares === null || shares === undefined) return "–";
       return fmtShares(shares);
     }
-
     function formatCrosshairTimeLabel_(rawLabel, range) {
       const s = String(rawLabel || "").trim();
       if (!s) return "";
       if (range === "1T" && /^\d{2}:\d{2}$/.test(s)) return s + " Uhr";
       return s;
     }
-
     function renderAssetDeltaHtml_(pct, absVal, rangeLabel, isOfflineFlat) {
       if (isOfflineFlat) {
         return `<span class="neutral">Live-Verlauf in Apps Script</span>`;
@@ -4385,7 +4078,6 @@
       const tail = rangeLabel ? ` · ${escapeHtml(rangeLabel)}` : "";
       return `<span class="${cls}">${arrow}${pctStr}${absPart}</span><span class="neutral">${tail}</span>`;
     }
-
     function buildAssetChartSvgMarkup_(series, fallbackPrice) {
       const W = 360;
       const H = 176;
@@ -4395,11 +4087,9 @@
       const padB = 18;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
-
       const pts = (series && Array.isArray(series.points) && series.points.length >= 2)
         ? series.points
         : null;
-
       if (!pts) {
         const refVal = (series && series.currentPrice > 0) ? series.currentPrice : (Number(fallbackPrice) > 0 ? Number(fallbackPrice) : 0);
         const yMid = padT + plotH / 2;
@@ -4411,14 +4101,12 @@
             <text x="${W - 2}" y="${(yMid + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(rightLbl)}</text>
           </svg>`;
       }
-
       const prices = pts.map((p) => Number(p.price));
       const base = (typeof series.prevClose === "number" && series.prevClose > 0) ? series.prevClose : prices[0];
       const last = prices[prices.length - 1];
       const isUp = last >= base;
       const color = isUp ? "var(--accent-green, #22C55E)" : "var(--accent-red, #F43F5E)";
       const softFill = isUp ? "rgba(34,197,94,0.14)" : "rgba(244,63,94,0.14)";
-
       let minP = Math.min(...prices, base);
       let maxP = Math.max(...prices, base);
       if (maxP - minP < 1e-6) {
@@ -4426,17 +4114,14 @@
         minP -= pad;
         maxP += pad;
       }
-
       const xAt = (i) => padL + (i / (pts.length - 1)) * plotW;
       const yAt = (v) => padT + (1 - (v - minP) / (maxP - minP)) * plotH;
-
       const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.price).toFixed(1)}`).join(" ");
       const areaPath = `${linePath} L${(padL + plotW).toFixed(1)},${(padT + plotH).toFixed(1)} L${padL.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
       const yBase = yAt(base);
       const yLast = yAt(last);
       const maxLbl = isPrivacyMode ? "••••" : fmtAssetUnitPrice_(maxP).replace(" €", "");
       const minLbl = isPrivacyMode ? "••••" : fmtAssetUnitPrice_(minP).replace(" €", "");
-
       return `
         <svg class="asset-chart-svg" id="assetDetailChartSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Kursverlauf">
           <defs>
@@ -4468,7 +4153,6 @@
           <circle id="assetCrossDot" cx="0" cy="0" r="4.5" fill="${color}" stroke="var(--surface)" stroke-width="2" opacity="0" />
         </svg>`;
     }
-
     function bindAssetChartCrosshair_(series, range) {
       const svg = document.getElementById("assetDetailChartSvg");
       if (!svg || !series || !Array.isArray(series.points) || series.points.length < 2) return;
@@ -4478,7 +4162,6 @@
       const deltaEl = document.getElementById("assetDetailDelta");
       const badgeEl = document.getElementById("assetChartBadge");
       if (!line || !dot) return;
-
       const pts = series.points;
       const prices = pts.map((p) => Number(p.price));
       const base = (typeof series.prevClose === "number" && series.prevClose > 0) ? series.prevClose : prices[0];
@@ -4492,7 +4175,6 @@
       const padL = 2, padR = 58, padT = 14, padB = 18;
       const plotW = 360 - padL - padR;
       const plotH = 176 - padT - padB;
-
       const resetReadout = () => {
         line.setAttribute("opacity", "0");
         dot.setAttribute("opacity", "0");
@@ -4500,7 +4182,6 @@
         if (deltaEl) deltaEl.innerHTML = renderAssetDeltaHtml_(series.changePct, series.changeAbs, range, false);
         if (badgeEl) badgeEl.textContent = pts.length > 1 ? `${formatCrosshairTimeLabel_(pts[0].label, range)} – ${formatCrosshairTimeLabel_(pts[pts.length - 1].label, range)}` : "";
       };
-
       const updateAtClientX = (clientX) => {
         const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : { left: 0, width: 360 };
         const w = Math.max(1, rect.width || 360);
@@ -4509,7 +4190,6 @@
         const idx = Math.round(ratio * (pts.length - 1));
         const p = pts[idx];
         if (!p) return;
-
         const cx = padL + (idx / (pts.length - 1)) * plotW;
         const cy = padT + (1 - (p.price - minP) / (maxP - minP)) * plotH;
         line.setAttribute("x1", cx.toFixed(1));
@@ -4518,7 +4198,6 @@
         dot.setAttribute("cx", cx.toFixed(1));
         dot.setAttribute("cy", cy.toFixed(1));
         dot.setAttribute("opacity", "1");
-
         const diffAbs = p.price - base;
         const diffPct = base > 0 ? ((p.price - base) / base) * 100 : 0;
         const tLbl = formatCrosshairTimeLabel_(p.label, range);
@@ -4526,7 +4205,6 @@
         if (deltaEl) deltaEl.innerHTML = renderAssetDeltaHtml_(diffPct, diffAbs, tLbl, false);
         if (badgeEl) badgeEl.textContent = tLbl;
       };
-
       svg.addEventListener("mousemove", (e) => updateAtClientX(e.clientX));
       svg.addEventListener("mouseleave", resetReadout);
       svg.addEventListener("touchstart", (e) => {
@@ -4537,7 +4215,6 @@
       }, { passive: true });
       svg.addEventListener("touchend", resetReadout, { passive: true });
     }
-
     function applyAssetChartData_(asset, range, data, isOffline) {
       if (!activeDetailAsset || activeDetailAsset.id !== asset.id || activeDetailRange !== range) return;
       const chartBox = document.getElementById("assetChartBox");
@@ -4545,10 +4222,8 @@
       const deltaEl = document.getElementById("assetDetailDelta");
       const badgeEl = document.getElementById("assetChartBadge");
       if (!chartBox) return;
-
       chartBox.classList.remove("asset-chart-shimmer");
       activeDetailChartData = data || null;
-
       if (data && data.supported && Array.isArray(data.points) && data.points.length >= 2) {
         if (priceEl) priceEl.textContent = fmtAssetUnitPrice_(data.currentPrice);
         if (deltaEl) deltaEl.innerHTML = renderAssetDeltaHtml_(data.changePct, data.changeAbs, range, false);
@@ -4564,33 +4239,27 @@
         if (badgeEl) badgeEl.textContent = isOffline ? "Live-Verlauf in Apps Script" : "Kein Verlauf verfügbar";
       }
     }
-
     function selectAssetChartRange(range) {
       if (!activeDetailAsset) return;
       activeDetailRange = range;
       document.querySelectorAll(".asset-tf-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.getAttribute("data-asset-tf") === range);
       });
-
       const a = activeDetailAsset;
       const cacheKey = `${a.id || a.ticker || a.name}::${range}`;
       if (assetChartCache[cacheKey]) {
         applyAssetChartData_(a, range, assetChartCache[cacheKey], false);
         return;
       }
-
       const chartBox = document.getElementById("assetChartBox");
       const badgeEl = document.getElementById("assetChartBadge");
       const hasGas = typeof google !== "undefined" && google.script && google.script.run && typeof google.script.run.getAssetChartHistory === "function";
-
       if (!hasGas) {
         applyAssetChartData_(a, range, null, true);
         return;
       }
-
       if (chartBox) chartBox.classList.add("asset-chart-shimmer");
       if (badgeEl) badgeEl.textContent = "Lade Kursverlauf…";
-
       google.script.run
         .withSuccessHandler((res) => {
           if (res && res.supported) { assetChartCache[cacheKey] = res; fcPersistChartCache_(assetChartCache, FC_CACHE_ACHART_KEY); }
@@ -4608,7 +4277,6 @@
           price: a.price
         }, range);
     }
-
     function openAssetDetail(a) {
       const val = a.id === "a5" ? a.value + state.localCashDelta : a.value;
       const gainCls = a.gain === null ? "" : a.gain > 0 ? "gain" : a.gain < 0 ? "loss" : "";
@@ -4616,7 +4284,6 @@
       activeDetailAsset = a;
       activeDetailRange = "1M";
       activeDetailChartData = null;
-
       if (hasChart) {
         const perfArrow = a.returnPct === null ? "" : a.returnPct > 0 ? "▲ " : a.returnPct < 0 ? "▼ " : "";
         const perfStr = a.returnPct !== null ? `${perfArrow}${fmtPct(a.returnPct)}` : "–";
@@ -4624,7 +4291,6 @@
         const tfButtons = ASSET_CHART_RANGES.map((r) =>
           `<button type="button" class="asset-tf-btn ${r === activeDetailRange ? "active" : ""}" data-asset-tf="${r}" onclick="selectAssetChartRange('${r}')">${r}</button>`
         ).join("");
-
         const _isCryptoDetail = /krypto|crypto/i.test(String(a.category || "")) || /^CURRENCY:/i.test(String(a.ticker || ""));
         const _detailUnitPrice = (typeof a.price === "number" && a.price > 0) ? a.price : ((a.shares !== null && a.shares !== undefined && Number(a.shares) > 0 && val > 0) ? (val / Number(a.shares)) : null);
         const _initDc = getAssetDayChange_(a);
@@ -4670,7 +4336,6 @@
         selectAssetChartRange("1M");
         return;
       }
-
       openDetailSheet(`
         <div class="flex items-center gap-3 min-w-0 mb-4">
           ${renderLogoBadge(a, "lg")}
@@ -4697,7 +4362,6 @@
         ${a.note ? `<p class="text-xs mt-4 leading-relaxed" style="color: var(--text-muted);">${escapeHtml(a.note)}</p>` : ""}
       `);
     }
-
     function openFixedCostDetail(f) {
       openDetailSheet(`
         <div class="flex items-start justify-between gap-3 mb-4">
@@ -4717,7 +4381,6 @@
         ${f.note ? `<p class="text-xs mt-4" style="color: var(--text-muted);">${escapeHtml(f.note)}</p>` : ""}
       `);
     }
-
     function openInsuranceDetail(v) {
       openDetailSheet(`
         <div class="flex items-start justify-between gap-3 mb-4">
@@ -4737,7 +4400,6 @@
         ${v.note ? `<p class="text-xs mt-4 leading-relaxed" style="color: var(--text-muted);">${escapeHtml(v.note)}</p>` : ""}
       `);
     }
-
     function openBookingDetail(b) {
       const isInc = b.type === "Einnahme";
       openDetailSheet(`
@@ -4757,7 +4419,6 @@
         ${b.note ? `<p class="text-xs mt-4" style="color: var(--text-muted);">${escapeHtml(b.note)}</p>` : ""}
       `);
     }
-
     // =========================================================================
     // ADD BOOKING MODAL
     // =========================================================================
@@ -4772,7 +4433,6 @@
       backdrop.setAttribute("aria-hidden", "false");
       if (!wasOpen) fcPushSheetHistory_("booking");
     }
-
     function closeBookingModal(opts) {
       const backdrop = document.getElementById("bookingSheet");
       const wasOpen = backdrop.classList.contains("open");
@@ -4781,7 +4441,6 @@
       backdrop.setAttribute("aria-hidden", "true");
       if (wasOpen && !(opts && opts.fromPopstate)) fcPopSheetHistoryIfTop_("booking");
     }
-
     // =========================================================================
     // INIT & EVENT LISTENERS
     // =========================================================================
@@ -4798,7 +4457,6 @@
       renderBankenTab();
       if (state.activeTab === "suche") renderSearchResults();
     }
-
     const _reToggleBtn = document.getElementById("toggleRealEstateBtn");
     if (_reToggleBtn) {
       _reToggleBtn.addEventListener("click", () => {
@@ -4808,7 +4466,6 @@
         renderAll();
       });
     }
-
     const _searchSortSel = document.getElementById("searchSortSelect");
     if (_searchSortSel) {
       _searchSortSel.addEventListener("change", (e) => {
@@ -4818,20 +4475,16 @@
         if (state.activeTab === "suche") renderSearchResults();
       });
     }
-
     document.getElementById("privacyToggle").addEventListener("click", () => {
       applyPrivacyMode(!isPrivacyMode);
       renderAll();
     });
-
     document.getElementById("themeToggle").addEventListener("click", () => {
       applyTheme(state.theme === "dark" ? "light" : "dark");
     });
-
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
-
     document.querySelectorAll("#portfolioTimeframes .tf-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#portfolioTimeframes .tf-btn").forEach((b) => b.classList.remove("active"));
@@ -4841,7 +4494,6 @@
         renderPortfolioChart();
       });
     });
-
     document.querySelectorAll(".verlauf-gran-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.verlaufGranularity = btn.dataset.gran;
@@ -4850,7 +4502,6 @@
         renderVerlaufChart();
       });
     });
-
     document.querySelectorAll("#verlaufTimeframes .tf-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const vtf = btn.dataset.vtf;
@@ -4862,18 +4513,15 @@
         renderVerlaufChart();
       });
     });
-
     document.querySelectorAll(".accordion-trigger").forEach((trigger) => {
       trigger.addEventListener("click", () => {
         trigger.closest(".accordion-item").classList.toggle("open");
       });
     });
-
     document.getElementById("resetDonutFocusBtn").addEventListener("click", () => {
       focusedCategory = null;
       renderAllocationBar();
     });
-
     document.getElementById("goToCategoryBtn").addEventListener("click", () => {
       if (!focusedCategory) return;
       const targetCat = focusedCategory;
@@ -4884,17 +4532,14 @@
         if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 120);
     });
-
     document.getElementById("openAddBookingBtn").addEventListener("click", openBookingModal);
     document.getElementById("closeBookingSheetBtn").addEventListener("click", closeBookingModal);
     const _snapBtn = document.getElementById("saveSnapshotBtn"); if (_snapBtn) _snapBtn.addEventListener("click", addSnapshot);
-
     function attachSheetSwipeToClose(backdropId, closeFn) {
       const backdrop = document.getElementById(backdropId);
       if (!backdrop) return;
       const panel = backdrop.querySelector(".sheet-panel");
       if (!panel) return;
-
       let active = false;
       let dragging = false;
       let startedOnHandle = false;
@@ -4905,7 +4550,6 @@
       let lastTime = 0;
       let deltaY = 0;
       let velocity = 0;
-
       const isTargetHandle = (target) => {
         if (!target || typeof target.closest !== "function") return false;
         return Boolean(
@@ -4914,16 +4558,13 @@
           target.closest(".sheet-handle")
         );
       };
-
       const isEditableField = (target) => {
         if (!target || typeof target.closest !== "function") return false;
         return Boolean(target.closest("input, textarea, select"));
       };
-
       panel.addEventListener("touchstart", (e) => {
         if (!backdrop.classList.contains("open")) return;
         if (!e.touches || e.touches.length !== 1) return;
-
         startedOnHandle = isTargetHandle(e.target);
         if (!startedOnHandle && isEditableField(e.target)) {
           active = false;
@@ -4933,7 +4574,6 @@
           active = false;
           return;
         }
-
         const t = e.touches[0];
         startY = t.clientY;
         startX = t.clientX;
@@ -4945,13 +4585,11 @@
         active = true;
         dragging = false;
       }, { passive: true });
-
       panel.addEventListener("touchmove", (e) => {
         if (!active || !e.touches || e.touches.length !== 1) return;
         const t = e.touches[0];
         const dy = t.clientY - startY;
         const dx = t.clientX - startX;
-
         if (!dragging) {
           if (!startedOnHandle && panel.scrollTop > 0) {
             active = false;
@@ -4966,13 +4604,11 @@
           panel.classList.add("dragging");
           backdrop.classList.add("dragging");
         }
-
         const now = Date.now();
         const dt = Math.max(1, now - lastTime);
         velocity = (t.clientY - lastY) / dt;
         lastY = t.clientY;
         lastTime = now;
-
         deltaY = Math.max(0, dy);
         if (deltaY > 0 && e.cancelable && typeof e.preventDefault === "function") {
           e.preventDefault();
@@ -4981,7 +4617,6 @@
         const fade = Math.max(0.2, 1 - Math.min(1, deltaY / 280) * 0.72);
         backdrop.style.opacity = String(fade);
       }, { passive: false });
-
       const finishGesture = (e) => {
         if (!active) return;
         const wasDragging = dragging;
@@ -4990,17 +4625,13 @@
         const avgVel = finalDelta > 0 ? finalDelta / totalElapsed : 0;
         const finalVelocity = Math.max(velocity, avgVel);
         const isEnd = e && e.type === "touchend";
-
         active = false;
         dragging = false;
         deltaY = 0;
         velocity = 0;
-
         if (!wasDragging) return;
-
         panel.classList.remove("dragging");
         backdrop.classList.remove("dragging");
-
         if (isEnd && (finalDelta >= 90 || (finalVelocity > 0.5 && finalDelta >= 40))) {
           panel.style.transform = "";
           backdrop.style.opacity = "";
@@ -5010,11 +4641,9 @@
           backdrop.style.opacity = "";
         }
       };
-
       panel.addEventListener("touchend", finishGesture, { passive: true });
       panel.addEventListener("touchcancel", finishGesture, { passive: true });
     }
-
     document.getElementById("detailSheet").addEventListener("click", (e) => {
       if (e.target.id === "detailSheet") closeDetailSheet();
     });
@@ -5026,10 +4655,8 @@
     attachSheetSwipeToClose("metricSheet", closeMetricSheet);
     const _metricBd = document.getElementById("metricSheet");
     if (_metricBd) _metricBd.addEventListener("click", (e) => { if (e.target === _metricBd) closeMetricSheet(); });
-
     // Android Pixel-style Edge Swipe-Back (both edges + non-edge inside open detail sheets)
     let tabHistory = [];
-
     function handleNavigateBack() {
       const ms = document.getElementById("metricSheet");
       if (ms && ms.classList.contains("open")) {
@@ -5062,7 +4689,6 @@
       return false;
     }
     window.handleNavigateBack = handleNavigateBack;
-
     function isSwipeBackExcludedTarget(target) {
       if (!target || typeof target.closest !== "function") return false;
       if (target.closest(
@@ -5086,13 +4712,11 @@
       }
       return false;
     }
-
     function initSwipeBackGesture() {
       const indicator = document.getElementById("swipeBackIndicator");
       const EDGE_WIDTH = 40;
       const THRESHOLD_X = 65;
       const LOCK_DIST = 10;
-
       let active = false;
       let mode = "undecided"; // "undecided" | "horizontal" | "vertical"
       let side = null;        // "left" | "right"
@@ -5103,7 +4727,6 @@
       let lastDx = 0;
       let lastDy = 0;
       let wasReady = false;
-
       const setIndicatorChevron = (s) => {
         if (!indicator) return;
         const svg = indicator.querySelector("svg");
@@ -5112,14 +4735,12 @@
           ? '<polyline points="9 18 15 12 9 6"/>'
           : '<polyline points="15 18 9 12 15 6"/>';
       };
-
       const hideIndicator = () => {
         if (!indicator) return;
         indicator.classList.remove("tracking", "ready");
         indicator.style.opacity = "0";
         indicator.style.transform = "";
       };
-
       const updateIndicator = (s, mag, y, ready) => {
         if (!indicator) return;
         const clampedY = Math.max(72, Math.min((window.innerHeight || 720) - 72, y));
@@ -5136,7 +4757,6 @@
           ? `translate3d(${shift - 8}px, -50%, 0) scale(${scale})`
           : `translate3d(${8 - shift}px, -50%, 0) scale(${scale})`;
       };
-
       document.addEventListener("touchstart", (e) => {
         if (!e.touches || e.touches.length !== 1) return;
         const t = e.touches[0];
@@ -5145,7 +4765,6 @@
         anySheetOpen = Boolean((ds && ds.classList.contains("open")) || (bs && bs.classList.contains("open")));
         const onSubTab = Boolean(state.activeTab && state.activeTab !== "portfolio");
         if (!anySheetOpen && !onSubTab) return;
-
         const vw = window.innerWidth || 360;
         startX = t.clientX;
         startY = t.clientY;
@@ -5154,7 +4773,6 @@
         edge = null;
         if (!anySheetOpen) return;
         if (isSwipeBackExcludedTarget(e.target)) return;
-
         active = true;
         mode = "undecided";
         side = edge;
@@ -5162,7 +4780,6 @@
         lastDy = 0;
         wasReady = false;
       }, { passive: true });
-
       document.addEventListener("touchmove", (e) => {
         if (!active || !e.touches || e.touches.length !== 1) return;
         const t = e.touches[0];
@@ -5170,7 +4787,6 @@
         const dy = t.clientY - startY;
         lastDx = dx;
         lastDy = dy;
-
         if (mode === "undecided") {
           if (Math.abs(dx) < LOCK_DIST && Math.abs(dy) < LOCK_DIST) return;
           if (Math.abs(dx) <= Math.abs(dy) * 1.4) {
@@ -5194,7 +4810,6 @@
             return;
           }
         }
-
         if (mode === "horizontal") {
           const mag = side === "right" ? Math.max(0, -dx) : Math.max(0, dx);
           const ready = mag >= THRESHOLD_X && Math.abs(dx) > Math.abs(dy) * 1.4;
@@ -5206,7 +4821,6 @@
           else hideIndicator();
         }
       }, { passive: true });
-
       const finish = (e) => {
         if (!active) return;
         const shouldBack = Boolean(
@@ -5225,11 +4839,9 @@
         hideIndicator();
         if (shouldBack) handleNavigateBack();
       };
-
       document.addEventListener("touchend", finish, { passive: true });
       document.addEventListener("touchcancel", finish, { passive: true });
     }
-
     initSwipeBackGesture();
     window.addEventListener("popstate", (e) => {
       if (suppressNextPopstate) {
@@ -5264,7 +4876,6 @@
       if (ds && ds.classList.contains("open")) closeDetailSheet();
       else if (bs && bs.classList.contains("open")) closeBookingModal();
     });
-
     document.querySelectorAll("[data-btype]").forEach((btn) => {
       btn.addEventListener("click", () => {
         bookingTypeSelection = btn.dataset.btype;
@@ -5274,7 +4885,6 @@
         if (bookingTypeSelection === "Ausgabe" && (cat.value === "Gehalt" || cat.value === "Kindergeld")) cat.value = "Variable Ausgaben";
       });
     });
-
     document.getElementById("addBookingForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const desc = document.getElementById("bookingDesc").value.trim();
@@ -5284,7 +4894,6 @@
       const owner = document.getElementById("bookingOwner").value;
       const note = document.getElementById("bookingNote").value.trim();
       if (!desc || Number.isNaN(amount) || amount <= 0) return;
-
       const entry = {
         id: "loc_" + Date.now(),
         date,
@@ -5319,24 +4928,20 @@
       renderAll();
       showToast(`${entry.type} gespeichert (${fmtEur(amount)})`);
     });
-
     document.getElementById("globalSearchInput").addEventListener("input", renderSearchResults);
     document.getElementById("clearSearchBtn").addEventListener("click", () => {
       document.getElementById("globalSearchInput").value = "";
       renderSearchResults();
       document.getElementById("globalSearchInput").focus();
     });
-
     // Expose closeDetailSheet for inline button
     window.closeDetailSheet = closeDetailSheet;
-
     // Keep charts crisp when viewport rotates or resizes
     window.addEventListener("resize", () => {
       if (verlaufChart) verlaufChart.resize();
       if (portfolioChart) portfolioChart.resize();
       if (allocationChart) allocationChart.resize();
     });
-
     // =========================================================================
     // LIVE GOOGLE SHEETS SYNC (google.script.run)
     // =========================================================================
@@ -5392,7 +4997,6 @@
       }
       renderAll();
     }
-
     function loadLiveData(isManual) {
       if (typeof google === "undefined" || !google.script || !google.script.run) {
         return;
@@ -5425,11 +5029,9 @@
     const _refreshBtn = document.getElementById("btnRefreshLive");
     if (_refreshBtn) _refreshBtn.addEventListener("click", () => loadLiveData(true));
     setInterval(() => { if (document.visibilityState === "visible") loadLiveData(false); }, 300000);
-
     document.querySelectorAll("[data-owner-filter]").forEach((btn) => {
       btn.addEventListener("click", () => setOwnerFilter(btn.dataset.ownerFilter));
     });
-
     // Boot (SWR: sofort aus lokalem Handy-Cache rendern, Live-Fetch startet nach Polyfill-Init)
     applyPrivacyMode(isPrivacyMode);
     applyTheme(state.theme);
@@ -5442,7 +5044,6 @@
     window.fcClearAllCaches_ = fcClearAllCaches_;
     window.fcCacheTsKey_ = FC_CACHE_TS_KEY;
   </script>
-
   <div id="pwaSetupOverlay" class="hidden fixed inset-0 z-[200] flex items-center justify-center px-5" style="background-color: var(--bg);">
     <div class="w-full max-w-[360px] space-y-4">
       <div class="text-xl font-bold tracking-tight">Finanz Cockpit</div>
@@ -5460,13 +5061,10 @@
       <button id="pwaSetupSaveBtn" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold" style="background-color: var(--accent-green, #00c853); color: #000000;">Verbinden</button>
     </div>
   </div>
-
-
   <script>
     (function() {
       const URL_KEY = 'fc_api_url';
       const TOK_KEY = 'fc_api_token';
-
       function getCreds() {
         try {
           return {
@@ -5477,7 +5075,6 @@
           return { url: '', token: '' };
         }
       }
-
       function showSetup(errMsg) {
         const ov = document.getElementById('pwaSetupOverlay');
         const urlEl = document.getElementById('pwaApiUrlInput');
@@ -5492,12 +5089,10 @@
         }
         if (ov) ov.classList.remove('hidden');
       }
-
       function hideSetup() {
         const ov = document.getElementById('pwaSetupOverlay');
         if (ov) ov.classList.add('hidden');
       }
-
       function apiGet(action, extraParams, onOk, onErr) {
         const c = getCreds();
         if (!c.url || !c.token) {
@@ -5526,7 +5121,6 @@
             if (onErr) onErr(err);
           });
       }
-
       function makeRunner() {
         let _ok = null;
         let _err = null;
@@ -5552,16 +5146,13 @@
         };
         return api;
       }
-
       window.google = window.google || {};
       window.google.script = {
         get run() { return makeRunner(); }
       };
-
       document.addEventListener('DOMContentLoaded', () => {
         const c = getCreds();
         if (!c.url || !c.token) showSetup('');
-
         const saveBtn = document.getElementById('pwaSetupSaveBtn');
         if (saveBtn) {
           saveBtn.addEventListener('click', () => {
@@ -5584,7 +5175,6 @@
             else location.reload();
           });
         }
-
         const logoutBtn = document.getElementById('btnPwaLogout');
         if (logoutBtn) {
           logoutBtn.addEventListener('click', () => {
@@ -5596,16 +5186,13 @@
             showSetup('');
           });
         }
-
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
-
         // Sofort nach Polyfill-Init im Hintergrund Live-Daten holen (SWR)
         if (c.url && c.token && typeof loadLiveData === 'function') {
           loadLiveData(false);
         }
-
         // Beim Zurückkehren in die App still aktualisieren (falls Cache > 2 Min alt)
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState !== 'visible') return;
@@ -5619,6 +5206,6 @@
       });
     })();
   </script>
-
 </body>
 </html>
+"index.html" wird angezeigt.

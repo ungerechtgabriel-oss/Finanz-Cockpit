@@ -4,6 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Finanz Cockpit</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
@@ -1327,20 +1329,18 @@
     // PWA SHELL (data-free: live data loaded via token-authenticated API)
     // =========================================================================
     const SHEET_BASE = {
-      einnahmen: 7526.00,
-      fixkostenMonat: 622.01,
-      versicherungenMonat: 98.04,
-      variableAusgaben: 520.00,
-      ausgabenGesamt: 1439.96,
-      ueberschuss: 6086.04,
-      sparquote: 80.9,
-      sparrateDepots: 816.66,
-      cashTotal: 10697.08,
-      assetsTotal: 580624.53,
-      einstandVergleichbar: 129338.45,
-      gewinnBekannt: 36151.82,
-      renditeBekannt: 27.9,
-      liabilitiesTotal: 111771.74
+      einnahmen: 0,
+      fixkostenMonat: 0,
+      versicherungenMonat: 0,
+      variableAusgaben: 0,
+      ausgabenGesamt: 0,
+      ueberschuss: 0,
+      sparquote: 0,
+      sparrateDepots: 0,
+      cashTotal: 0,
+      assetsTotal: 0,
+      einstandVergleichbar: 0,
+      gewinnBekannt: 0
     };
     const CATEGORIES = [
       "Alle",
@@ -1492,30 +1492,45 @@
         verlaufGranularity: "month",
         localCashDelta: 0,
         localIncomeDelta: 0,
-        localExpenseDelta: 0
+        localExpenseDelta: 0,
+        openBankIds: new Set()
       };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaults;
         const parsed = JSON.parse(raw);
-        return {
+        const restored = {
           ...defaults,
           ...parsed,
           bookings: Array.isArray(parsed.bookings) ? parsed.bookings : defaults.bookings,
           snapshots: Array.isArray(parsed.snapshots) ? parsed.snapshots : defaults.snapshots,
-          dailySnapshots: Array.isArray(parsed.dailySnapshots) ? parsed.dailySnapshots : []
+          dailySnapshots: Array.isArray(parsed.dailySnapshots) ? parsed.dailySnapshots : [],
+          openBankIds: new Set(Array.isArray(parsed.openBankIds) ? parsed.openBankIds : [])
         };
+        return restored;
       } catch (e) {
         return defaults;
       }
     }
+    function ensureStateSets_(s) {
+      if (!s || typeof s !== "object") return;
+      if (!(s.openBankIds instanceof Set)) {
+        s.openBankIds = new Set(Array.isArray(s.openBankIds) ? s.openBankIds : []);
+      }
+      if (!Array.isArray(s.expandedCategories)) s.expandedCategories = [];
+    }
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        ensureStateSets_(state);
+        const serializable = {
+          ...state,
+          openBankIds: Array.from(state.openBankIds)
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
       } catch (e) {}
     }
     const state = loadState();
-    if (!Array.isArray(state.expandedCategories)) state.expandedCategories = [];
+    ensureStateSets_(state);
     let portfolioChart = null;
     let allocationChart = null;
     let verlaufChart = null;
@@ -1684,9 +1699,9 @@
         ? `<span class="logo-sub-dot" title="${escapeHtml(icon.subBadge.title)}" style="background-color:${icon.subBadge.bg};">${escapeHtml(icon.subBadge.label)}</span>`
         : "";
       // If an optional Sheet Logo-URL is provided later, prefer it with seamless inline-SVG fallback
-      if (icon.logoUrl) {
-        const safeUrl = escapeHtml(icon.logoUrl);
-        return `<div class="logo-badge${sizeClass}"><img src="${safeUrl}" alt="${escapeHtml(position.name || "")}" onerror="this.remove();this.nextElementSibling.style.display='block';" /><span style="display:none;width:100%;height:100%;">${icon.svg || fallbackText}</span>${subDot}</div>`;
+      if (icon.logoUrl && /^https:\/\//i.test(String(icon.logoUrl).trim())) {
+        const safeUrl = escapeHtml(String(icon.logoUrl).trim());
+        return `<div class="logo-badge${sizeClass}"><img src="${safeUrl}" referrerpolicy="no-referrer" alt="${escapeHtml(position.name || "")}" onerror="this.remove();this.nextElementSibling.style.display='block';" /><span style="display:none;width:100%;height:100%;">${icon.svg || fallbackText}</span>${subDot}</div>`;
       }
       const DARK_LOGO_KEYS = {
         netflix: 1, palantir: 1, nike: 1, spacex: 1, darkhorse: 1,
@@ -2746,6 +2761,56 @@
       const dec = abs >= 1 ? 1 : 2;
       return `${sign}${abs.toLocaleString("de-DE", { minimumFractionDigits: dec, maximumFractionDigits: dec })} %`;
     }
+    function getBerlinMinuteOfDay_(tsOrDate) {
+      const d = (tsOrDate instanceof Date) ? tsOrDate : new Date(tsOrDate);
+      if (isNaN(d.getTime())) return null;
+      try {
+        const parts = new Intl.DateTimeFormat("de-DE", {
+          timeZone: "Europe/Berlin",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).formatToParts(d);
+        const hh = Number((parts.find((p) => p.type === "hour") || {}).value);
+        const mm = Number((parts.find((p) => p.type === "minute") || {}).value);
+        if (!Number.isFinite(hh) || !Number.isFinite(mm)) return null;
+        return (hh === 24 ? 0 : hh) * 60 + mm;
+      } catch (e) {
+        return d.getHours() * 60 + d.getMinutes();
+      }
+    }
+    function getIntradayTimelinePointRatio_(p, is24x7, fallbackRatio) {
+      let minOfDay = null;
+      if (p && typeof p.ts === "number" && isFinite(p.ts) && p.ts > 0) {
+        minOfDay = getBerlinMinuteOfDay_(p.ts);
+      }
+      if (minOfDay === null && p && typeof p.label === "string") {
+        const m = p.label.match(/(\d{1,2}):(\d{2})/);
+        if (m) minOfDay = Number(m[1]) * 60 + Number(m[2]);
+      }
+      if (minOfDay === null || !Number.isFinite(minOfDay)) return fallbackRatio;
+      const startMin = is24x7 ? 0 : (7 * 60 + 30);
+      const endMin = is24x7 ? (24 * 60) : (23 * 60);
+      return Math.max(0, Math.min(1, (minOfDay - startMin) / (endMin - startMin)));
+    }
+    function getIntradayAxisTicks_(is24x7) {
+      if (is24x7) {
+        return [
+          { min: 0, label: "00:00" },
+          { min: 360, label: "06:00" },
+          { min: 720, label: "12:00" },
+          { min: 1080, label: "18:00" },
+          { min: 1440, label: "24:00" }
+        ];
+      }
+      return [
+        { min: 540, label: "09:00" },
+        { min: 720, label: "12:00" },
+        { min: 900, label: "15:00" },
+        { min: 1080, label: "18:00" },
+        { min: 1260, label: "21:00" }
+      ];
+    }
     function buildPortfolioSvgMarkup_(series, ctx) {
       const W = 360;
       const H = 188;
@@ -2793,11 +2858,23 @@
         minP -= pad;
         maxP += pad;
       }
-      const xAt = (i) => padL + (i / (pts.length - 1)) * plotW;
+      const is1T = ctx.tfNorm === "1T";
+      const is24x7 = typeof series.is24x7 === "boolean"
+        ? series.is24x7
+        : (!ctx.activePCat || /^gesamt$/i.test(ctx.activePCat) || /^krypto$/i.test(ctx.activePCat));
+      const xCoords = pts.map((p, i) => {
+        const ratio = is1T
+          ? getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1))
+          : (i / (pts.length - 1));
+        return padL + ratio * plotW;
+      });
+      const xAt = (i) => xCoords[i];
+      const xFirst = xAt(0);
+      const xLast = xAt(pts.length - 1);
       const yAt = (v) => padT + (1 - (v - minP) / (maxP - minP)) * plotH;
       const pctAt = (v) => (base > 0 ? ((v - base) / base) * 100 : 0);
       const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.price).toFixed(1)}`).join(" ");
-      const areaPath = `${linePath} L${(padL + plotW).toFixed(1)},${(padT + plotH).toFixed(1)} L${padL.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      const areaPath = `${linePath} L${xLast.toFixed(1)},${(padT + plotH).toFixed(1)} L${xFirst.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
       const yBase = yAt(base);
       const yLast = yAt(last);
       // Right-side % Y-axis ticks (always include crisp 0,00 % at yBase, avoid collisions)
@@ -2814,13 +2891,25 @@
       const yLabelsHtml = axisTicks.map((tk) =>
         `<text x="${W - 2}" y="${(tk.y + 3.5).toFixed(1)}" text-anchor="end" font-size="11.5" fill="${tk.isBase ? "var(--text-secondary)" : "var(--text-muted)"}" font-weight="${tk.isBase ? "600" : "500"}" class="tabular">${escapeHtml(tk.label)}</text>`
       ).join("");
-      const xTickCount = Math.min(5, pts.length);
       const xLabelsHtml = [];
-      for (let t = 0; t < xTickCount; t++) {
-        const idx = xTickCount === 1 ? 0 : Math.round((t / (xTickCount - 1)) * (pts.length - 1));
-        const x = xAt(idx);
-        const anchor = t === 0 ? "start" : (t === xTickCount - 1 ? "end" : "middle");
-        xLabelsHtml.push(`<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="10" fill="var(--text-muted)">${escapeHtml(pts[idx].label || "")}</text>`);
+      if (is1T) {
+        const startMin = is24x7 ? 0 : (7 * 60 + 30);
+        const endMin = is24x7 ? (24 * 60) : (23 * 60);
+        const fixedTicks = getIntradayAxisTicks_(is24x7);
+        fixedTicks.forEach((tk, t) => {
+          const frac = Math.max(0, Math.min(1, (tk.min - startMin) / (endMin - startMin)));
+          const x = padL + frac * plotW;
+          const anchor = (is24x7 && t === 0) ? "start" : ((is24x7 && t === fixedTicks.length - 1) ? "end" : "middle");
+          xLabelsHtml.push(`<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="10" fill="var(--text-muted)">${escapeHtml(tk.label)}</text>`);
+        });
+      } else {
+        const xTickCount = Math.min(5, pts.length);
+        for (let t = 0; t < xTickCount; t++) {
+          const idx = xTickCount === 1 ? 0 : Math.round((t / (xTickCount - 1)) * (pts.length - 1));
+          const x = xAt(idx);
+          const anchor = t === 0 ? "start" : (t === xTickCount - 1 ? "end" : "middle");
+          xLabelsHtml.push(`<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="10" fill="var(--text-muted)">${escapeHtml(pts[idx].label || "")}</text>`);
+        }
       }
       return `
         <svg class="portfolio-chart-svg" id="portfolioHeroSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Vermögensverlauf">
@@ -2839,7 +2928,8 @@
             <path d="${areaPath}" fill="url(#portfolioAreaGrad)" />
             <path id="portfolioBrightLine" d="${linePath}" fill="none" stroke="${color}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" />
           </g>
-          <circle id="portfolioEndDot" cx="${(padL + plotW).toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.5" fill="${color}" style="transition: opacity 100ms ease;" />
+          <circle id="portfolioEndHalo" cx="${xLast.toFixed(1)}" cy="${yLast.toFixed(1)}" r="9" fill="${color}" fill-opacity="0.24" style="transition: opacity 100ms ease; pointer-events: none;" />
+          <circle id="portfolioEndDot" cx="${xLast.toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.6" fill="${color}" style="transition: opacity 100ms ease;" />
           <rect x="${(padL + plotW + 2).toFixed(1)}" y="${padT - 8}" width="${(padR - 2).toFixed(1)}" height="${plotH + 16}" fill="var(--bg)" fill-opacity="0.86" />
           ${yLabelsHtml}
           <g id="portfolioXAxisGroup" opacity="0" style="transition: opacity 140ms ease; pointer-events: none;">${xLabelsHtml.join("")}</g>
@@ -2852,6 +2942,7 @@
       const svg = document.getElementById("portfolioHeroSvg");
       if (!svg || !series || !Array.isArray(series.points) || series.points.length < 2) return;
       const clipRect = document.getElementById("portfolioSplitClipRect");
+      const endHalo = document.getElementById("portfolioEndHalo");
       const endDot = document.getElementById("portfolioEndDot");
       const halo = document.getElementById("portfolioCrossHalo");
       const dot = document.getElementById("portfolioCrossDot");
@@ -2884,6 +2975,8 @@
       const resetReadout = () => {
         clipRect.setAttribute("width", "360");
         if (brightLine) brightLine.setAttribute("stroke", origLineStroke);
+        if (endHalo) endHalo.setAttribute("opacity", "1");
+        if (endHalo) endHalo.setAttribute("opacity", "1");
         if (endDot) endDot.setAttribute("opacity", "1");
         if (halo) halo.setAttribute("opacity", "0");
         dot.setAttribute("opacity", "0");
@@ -2894,20 +2987,36 @@
         heroPerfEl.className = origPerfCls;
         if (noteEl) noteEl.textContent = origNote;
       };
+      const is1T = ctx.tfNorm === "1T";
+      const is24x7 = typeof series.is24x7 === "boolean"
+        ? series.is24x7
+        : (!ctx.activePCat || /^gesamt$/i.test(ctx.activePCat) || /^krypto$/i.test(ctx.activePCat));
+      const xCoords = pts.map((p, i) => {
+        const r = is1T ? getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1)) : (i / (pts.length - 1));
+        return padL + r * plotW;
+      });
       const updateAtX = (clientX) => {
         const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : { left: 0, width: 360 };
         const w = Math.max(1, rect.width || 360);
-        const relX = ((clientX - rect.left) / w) * 360;
-        const ratio = Math.max(0, Math.min(1, (relX - padL) / plotW));
-        const idx = Math.round(ratio * (pts.length - 1));
+        const relX = Math.max(padL, Math.min(padL + plotW, ((clientX - rect.left) / w) * 360));
+        let idx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < xCoords.length; i++) {
+          const dist = Math.abs(xCoords[i] - relX);
+          if (dist < bestDist) {
+            bestDist = dist;
+            idx = i;
+          }
+        }
         const p = pts[idx];
         if (!p) return;
-        const cx = padL + (idx / (pts.length - 1)) * plotW;
+        const cx = xCoords[idx];
         const cy = padT + (1 - (p.price - minP) / (maxP - minP)) * plotH;
         const timeLbl = formatTrScrubTime_(p, ctx.tfNorm);
         const beamColor = (p.price - base) < 0 ? "var(--loss-text, #ef4444)" : "var(--gain-text, #00c853)";
         clipRect.setAttribute("width", Math.max(0, cx).toFixed(1));
         if (brightLine) brightLine.setAttribute("stroke", beamColor);
+        if (endHalo) endHalo.setAttribute("opacity", "0");
         if (endDot) endDot.setAttribute("opacity", "0");
         if (halo) {
           halo.setAttribute("cx", cx.toFixed(1));
@@ -3680,7 +3789,8 @@
             `;
           }).join("");
           const safeId = "bank-" + e.depot.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-          const isOpen = state.openBankIds && state.openBankIds.has(safeId);
+          ensureStateSets_(state);
+          const isOpen = state.openBankIds.has(safeId);
           return `
             <div class="surface-card accordion-item${isOpen ? " open" : ""}" id="${safeId}" data-bank-acc="${safeId}">
               <button type="button" class="acc-header-surface accordion-trigger bank-acc-trigger w-full pl-5 pr-4 py-3.5 flex items-center justify-between gap-3 text-left" style="--card-accent: ${e.depot.toLowerCase().includes('trade republic') && state.theme === 'light' ? '#18181B' : getBankAccentColor(e.depot)};" data-bank-toggle="${safeId}">
@@ -3722,7 +3832,7 @@
           const id = btn.dataset.bankToggle;
           const card = document.getElementById(id);
           if (!card) return;
-          if (!state.openBankIds) state.openBankIds = new Set();
+          ensureStateSets_(state);
           const willOpen = !card.classList.contains("open");
           card.classList.toggle("open", willOpen);
           if (willOpen) state.openBankIds.add(id);
@@ -3795,7 +3905,7 @@
         }
       }
       document.getElementById("verlaufSparquote").textContent = fmtPct(t.savingsRate, false);
-      const sdEl = document.getElementById("verlaufSparrateDepots"); if (sdEl) sdEl.textContent = fmtEur(816.66);
+      const sdEl = document.getElementById("verlaufSparrateDepots"); if (sdEl) sdEl.textContent = fmtEur(ASSETS.reduce((s, a) => s + (Number(a.savingsRate) || 0), 0));
       document.getElementById("snapshotsHeading").textContent = series.heading;
       document.getElementById("snapshotsCount").textContent = `${items.length} ${items.length === 1 ? "Eintrag" : "Einträge"}`;
       const deltaBadge = document.getElementById("verlaufDeltaBadge");
@@ -4166,7 +4276,7 @@
       const tail = rangeLabel ? ` · ${escapeHtml(rangeLabel)}` : "";
       return `<span class="${cls}">${arrow}${pctStr}${absPart}</span><span class="neutral">${tail}</span>`;
     }
-    function buildAssetChartSvgMarkup_(series, fallbackPrice) {
+    function buildAssetChartSvgMarkup_(series, fallbackPrice, range) {
       const W = 360;
       const H = 176;
       const padL = 2;
@@ -4202,10 +4312,20 @@
         minP -= pad;
         maxP += pad;
       }
-      const xAt = (i) => padL + (i / (pts.length - 1)) * plotW;
+      const is1T = (range || (series && series.range) || "") === "1T";
+      const is24x7 = typeof series.is24x7 === "boolean"
+        ? series.is24x7
+        : (series.tradingHoursStart === "00:00" || /krypto|crypto/i.test(String(series.category || series.catKey || "")));
+      const xCoords = pts.map((p, i) => {
+        const r = is1T ? getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1)) : (i / (pts.length - 1));
+        return padL + r * plotW;
+      });
+      const xAt = (i) => xCoords[i];
+      const xFirst = xAt(0);
+      const xLast = xAt(pts.length - 1);
       const yAt = (v) => padT + (1 - (v - minP) / (maxP - minP)) * plotH;
       const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.price).toFixed(1)}`).join(" ");
-      const areaPath = `${linePath} L${(padL + plotW).toFixed(1)},${(padT + plotH).toFixed(1)} L${padL.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      const areaPath = `${linePath} L${xLast.toFixed(1)},${(padT + plotH).toFixed(1)} L${xFirst.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
       const yBase = yAt(base);
       const yLast = yAt(last);
       const maxLbl = isPrivacyMode ? "••••" : fmtAssetUnitPrice_(maxP).replace(" €", "");
@@ -4227,10 +4347,22 @@
             <path d="${areaPath}" fill="url(#assetAreaGrad)" />
             <path id="assetBrightLine" d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
           </g>
-          <circle id="assetEndDot" cx="${(padL + plotW).toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.5" fill="${color}" style="transition: opacity 100ms ease;" />
+          <circle id="assetEndHalo" cx="${xLast.toFixed(1)}" cy="${yLast.toFixed(1)}" r="9" fill="${color}" fill-opacity="0.24" style="transition: opacity 100ms ease; pointer-events: none;" />
+          <circle id="assetEndDot" cx="${xLast.toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.6" fill="${color}" style="transition: opacity 100ms ease;" />
           <text x="${W - 2}" y="${(padT + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(maxLbl)}</text>
           <text x="${W - 2}" y="${(padT + plotH).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(minLbl)}</text>
           <g id="assetXAxisGroup" opacity="0" style="transition: opacity 140ms ease; pointer-events: none;">${(() => {
+            if (is1T) {
+              const startMin = is24x7 ? 0 : (7 * 60 + 30);
+              const endMin = is24x7 ? (24 * 60) : (23 * 60);
+              const fixedTicks = getIntradayAxisTicks_(is24x7);
+              return fixedTicks.map((tk, t) => {
+                const frac = Math.max(0, Math.min(1, (tk.min - startMin) / (endMin - startMin)));
+                const x = padL + frac * plotW;
+                const anchor = (is24x7 && t === 0) ? "start" : ((is24x7 && t === fixedTicks.length - 1) ? "end" : "middle");
+                return `<text x="${x.toFixed(1)}" y="${H - 2}" text-anchor="${anchor}" font-size="9.5" fill="var(--text-muted)">${escapeHtml(tk.label)}</text>`;
+              }).join("");
+            }
             const xTickCount = Math.min(5, pts.length);
             if (xTickCount < 2) return "";
             const arr = [];
@@ -4252,6 +4384,7 @@
       const svg = document.getElementById("assetDetailChartSvg");
       if (!svg || !series || !Array.isArray(series.points) || series.points.length < 2) return;
       const clipRect = document.getElementById("assetSplitClipRect");
+      const endHalo = document.getElementById("assetEndHalo");
       const endDot = document.getElementById("assetEndDot");
       const halo = document.getElementById("assetCrossHalo");
       const dot = document.getElementById("assetCrossDot");
@@ -4288,15 +4421,30 @@
         if (deltaEl) deltaEl.innerHTML = renderAssetDeltaHtml_(series.changePct, series.changeAbs, range, false);
         if (badgeEl) badgeEl.textContent = pts.length > 1 ? `${formatCrosshairTimeLabel_(pts[0].label, range)} – ${formatCrosshairTimeLabel_(pts[pts.length - 1].label, range)}` : "";
       };
+      const is1T = range === "1T";
+      const is24x7 = typeof series.is24x7 === "boolean"
+        ? series.is24x7
+        : (series.tradingHoursStart === "00:00" || /krypto|crypto/i.test(String(series.category || series.catKey || "")));
+      const xCoords = pts.map((p, i) => {
+        const r = is1T ? getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1)) : (i / (pts.length - 1));
+        return padL + r * plotW;
+      });
       const updateAtClientX = (clientX) => {
         const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : { left: 0, width: 360 };
         const w = Math.max(1, rect.width || 360);
-        const relX = ((clientX - rect.left) / w) * 360;
-        const ratio = Math.max(0, Math.min(1, (relX - padL) / plotW));
-        const idx = Math.round(ratio * (pts.length - 1));
+        const relX = Math.max(padL, Math.min(padL + plotW, ((clientX - rect.left) / w) * 360));
+        let idx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < xCoords.length; i++) {
+          const dist = Math.abs(xCoords[i] - relX);
+          if (dist < bestDist) {
+            bestDist = dist;
+            idx = i;
+          }
+        }
         const p = pts[idx];
         if (!p) return;
-        const cx = padL + (idx / (pts.length - 1)) * plotW;
+        const cx = xCoords[idx];
         const cy = padT + (1 - (p.price - minP) / (maxP - minP)) * plotH;
         const diffAbs = p.price - base;
         const diffPct = base > 0 ? ((p.price - base) / base) * 100 : 0;
@@ -4304,6 +4452,7 @@
         const beamColor = diffAbs < 0 ? "var(--loss-text, #ef4444)" : "var(--gain-text, #00c853)";
         clipRect.setAttribute("width", Math.max(0, cx).toFixed(1));
         if (brightLine) brightLine.setAttribute("stroke", beamColor);
+        if (endHalo) endHalo.setAttribute("opacity", "0");
         if (endDot) endDot.setAttribute("opacity", "0");
         if (halo) {
           halo.setAttribute("cx", cx.toFixed(1));
@@ -4354,7 +4503,7 @@
       if (data && data.supported && Array.isArray(data.points) && data.points.length >= 2) {
         if (priceEl) priceEl.textContent = fmtAssetUnitPrice_(data.currentPrice);
         if (deltaEl) deltaEl.innerHTML = renderAssetDeltaHtml_(data.changePct, data.changeAbs, range, false);
-        chartBox.innerHTML = buildAssetChartSvgMarkup_(data, asset.price);
+        chartBox.innerHTML = buildAssetChartSvgMarkup_(data, asset.price, range);
         if (badgeEl) {
           badgeEl.textContent = `${formatCrosshairTimeLabel_(data.points[0].label, range)} – ${formatCrosshairTimeLabel_(data.points[data.points.length - 1].label, range)}${data.isNavFallback || data.source === "NAV" ? " · NAV" : ""}`;
         }

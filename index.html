@@ -2785,21 +2785,105 @@
         return d.getHours() * 60 + d.getMinutes();
       }
     }
-    function getIntradayTimelinePointRatio_(p, is24x7, fallbackRatio) {
-      let minOfDay = null;
+    function extractPointMinuteOfDay_(p) {
       if (p && typeof p.ts === "number" && isFinite(p.ts) && p.ts > 0) {
-        minOfDay = getBerlinMinuteOfDay_(p.ts);
+        const m = getBerlinMinuteOfDay_(p.ts);
+        if (m !== null && Number.isFinite(m)) return m;
       }
-      if (minOfDay === null && p && typeof p.label === "string") {
-        const m = p.label.match(/(\d{1,2}):(\d{2})/);
-        if (m) minOfDay = Number(m[1]) * 60 + Number(m[2]);
+      if (p && typeof p.label === "string") {
+        const match = p.label.match(/(\d{1,2}):(\d{2})/);
+        if (match) return Number(match[1]) * 60 + Number(match[2]);
       }
+      return null;
+    }
+    function resolveIntradayWindow_(pts, opts) {
+      const is24x7 = !!(opts && opts.is24x7);
+      const nowMs = (opts && typeof opts.nowMs === "number" && isFinite(opts.nowMs)) ? opts.nowMs : Date.now();
+      const marketHint = String((opts && (opts.marketHint || opts.symbol || opts.ticker)) || "").toUpperCase();
+      if (is24x7) {
+        return {
+          mode: "24x7",
+          isCompletedSession: false,
+          startMin: 0,
+          endMin: 1440,
+          ticks: [
+            { min: 0, label: "00:00" },
+            { min: 360, label: "06:00" },
+            { min: 720, label: "12:00" },
+            { min: 1080, label: "18:00" },
+            { min: 1440, label: "24:00" }
+          ]
+        };
+      }
+      const mins = Array.isArray(pts) ? pts.map(extractPointMinuteOfDay_).filter((m) => m !== null && Number.isFinite(m)) : [];
+      const firstMin = mins.length > 0 ? mins[0] : null;
+      const lastMin = mins.length > 0 ? mins[mins.length - 1] : null;
+      // Detect US equity session (15:30-22:00 CET / 14:30-21:00 during DST shift)
+      const isUsHint = /^(NASDAQ|NYSE|AMEX):/.test(marketHint) || marketHint === "US";
+      const isUsData = firstMin !== null && lastMin !== null && firstMin >= 840 && firstMin <= 1020 && lastMin <= 1350;
+      const isUsSession = isUsHint || isUsData;
+      // Completed session check: if all points have real timestamps and last point's Berlin date != today's Berlin date
+      let isCompletedSession = false;
+      if (Array.isArray(pts) && pts.length >= 2) {
+        const lastP = pts[pts.length - 1];
+        if (lastP && typeof lastP.ts === "number" && isFinite(lastP.ts) && lastP.ts > 0) {
+          const lastKey = getBerlinDateKey_(lastP.ts);
+          const todayKey = getBerlinDateKey_(nowMs);
+          if (lastKey && todayKey && lastKey !== todayKey) {
+            isCompletedSession = true;
+          }
+        }
+      }
+      if (isCompletedSession && firstMin !== null && lastMin !== null && lastMin > firstMin) {
+        const fmtHm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`;
+        const span = lastMin - firstMin;
+        const tickCount = 5;
+        const ticks = [];
+        for (let t = 0; t < tickCount; t++) {
+          const tm = Math.round(firstMin + (t / (tickCount - 1)) * span);
+          ticks.push({ min: tm, label: fmtHm(tm) });
+        }
+        return { mode: isUsSession ? "US_COMPLETED" : "EU_COMPLETED", isCompletedSession: true, startMin: firstMin, endMin: lastMin, ticks };
+      }
+      if (isUsSession) {
+        return {
+          mode: "US",
+          isCompletedSession: false,
+          startMin: 15 * 60 + 30,
+          endMin: 22 * 60,
+          ticks: [
+            { min: 15 * 60 + 30, label: "15:30" },
+            { min: 17 * 60, label: "17:00" },
+            { min: 18 * 60 + 30, label: "18:30" },
+            { min: 20 * 60, label: "20:00" },
+            { min: 22 * 60, label: "22:00" }
+          ]
+        };
+      }
+      return {
+        mode: "EU",
+        isCompletedSession: false,
+        startMin: 7 * 60 + 30,
+        endMin: 23 * 60,
+        ticks: [
+          { min: 540, label: "09:00" },
+          { min: 720, label: "12:00" },
+          { min: 900, label: "15:00" },
+          { min: 1080, label: "18:00" },
+          { min: 1260, label: "21:00" }
+        ]
+      };
+    }
+    function getIntradayTimelinePointRatio_(p, is24x7, fallbackRatio, winOpt) {
+      const minOfDay = extractPointMinuteOfDay_(p);
       if (minOfDay === null || !Number.isFinite(minOfDay)) return fallbackRatio;
-      const startMin = is24x7 ? 0 : (7 * 60 + 30);
-      const endMin = is24x7 ? (24 * 60) : (23 * 60);
+      const startMin = (winOpt && typeof winOpt.startMin === "number") ? winOpt.startMin : (is24x7 ? 0 : (7 * 60 + 30));
+      const endMin = (winOpt && typeof winOpt.endMin === "number") ? winOpt.endMin : (is24x7 ? (24 * 60) : (23 * 60));
+      if (endMin <= startMin) return fallbackRatio;
       return Math.max(0, Math.min(1, (minOfDay - startMin) / (endMin - startMin)));
     }
-    function getIntradayAxisTicks_(is24x7) {
+    function getIntradayAxisTicks_(is24x7, winOpt) {
+      if (winOpt && Array.isArray(winOpt.ticks) && winOpt.ticks.length > 0) return winOpt.ticks;
       if (is24x7) {
         return [
           { min: 0, label: "00:00" },
@@ -2836,12 +2920,12 @@
         return d.toISOString().slice(0, 10);
       }
     }
-    function normalizeIntradayPointsAndX_(rawPts, is24x7, is1T, padL, plotW) {
+    function normalizeIntradayPointsAndX_(rawPts, is24x7, is1T, padL, plotW, winOpts) {
       if (!Array.isArray(rawPts) || rawPts.length < 2) {
-        return { pts: rawPts || [], xCoords: [] };
+        return { pts: rawPts || [], xCoords: [], win: null };
       }
       if (!is1T) {
-        return { pts: rawPts, xCoords: rawPts.map((_, i) => padL + (i / (rawPts.length - 1)) * plotW) };
+        return { pts: rawPts, xCoords: rawPts.map((_, i) => padL + (i / (rawPts.length - 1)) * plotW), win: null };
       }
       let pts = rawPts.slice();
       const hasTs = pts.every((p) => p && typeof p.ts === "number" && isFinite(p.ts) && p.ts > 0);
@@ -2853,8 +2937,9 @@
           if (sameDay.length >= 2) pts = sameDay;
         }
       }
+      const win = resolveIntradayWindow_(pts, Object.assign({ is24x7 }, winOpts || {}));
       let xCoords = pts.map((p, i) => {
-        const r = getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1));
+        const r = getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1), win);
         return padL + r * plotW;
       });
       let lastWrapIdx = 0;
@@ -2868,7 +2953,7 @@
       for (let i = 1; i < xCoords.length; i++) {
         if (xCoords[i] < xCoords[i - 1]) xCoords[i] = xCoords[i - 1];
       }
-      return { pts, xCoords };
+      return { pts, xCoords, win };
     }
     function formatAxisTickLabel_(point, range, spanDays) {
       const tf = String(range || "").toUpperCase();
@@ -2976,13 +3061,15 @@
       };
       let candidates = [];
       if (is1T) {
-        const startMin = is24x7 ? 0 : (7 * 60 + 30);
-        const endMin = is24x7 ? (24 * 60) : (23 * 60);
-        const fixedTicks = getIntradayAxisTicks_(is24x7);
+        const winOpt = (opts && opts.win) || resolveIntradayWindow_(pts, { is24x7 });
+        const startMin = winOpt.startMin;
+        const endMin = winOpt.endMin;
+        const fixedTicks = getIntradayAxisTicks_(is24x7, winOpt);
+        const edgeAlign = is24x7 || winOpt.isCompletedSession || winOpt.mode === "US";
         fixedTicks.forEach((tk, t) => {
-          const frac = Math.max(0, Math.min(1, (tk.min - startMin) / (endMin - startMin)));
+          const frac = endMin > startMin ? Math.max(0, Math.min(1, (tk.min - startMin) / (endMin - startMin))) : 0;
           const x = padL + frac * plotW;
-          const anchor = t === 0 && is24x7 ? "start" : (t === fixedTicks.length - 1 && is24x7 ? "end" : "middle");
+          const anchor = (edgeAlign && t === 0) ? "start" : ((edgeAlign && t === fixedTicks.length - 1) ? "end" : "middle");
           candidates.push({ x, label: tk.label, anchor });
         });
       } else {
@@ -3108,6 +3195,7 @@
         range: ctx.tfNorm,
         is1T,
         is24x7,
+        win: normP.win,
         padL,
         plotW,
         y: H - 6,
@@ -3179,6 +3267,7 @@
       const resetReadout = () => {
         clipRect.setAttribute("width", "360");
         if (brightLine) brightLine.setAttribute("stroke", origLineStroke);
+        if (endHalo) endHalo.setAttribute("opacity", "1");
         if (endHalo) endHalo.setAttribute("opacity", "1");
         if (endDot) endDot.setAttribute("opacity", "1");
         if (halo) halo.setAttribute("opacity", "0");
@@ -4518,7 +4607,10 @@
       const is24x7 = typeof series.is24x7 === "boolean"
         ? series.is24x7
         : (series.tradingHoursStart === "00:00" || /krypto|crypto/i.test(String(series.category || series.catKey || "")));
-      const normA = normalizeIntradayPointsAndX_(pts, is24x7, is1T, padL, plotW);
+      const normA = normalizeIntradayPointsAndX_(pts, is24x7, is1T, padL, plotW, {
+        symbol: series.symbol || "",
+        ticker: (typeof activeDetailAsset !== "undefined" && activeDetailAsset && activeDetailAsset.ticker) || ""
+      });
       const dispPts = normA.pts;
       const xCoords = normA.xCoords;
       const xAt = (i) => xCoords[i];
@@ -4556,6 +4648,7 @@
             range: range || (series && series.range) || "",
             is1T,
             is24x7,
+            win: normA.win,
             padL,
             plotW,
             y: H - 2,
@@ -4613,7 +4706,10 @@
       const is24x7 = typeof series.is24x7 === "boolean"
         ? series.is24x7
         : (series.tradingHoursStart === "00:00" || /krypto|crypto/i.test(String(series.category || series.catKey || "")));
-      const normAC = normalizeIntradayPointsAndX_(pts, is24x7, is1T, padL, plotW);
+      const normAC = normalizeIntradayPointsAndX_(pts, is24x7, is1T, padL, plotW, {
+        symbol: series.symbol || "",
+        ticker: (typeof activeDetailAsset !== "undefined" && activeDetailAsset && activeDetailAsset.ticker) || ""
+      });
       const scrubPts = normAC.pts;
       const xCoords = normAC.xCoords;
       const updateAtClientX = (clientX) => {
@@ -5674,5 +5770,4 @@
   </script>
 </body>
 </html>
-HTML
-"index.html" wird angezeigt.
+"index.html" wird angezeigt. 

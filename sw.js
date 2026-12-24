@@ -1,12 +1,14 @@
 
 sw.js
 100 %
-const CACHE_NAME = 'fc-shell-v3';
+const CACHE_NAME = 'fc-shell-v4';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(SHELL_ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -39,8 +41,38 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(req));
     return;
   }
+
+  const isHtmlNav =
+    req.mode === 'navigate' ||
+    parsed.pathname === '/' ||
+    parsed.pathname.endsWith('/index.html') ||
+    parsed.pathname.endsWith('/');
+
+  if (isHtmlNav) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+
   event.respondWith(
-    fetch(req).catch(() => caches.match(req))
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });
-"index.html" wird angezeigt. 
+"sw.js" wird angezeigt.

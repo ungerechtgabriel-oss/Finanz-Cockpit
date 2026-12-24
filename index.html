@@ -2811,6 +2811,216 @@
         { min: 1260, label: "21:00" }
       ];
     }
+    function getBerlinDateKey_(tsOrDate) {
+      const d = (tsOrDate instanceof Date) ? tsOrDate : new Date(tsOrDate);
+      if (isNaN(d.getTime())) return null;
+      try {
+        const parts = new Intl.DateTimeFormat("de-DE", {
+          timeZone: "Europe/Berlin",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(d);
+        const y = (parts.find((p) => p.type === "year") || {}).value;
+        const m = (parts.find((p) => p.type === "month") || {}).value;
+        const day = (parts.find((p) => p.type === "day") || {}).value;
+        if (!y || !m || !day) return null;
+        return `${y}-${m}-${day}`;
+      } catch (e) {
+        return d.toISOString().slice(0, 10);
+      }
+    }
+    function normalizeIntradayPointsAndX_(rawPts, is24x7, is1T, padL, plotW) {
+      if (!Array.isArray(rawPts) || rawPts.length < 2) {
+        return { pts: rawPts || [], xCoords: [] };
+      }
+      if (!is1T) {
+        return { pts: rawPts, xCoords: rawPts.map((_, i) => padL + (i / (rawPts.length - 1)) * plotW) };
+      }
+      let pts = rawPts.slice();
+      const hasTs = pts.every((p) => p && typeof p.ts === "number" && isFinite(p.ts) && p.ts > 0);
+      if (hasTs) {
+        pts.sort((a, b) => a.ts - b.ts);
+        const lastDayKey = getBerlinDateKey_(pts[pts.length - 1].ts);
+        if (lastDayKey) {
+          const sameDay = pts.filter((p) => getBerlinDateKey_(p.ts) === lastDayKey);
+          if (sameDay.length >= 2) pts = sameDay;
+        }
+      }
+      let xCoords = pts.map((p, i) => {
+        const r = getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1));
+        return padL + r * plotW;
+      });
+      let lastWrapIdx = 0;
+      for (let i = 1; i < xCoords.length; i++) {
+        if (xCoords[i] < xCoords[i - 1] - 0.01) lastWrapIdx = i;
+      }
+      if (lastWrapIdx > 0 && (pts.length - lastWrapIdx) >= 2) {
+        pts = pts.slice(lastWrapIdx);
+        xCoords = xCoords.slice(lastWrapIdx);
+      }
+      for (let i = 1; i < xCoords.length; i++) {
+        if (xCoords[i] < xCoords[i - 1]) xCoords[i] = xCoords[i - 1];
+      }
+      return { pts, xCoords };
+    }
+    function formatAxisTickLabel_(point, range, spanDays) {
+      const tf = String(range || "").toUpperCase();
+      const raw = String((point && point.label) || "").trim();
+      const hasTs = point && typeof point.ts === "number" && isFinite(point.ts) && point.ts > 0;
+      const monthNames = ["Jan.", "Feb.", "Mär.", "Apr.", "Mai", "Jun.", "Jul.", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
+      if (tf === "1T") {
+        const tm = raw.match(/(\d{1,2}:\d{2})/);
+        if (tm) return tm[1];
+        if (hasTs) {
+          try {
+            return new Intl.DateTimeFormat("de-DE", {
+              timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit"
+            }).format(new Date(point.ts));
+          } catch (e) {}
+        }
+        return raw.replace(" Uhr", "");
+      }
+      let dObj = hasTs ? new Date(point.ts) : null;
+      if (!dObj || isNaN(dObj.getTime())) {
+        let m = raw.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
+        if (m) {
+          const yr = m[3].length === 2 ? (2000 + Number(m[3])) : Number(m[3]);
+          dObj = new Date(yr, Number(m[2]) - 1, Number(m[1]));
+        } else if ((m = raw.match(/^(\d{1,2})\/(\d{4})$/))) {
+          dObj = new Date(Number(m[2]), Number(m[1]) - 1, 1);
+        } else if ((m = raw.match(/^(\d{1,2})\/(\d{2})$/))) {
+          dObj = new Date(2000 + Number(m[2]), Number(m[1]) - 1, 1);
+        } else if ((m = raw.match(/^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/))) {
+          dObj = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3] || 1));
+        } else if ((m = raw.match(/^(\d{1,2})\.(\d{1,2})\./))) {
+          dObj = new Date(new Date().getFullYear(), Number(m[2]) - 1, Number(m[1]));
+        } else {
+          dObj = null;
+        }
+      }
+      if (tf === "1W" || tf === "1M") {
+        if (dObj && !isNaN(dObj.getTime())) {
+          const dd = String(dObj.getDate()).padStart(2, "0");
+          const mm = String(dObj.getMonth() + 1).padStart(2, "0");
+          return `${dd}.${mm}.`;
+        }
+        const dm = raw.match(/(\d{1,2}\.\d{1,2}\.)/);
+        return dm ? dm[1] : raw.split(" ")[0];
+      }
+      if (tf === "6M" || tf === "1J") {
+        if (dObj && !isNaN(dObj.getTime())) {
+          return monthNames[dObj.getMonth()];
+        }
+        return raw.split(" ")[0];
+      }
+      // 5J / MAX
+      if (dObj && !isNaN(dObj.getTime())) {
+        if (typeof spanDays === "number" && isFinite(spanDays) && spanDays < 700) {
+          const mm = String(dObj.getMonth() + 1).padStart(2, "0");
+          const yy = String(dObj.getFullYear()).slice(-2);
+          return `${mm}/${yy}`;
+        }
+        return String(dObj.getFullYear());
+      }
+      const ym = raw.match(/(\d{4})/);
+      return ym ? ym[1] : raw.split(" ")[0];
+    }
+    function buildNonOverlappingXAxisLabels_(pts, xCoords, opts) {
+      const range = (opts && opts.range) || "";
+      const is1T = (opts && opts.is1T) || String(range).toUpperCase() === "1T";
+      const is24x7 = !!(opts && opts.is24x7);
+      const padL = (opts && typeof opts.padL === "number") ? opts.padL : 2;
+      const plotW = (opts && typeof opts.plotW === "number") ? opts.plotW : 304;
+      const y = (opts && typeof opts.y === "number") ? opts.y : 182;
+      const fontSize = (opts && typeof opts.fontSize === "number") ? opts.fontSize : 10;
+      const minGap = (opts && typeof opts.minGap === "number") ? opts.minGap : 10;
+      const maxTicks = (opts && typeof opts.maxTicks === "number") ? opts.maxTicks : 5;
+      const fill = (opts && opts.fill) || "var(--text-muted)";
+      const estWidth = (str) => String(str || "").length * fontSize * 0.62;
+      const calcBox = (x, label, anchor) => {
+        const w = estWidth(label);
+        if (anchor === "start") return { left: x, right: x + w };
+        if (anchor === "end") return { left: x - w, right: x };
+        return { left: x - w / 2, right: x + w / 2 };
+      };
+      const filterCollisions = (cands) => {
+        if (cands.length <= 1) return cands;
+        const kept = [];
+        for (let i = 0; i < cands.length; i++) {
+          const c = cands[i];
+          const box = calcBox(c.x, c.label, c.anchor);
+          if (kept.length === 0) {
+            kept.push({ ...c, box });
+            continue;
+          }
+          const prev = kept[kept.length - 1];
+          if (box.left >= prev.box.right + minGap) {
+            kept.push({ ...c, box });
+          } else if (i === cands.length - 1 && kept.length >= 2) {
+            // Preserve the rightmost label by dropping the colliding interior label
+            const beforePrev = kept[kept.length - 2];
+            if (box.left >= beforePrev.box.right + minGap) {
+              kept.pop();
+              kept.push({ ...c, box });
+            }
+          }
+        }
+        return kept;
+      };
+      let candidates = [];
+      if (is1T) {
+        const startMin = is24x7 ? 0 : (7 * 60 + 30);
+        const endMin = is24x7 ? (24 * 60) : (23 * 60);
+        const fixedTicks = getIntradayAxisTicks_(is24x7);
+        fixedTicks.forEach((tk, t) => {
+          const frac = Math.max(0, Math.min(1, (tk.min - startMin) / (endMin - startMin)));
+          const x = padL + frac * plotW;
+          const anchor = t === 0 && is24x7 ? "start" : (t === fixedTicks.length - 1 && is24x7 ? "end" : "middle");
+          candidates.push({ x, label: tk.label, anchor });
+        });
+      } else {
+        if (!Array.isArray(pts) || pts.length < 2) return "";
+        let spanDays = Infinity;
+        const firstTs = pts[0] && typeof pts[0].ts === "number" ? pts[0].ts : 0;
+        const lastTs = pts[pts.length - 1] && typeof pts[pts.length - 1].ts === "number" ? pts[pts.length - 1].ts : 0;
+        if (firstTs > 0 && lastTs > firstTs) {
+          spanDays = (lastTs - firstTs) / 86400000;
+        }
+        // Build deduplicated list of distinct formatted labels with representative indices
+        const rawFormatted = pts.map((p, i) => ({
+          idx: i,
+          x: xCoords[i],
+          label: formatAxisTickLabel_(p, range, spanDays)
+        }));
+        const uniqueLabels = [];
+        const seen = new Set();
+        for (let i = 0; i < rawFormatted.length; i++) {
+          const it = rawFormatted[i];
+          if (!it.label) continue;
+          if (!seen.has(it.label)) {
+            seen.add(it.label);
+            uniqueLabels.push(it);
+          }
+        }
+        // Pick up to maxTicks evenly spaced distinct labels (always keeping first and last)
+        const pool = uniqueLabels.length >= 2 ? uniqueLabels : [rawFormatted[0], rawFormatted[rawFormatted.length - 1]];
+        const count = Math.min(maxTicks, pool.length);
+        for (let t = 0; t < count; t++) {
+          const pick = count === 1 ? 0 : Math.round((t / (count - 1)) * (pool.length - 1));
+          const item = pool[pick];
+          const anchor = t === 0 ? "start" : (t === count - 1 ? "end" : "middle");
+          let x = item.x;
+          if (t === 0) x = Math.max(padL, x);
+          if (t === count - 1) x = Math.min(padL + plotW, x);
+          candidates.push({ x, label: item.label, anchor });
+        }
+      }
+      const finalTicks = filterCollisions(candidates);
+      return finalTicks.map((tk) =>
+        `<text x="${tk.x.toFixed(1)}" y="${y}" text-anchor="${tk.anchor}" font-size="${fontSize}" fill="${fill}">${escapeHtml(tk.label)}</text>`
+      ).join("");
+    }
     function buildPortfolioSvgMarkup_(series, ctx) {
       const W = 360;
       const H = 188;
@@ -2862,18 +3072,15 @@
       const is24x7 = typeof series.is24x7 === "boolean"
         ? series.is24x7
         : (!ctx.activePCat || /^gesamt$/i.test(ctx.activePCat) || /^krypto$/i.test(ctx.activePCat));
-      const xCoords = pts.map((p, i) => {
-        const ratio = is1T
-          ? getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1))
-          : (i / (pts.length - 1));
-        return padL + ratio * plotW;
-      });
+      const normP = normalizeIntradayPointsAndX_(pts, is24x7, is1T, padL, plotW);
+      const dispPts = normP.pts;
+      const xCoords = normP.xCoords;
       const xAt = (i) => xCoords[i];
       const xFirst = xAt(0);
-      const xLast = xAt(pts.length - 1);
+      const xLast = xAt(dispPts.length - 1);
       const yAt = (v) => padT + (1 - (v - minP) / (maxP - minP)) * plotH;
       const pctAt = (v) => (base > 0 ? ((v - base) / base) * 100 : 0);
-      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.price).toFixed(1)}`).join(" ");
+      const linePath = dispPts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.price).toFixed(1)}`).join(" ");
       const areaPath = `${linePath} L${xLast.toFixed(1)},${(padT + plotH).toFixed(1)} L${xFirst.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
       const yBase = yAt(base);
       const yLast = yAt(last);
@@ -2891,26 +3098,17 @@
       const yLabelsHtml = axisTicks.map((tk) =>
         `<text x="${W - 2}" y="${(tk.y + 3.5).toFixed(1)}" text-anchor="end" font-size="11.5" fill="${tk.isBase ? "var(--text-secondary)" : "var(--text-muted)"}" font-weight="${tk.isBase ? "600" : "500"}" class="tabular">${escapeHtml(tk.label)}</text>`
       ).join("");
-      const xLabelsHtml = [];
-      if (is1T) {
-        const startMin = is24x7 ? 0 : (7 * 60 + 30);
-        const endMin = is24x7 ? (24 * 60) : (23 * 60);
-        const fixedTicks = getIntradayAxisTicks_(is24x7);
-        fixedTicks.forEach((tk, t) => {
-          const frac = Math.max(0, Math.min(1, (tk.min - startMin) / (endMin - startMin)));
-          const x = padL + frac * plotW;
-          const anchor = (is24x7 && t === 0) ? "start" : ((is24x7 && t === fixedTicks.length - 1) ? "end" : "middle");
-          xLabelsHtml.push(`<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="10" fill="var(--text-muted)">${escapeHtml(tk.label)}</text>`);
-        });
-      } else {
-        const xTickCount = Math.min(5, pts.length);
-        for (let t = 0; t < xTickCount; t++) {
-          const idx = xTickCount === 1 ? 0 : Math.round((t / (xTickCount - 1)) * (pts.length - 1));
-          const x = xAt(idx);
-          const anchor = t === 0 ? "start" : (t === xTickCount - 1 ? "end" : "middle");
-          xLabelsHtml.push(`<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="10" fill="var(--text-muted)">${escapeHtml(pts[idx].label || "")}</text>`);
-        }
-      }
+      const xLabelsMarkup = buildNonOverlappingXAxisLabels_(dispPts, xCoords, {
+        range: ctx.tfNorm,
+        is1T,
+        is24x7,
+        padL,
+        plotW,
+        y: H - 6,
+        fontSize: 10,
+        minGap: 10,
+        maxTicks: 5
+      });
       return `
         <svg class="portfolio-chart-svg" id="portfolioHeroSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Vermögensverlauf">
           <defs>
@@ -2932,7 +3130,7 @@
           <circle id="portfolioEndDot" cx="${xLast.toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.6" fill="${color}" style="transition: opacity 100ms ease;" />
           <rect x="${(padL + plotW + 2).toFixed(1)}" y="${padT - 8}" width="${(padR - 2).toFixed(1)}" height="${plotH + 16}" fill="var(--bg)" fill-opacity="0.86" />
           ${yLabelsHtml}
-          <g id="portfolioXAxisGroup" opacity="0" style="transition: opacity 140ms ease; pointer-events: none;">${xLabelsHtml.join("")}</g>
+          <g id="portfolioXAxisGroup" opacity="0" style="transition: opacity 140ms ease; pointer-events: none;">${xLabelsMarkup}</g>
           <circle id="portfolioCrossHalo" cx="0" cy="0" r="10" fill="${color}" fill-opacity="0.28" opacity="0" style="pointer-events: none;" />
           <circle id="portfolioCrossDot" cx="0" cy="0" r="4.3" fill="${color}" opacity="0" style="pointer-events: none;" />
           <text id="portfolioCrossTopTime" x="0" y="12" text-anchor="middle" font-size="13" font-weight="500" fill="var(--text-muted)" opacity="0" class="tabular" style="pointer-events: none;"></text>
@@ -2976,7 +3174,6 @@
         clipRect.setAttribute("width", "360");
         if (brightLine) brightLine.setAttribute("stroke", origLineStroke);
         if (endHalo) endHalo.setAttribute("opacity", "1");
-        if (endHalo) endHalo.setAttribute("opacity", "1");
         if (endDot) endDot.setAttribute("opacity", "1");
         if (halo) halo.setAttribute("opacity", "0");
         dot.setAttribute("opacity", "0");
@@ -2991,10 +3188,9 @@
       const is24x7 = typeof series.is24x7 === "boolean"
         ? series.is24x7
         : (!ctx.activePCat || /^gesamt$/i.test(ctx.activePCat) || /^krypto$/i.test(ctx.activePCat));
-      const xCoords = pts.map((p, i) => {
-        const r = is1T ? getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1)) : (i / (pts.length - 1));
-        return padL + r * plotW;
-      });
+      const normPC = normalizeIntradayPointsAndX_(pts, is24x7, is1T, padL, plotW);
+      const scrubPts = normPC.pts;
+      const xCoords = normPC.xCoords;
       const updateAtX = (clientX) => {
         const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : { left: 0, width: 360 };
         const w = Math.max(1, rect.width || 360);
@@ -3008,7 +3204,7 @@
             idx = i;
           }
         }
-        const p = pts[idx];
+        const p = scrubPts[idx];
         if (!p) return;
         const cx = xCoords[idx];
         const cy = padT + (1 - (p.price - minP) / (maxP - minP)) * plotH;
@@ -4316,15 +4512,14 @@
       const is24x7 = typeof series.is24x7 === "boolean"
         ? series.is24x7
         : (series.tradingHoursStart === "00:00" || /krypto|crypto/i.test(String(series.category || series.catKey || "")));
-      const xCoords = pts.map((p, i) => {
-        const r = is1T ? getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1)) : (i / (pts.length - 1));
-        return padL + r * plotW;
-      });
+      const normA = normalizeIntradayPointsAndX_(pts, is24x7, is1T, padL, plotW);
+      const dispPts = normA.pts;
+      const xCoords = normA.xCoords;
       const xAt = (i) => xCoords[i];
       const xFirst = xAt(0);
-      const xLast = xAt(pts.length - 1);
+      const xLast = xAt(dispPts.length - 1);
       const yAt = (v) => padT + (1 - (v - minP) / (maxP - minP)) * plotH;
-      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.price).toFixed(1)}`).join(" ");
+      const linePath = dispPts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.price).toFixed(1)}`).join(" ");
       const areaPath = `${linePath} L${xLast.toFixed(1)},${(padT + plotH).toFixed(1)} L${xFirst.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
       const yBase = yAt(base);
       const yLast = yAt(last);
@@ -4351,30 +4546,17 @@
           <circle id="assetEndDot" cx="${xLast.toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.6" fill="${color}" style="transition: opacity 100ms ease;" />
           <text x="${W - 2}" y="${(padT + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(maxLbl)}</text>
           <text x="${W - 2}" y="${(padT + plotH).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(minLbl)}</text>
-          <g id="assetXAxisGroup" opacity="0" style="transition: opacity 140ms ease; pointer-events: none;">${(() => {
-            if (is1T) {
-              const startMin = is24x7 ? 0 : (7 * 60 + 30);
-              const endMin = is24x7 ? (24 * 60) : (23 * 60);
-              const fixedTicks = getIntradayAxisTicks_(is24x7);
-              return fixedTicks.map((tk, t) => {
-                const frac = Math.max(0, Math.min(1, (tk.min - startMin) / (endMin - startMin)));
-                const x = padL + frac * plotW;
-                const anchor = (is24x7 && t === 0) ? "start" : ((is24x7 && t === fixedTicks.length - 1) ? "end" : "middle");
-                return `<text x="${x.toFixed(1)}" y="${H - 2}" text-anchor="${anchor}" font-size="9.5" fill="var(--text-muted)">${escapeHtml(tk.label)}</text>`;
-              }).join("");
-            }
-            const xTickCount = Math.min(5, pts.length);
-            if (xTickCount < 2) return "";
-            const arr = [];
-            for (let t = 0; t < xTickCount; t++) {
-              const idx = Math.round((t / (xTickCount - 1)) * (pts.length - 1));
-              const x = xAt(idx);
-              const anchor = t === 0 ? "start" : (t === xTickCount - 1 ? "end" : "middle");
-              const lbl = String(pts[idx].label || "").replace(" Uhr", "");
-              arr.push(`<text x="${x.toFixed(1)}" y="${H - 2}" text-anchor="${anchor}" font-size="9.5" fill="var(--text-muted)">${escapeHtml(lbl)}</text>`);
-            }
-            return arr.join("");
-          })()}</g>
+          <g id="assetXAxisGroup" opacity="0" style="transition: opacity 140ms ease; pointer-events: none;">${buildNonOverlappingXAxisLabels_(dispPts, xCoords, {
+            range: range || (series && series.range) || "",
+            is1T,
+            is24x7,
+            padL,
+            plotW,
+            y: H - 2,
+            fontSize: 9.5,
+            minGap: 10,
+            maxTicks: 5
+          })}</g>
           <circle id="assetCrossHalo" cx="0" cy="0" r="10" fill="${color}" fill-opacity="0.28" opacity="0" style="pointer-events: none;" />
           <circle id="assetCrossDot" cx="0" cy="0" r="4.3" fill="${color}" opacity="0" style="pointer-events: none;" />
           <text id="assetCrossTopTime" x="0" y="12" text-anchor="middle" font-size="13" font-weight="500" fill="var(--text-muted)" opacity="0" class="tabular" style="pointer-events: none;"></text>
@@ -4425,10 +4607,9 @@
       const is24x7 = typeof series.is24x7 === "boolean"
         ? series.is24x7
         : (series.tradingHoursStart === "00:00" || /krypto|crypto/i.test(String(series.category || series.catKey || "")));
-      const xCoords = pts.map((p, i) => {
-        const r = is1T ? getIntradayTimelinePointRatio_(p, is24x7, i / (pts.length - 1)) : (i / (pts.length - 1));
-        return padL + r * plotW;
-      });
+      const normAC = normalizeIntradayPointsAndX_(pts, is24x7, is1T, padL, plotW);
+      const scrubPts = normAC.pts;
+      const xCoords = normAC.xCoords;
       const updateAtClientX = (clientX) => {
         const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : { left: 0, width: 360 };
         const w = Math.max(1, rect.width || 360);
@@ -4442,7 +4623,7 @@
             idx = i;
           }
         }
-        const p = pts[idx];
+        const p = scrubPts[idx];
         if (!p) return;
         const cx = xCoords[idx];
         const cy = padT + (1 - (p.price - minP) / (maxP - minP)) * plotH;

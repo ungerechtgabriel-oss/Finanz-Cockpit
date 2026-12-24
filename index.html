@@ -1422,7 +1422,7 @@
     // =========================================================================
     // STATE (persisted safely in localStorage)
     // =========================================================================
-    const FC_CACHE_DASH_KEY = "fc_cache_dashboard_v1";
+    const FC_CACHE_DASH_KEY = "fc_cache_dashboard_v2";
     const FC_CACHE_TS_KEY = "fc_cache_ts";
     const FC_CACHE_PCHART_KEY = "fc_cache_portfolio_charts_v2";
     const FC_CACHE_ACHART_KEY = "fc_cache_asset_charts_v1";
@@ -1455,6 +1455,7 @@
     function fcClearAllCaches_() {
       try {
         localStorage.removeItem(FC_CACHE_DASH_KEY);
+        localStorage.removeItem("fc_cache_dashboard_v1");
         localStorage.removeItem(FC_CACHE_TS_KEY);
         localStorage.removeItem(FC_CACHE_PCHART_KEY);
         localStorage.removeItem(FC_CACHE_ACHART_KEY);
@@ -2072,12 +2073,17 @@
     function isPensionVisibleForOwner(mode) {
       return mode === "Gesamt" || mode === "Gabriel";
     }
+    function hasValidPensions_(p) {
+      return !!(p && typeof p === "object" && p.drv && p.drv.name && Array.isArray(p.contracts) && p.contracts.length > 0 && p.totals && typeof p.totals.projectedPlusBavMonthly === "number" && isFinite(p.totals.projectedPlusBavMonthly) && p.totals.projectedPlusBavMonthly > 0);
+    }
     function getPensionContractById(id) {
       if (!PENSIONS || !Array.isArray(PENSIONS.contracts)) return null;
       return PENSIONS.contracts.find((c) => c.id === id) || null;
     }
     function buildPensionPortfolioRowsHtml() {
-      if (!PENSIONS || !PENSIONS.drv) return "";
+      if (!hasValidPensions_(PENSIONS)) {
+        return `<div class="drawer-surface py-2.5 px-3 text-[12px]" style="color: var(--text-muted);">Rentendaten noch nicht im API-Abruf enthalten – bitte auf Aktualisieren tippen oder Apps Script neu bereitstellen.</div>`;
+      }
       const drv = PENSIONS.drv;
       const tot = PENSIONS.totals || {};
       const iconHtml = `<div class="logo-badge shrink-0" style="width:30px;height:30px;">${POSITION_ICON_SVGS.pension || POSITION_ICON_SVGS.bank}</div>`;
@@ -2485,7 +2491,7 @@
         const isPensionCard = g.cat === "Altersvorsorge";
         const showPensionsHere = isPensionCard && isPensionVisibleForOwner(mode);
         const posLabel = g.count === 1 ? "1 Pos." : `${g.count} Pos.`;
-        const displayCount = showPensionsHere ? 1 + ((PENSIONS && PENSIONS.contracts) ? PENSIONS.contracts.length : 0) : g.count;
+        const displayCount = showPensionsHere ? (hasValidPensions_(PENSIONS) ? (1 + PENSIONS.contracts.length) : 0) : g.count;
         const isImmoCard = g.cat === "Immobilien";
         const isImmoExcluded = isImmoCard && state.includeRealEstate !== true;
         const immoLoans = isImmoCard && (mode === "Gesamt" || mode === "Gemeinsam")
@@ -2498,7 +2504,7 @@
         const headerSubHtml = isTrDayCat
           ? fmtEur(g.value)
           : showPensionsHere
-          ? `${fmtEur(PENSIONS.totals.projectedPlusBavMonthly)}/M Prognose · ab 2049/50`
+          ? (hasValidPensions_(PENSIONS) ? `${fmtEur(PENSIONS.totals.projectedPlusBavMonthly)}/M Prognose · ab 2049/50` : "Noch keine Rentendaten geladen")
           : isImmoCard && immoLoans.length > 0
           ? `Netto ${fmtEur(immoNetEquity)}${isImmoExcluded ? ' · <span class="opacity-80">Nicht im Gesamt</span>' : ''}`
           : isImmoExcluded
@@ -5435,6 +5441,9 @@
         LIABILITIES.length = 0;
         data.liabilities.forEach((l) => LIABILITIES.push(l));
       }
+      if (data.pensions && typeof data.pensions === "object") {
+        PENSIONS = data.pensions;
+      }
       if (Array.isArray(data.snapshots) && data.snapshots.length > 0) state.snapshots = data.snapshots;
       if (Array.isArray(data.dailySnapshots)) state.dailySnapshots = data.dailySnapshots;
       state.localCashDelta = 0;
@@ -5665,4 +5674,5 @@
   </script>
 </body>
 </html>
+HTML
 "index.html" wird angezeigt.

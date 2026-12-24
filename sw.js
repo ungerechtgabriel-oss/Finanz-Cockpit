@@ -1,7 +1,7 @@
 
 sw.js
 100 %
-const CACHE_NAME = 'fc-shell-v2';
+const CACHE_NAME = 'fc-shell-v3';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -19,14 +19,28 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  const url = event.request.url || '';
-  // API-Antworten von Apps Script niemals cachen!
-  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com') || event.request.method !== 'GET') {
-    event.respondWith(fetch(event.request));
+  const req = event.request;
+  const rawUrl = req.url || '';
+  if (req.method !== 'GET') {
+    event.respondWith(fetch(req));
+    return;
+  }
+  let parsed = null;
+  try { parsed = new URL(rawUrl); } catch (e) {}
+  const isApiOrSensitive =
+    !parsed ||
+    parsed.origin !== self.location.origin ||
+    rawUrl.includes('script.google.com') ||
+    rawUrl.includes('script.googleusercontent.com') ||
+    rawUrl.includes('/exec') ||
+    parsed.searchParams.has('action') ||
+    parsed.searchParams.has('token');
+  if (isApiOrSensitive) {
+    event.respondWith(fetch(req));
     return;
   }
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(req).catch(() => caches.match(req))
   );
 });
 "index.html" wird angezeigt. 

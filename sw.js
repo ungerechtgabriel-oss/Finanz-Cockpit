@@ -1,7 +1,7 @@
 
 sw.js
 100 %
-const CACHE_NAME = 'fc-shell-v22';
+const CACHE_NAME = 'fc-shell-v24';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

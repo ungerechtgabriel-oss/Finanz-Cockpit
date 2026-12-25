@@ -1116,7 +1116,6 @@
             <p class="text-[13.5px]" style="color: var(--text-secondary);">Sparkasse · Giro · Trade Republic</p>
           </div>
         </div>
-        <button id="openAddBookingBtn" class="primary-btn shrink-0">+ Buchung</button>
       </section>
       <!-- Top KPIs: Sparquote & Sparrate Depots -->
       <section class="grid grid-cols-2 gap-2.5 w-full max-w-full" id="cashTopKpis"></section>
@@ -1161,19 +1160,6 @@
           </button>
           <div class="accordion-content">
             <div id="versicherungenList" class="px-2 pb-2 clean-divider"></div>
-          </div>
-        </div>
-        <!-- Buchungen -->
-        <div class="surface-card accordion-item open" id="acc-buchungen">
-          <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left">
-            <div>
-              <div class="text-[17px] font-bold">Buchungen</div>
-              <div id="buchungenMeta" class="text-[14px] tabular mt-0.5" style="color: var(--text-secondary);">Aktuell</div>
-            </div>
-            <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="accordion-content">
-            <div id="buchungenList" class="px-2 pb-2 clean-divider"></div>
           </div>
         </div>
         <!-- Steuern & Rücklagen -->
@@ -3533,9 +3519,21 @@
           noteEl.textContent = "";
         }
         bindPortfolioCrosshair_(renderSeries, ctx);
-      } else if (noteEl) {
-        if (ctx.liveVal <= 0) noteEl.textContent = "0,00 € · keine Positionen";
-        else noteEl.textContent = isOffline ? "Live-Verlauf in Apps Script" : "ab erstem Snapshot";
+      } else {
+        if (ctx.tfNorm === "1T" && dayStats1T && dayStats1T.dayKnownCount > 0) {
+          const heroPerfEl = document.getElementById("portfolioHeroPerf");
+          if (heroPerfEl) {
+            const cls = dayStats1T.dayEur > 0 ? "gain" : dayStats1T.dayEur < 0 ? "loss" : "neutral";
+            const arrow = dayStats1T.dayEur > 0 ? "▲ " : dayStats1T.dayEur < 0 ? "▼ " : "";
+            heroPerfEl.className = `mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium tabular ${cls}`;
+            heroPerfEl.innerHTML = `<span>${arrow}${isPrivacyMode ? "•••• € (" : fmtEurSigned(dayStats1T.dayEur) + " ("}${fmtPct(dayStats1T.dayPct)})</span><span class="neutral">· 1T</span>`;
+          }
+        }
+        if (noteEl) {
+          if (ctx.liveVal <= 0) noteEl.textContent = "0,00 € · keine Positionen";
+          else if (ctx.tfNorm === "1T") noteEl.textContent = isOffline ? "Live-Verlauf in Apps Script" : "";
+          else noteEl.textContent = isOffline ? "Live-Verlauf in Apps Script" : "ab erstem Snapshot";
+        }
       }
     }
     function renderPortfolioChart() {
@@ -3776,45 +3774,11 @@
           if (item) openInsuranceDetail(item);
         });
       });
-      // Buchungen list (owner-filtered)
-      document.getElementById("buchungenMeta").textContent = `${filteredBookings.length} ${filteredBookings.length === 1 ? "Eintrag" : "Einträge"} · lokal editierbar`;
-      document.getElementById("buchungenList").innerHTML = filteredBookings.length === 0
-        ? `<div class="py-3 px-2 text-[14px]" style="color: var(--text-secondary);">Keine Buchungen für ${escapeHtml(mode)}</div>`
-        : filteredBookings.map((b) => {
-        const isInc = /^einnahme$/i.test(b.type);
-        const isNeutral = /umbuchung|^fixkosten/i.test(b.type);
-        const sign = isInc ? "+" : (isNeutral ? "⇄ " : "-");
-        const valCls = isInc ? "gain" : "";
-        const valStyle = isNeutral ? "color: var(--text-secondary);" : "";
-        const normOwn = normalizeOwnerKey_(b.owner);
-        const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
-        return `
-          <div class="py-3 px-2 flex items-center justify-between gap-3" style="border-color: var(--border);">
-            <button type="button" class="surface-row flex-1 min-w-0 text-left" data-booking-id="${b.id}">
-              <div class="text-[16px] font-semibold leading-snug truncate">${escapeHtml(b.desc)}${ownerBadge}</div>
-              <div class="text-[13.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(b.date)} · ${escapeHtml(b.category)}${isNeutral ? " · " + escapeHtml(b.type) : ""}${b.isLocal ? " · lokal" : ""}</div>
-            </button>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-[16px] font-bold tabular ${valCls}" style="${valStyle}">${sign}${fmtEur(b.amount)}</span>
-              <button type="button" class="p-1.5 rounded-full" data-del-booking="${b.id}" aria-label="Buchung löschen" style="color: var(--text-muted);">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-      document.querySelectorAll("[data-booking-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = state.bookings.find((x) => x.id === btn.dataset.bookingId);
-          if (item) openBookingDetail(item);
-        });
-      });
-      document.querySelectorAll("[data-del-booking]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          deleteBooking(btn.dataset.delBooking);
-        });
-      });
+      // Buchungen-Accordion entfernt (Fixkosten & Abos ist die führende Liste; Einnahmen/Umbuchungen bleiben im Sheet-Feed)
+      const buchMetaEl = document.getElementById("buchungenMeta");
+      const buchListEl = document.getElementById("buchungenList");
+      if (buchMetaEl) buchMetaEl.textContent = "";
+      if (buchListEl) buchListEl.innerHTML = "";
       // Steuern & Rücklagen
       document.getElementById("steuernList").innerHTML = `
         <div class="p-3 rounded-xl" style="background-color: var(--surface-elevated); border: 1px solid var(--border);">
@@ -4542,7 +4506,6 @@
       getVisibleAssets().forEach((a) => items.push({ kind: "Asset", asset: a, title: a.name, sub: `${normalizeDisplayCategory(a.category)} · ${isRealEstateOrForest(a) ? "Immobilien" : a.depot}`, value: fmtEur(a.value), cls: a.returnPct > 0 ? "gain" : a.returnPct < 0 ? "loss" : "neutral", open: () => openAssetDetail(a), q: `${a.name} ${a.symbol} ${a.ticker} ${a.category} ${a.depot}`.toLowerCase() }));
       FIXED_COSTS.forEach((f) => items.push({ kind: "Fixkosten", title: f.name, sub: `${f.category} · ${f.rhythm}`, value: f.monthly > 0 ? `${fmtEur(f.monthly)}/M` : "–", cls: "neutral", open: () => openFixedCostDetail(f), q: `${f.name} ${f.category} ${f.note}`.toLowerCase() }));
       INSURANCES.forEach((v) => items.push({ kind: "Versicherung", title: v.name, sub: `${v.provider} · ${v.insured}`, value: v.monthly > 0 ? `${fmtEur(v.monthly)}/M` : "–", cls: "neutral", open: () => openInsuranceDetail(v), q: `${v.name} ${v.provider} ${v.insured} ${v.note}`.toLowerCase() }));
-      state.bookings.forEach((b) => items.push({ kind: "Buchung", title: b.desc, sub: `${b.date} · ${b.category}`, value: `${b.type === "Einnahme" ? "+" : "-"}${fmtEur(b.amount)}`, cls: b.type === "Einnahme" ? "gain" : "neutral", open: () => openBookingDetail(b), q: `${b.desc} ${b.category} ${b.owner} ${b.note}`.toLowerCase() }));
       return items;
     }
     function renderSearchResults() {
@@ -5318,8 +5281,8 @@
         if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 120);
     });
-    document.getElementById("openAddBookingBtn").addEventListener("click", openBookingModal);
-    document.getElementById("closeBookingSheetBtn").addEventListener("click", closeBookingModal);
+    document.getElementById("openAddBookingBtn")?.addEventListener("click", openBookingModal);
+    document.getElementById("closeBookingSheetBtn")?.addEventListener("click", closeBookingModal);
     const _snapBtn = document.getElementById("saveSnapshotBtn"); if (_snapBtn) _snapBtn.addEventListener("click", addSnapshot);
     function attachSheetSwipeToClose(backdropId, closeFn) {
       const backdrop = document.getElementById(backdropId);
@@ -5433,7 +5396,7 @@
     document.getElementById("detailSheet").addEventListener("click", (e) => {
       if (e.target.id === "detailSheet") closeDetailSheet();
     });
-    document.getElementById("bookingSheet").addEventListener("click", (e) => {
+    document.getElementById("bookingSheet")?.addEventListener("click", (e) => {
       if (e.target.id === "bookingSheet") closeBookingModal();
     });
     attachSheetSwipeToClose("detailSheet", closeDetailSheet);
@@ -5671,7 +5634,7 @@
         if (bookingTypeSelection === "Ausgabe" && (cat.value === "Gehalt" || cat.value === "Kindergeld")) cat.value = "Variable Ausgaben";
       });
     });
-    document.getElementById("addBookingForm").addEventListener("submit", (e) => {
+    document.getElementById("addBookingForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const desc = document.getElementById("bookingDesc").value.trim();
       const amount = parseFloat(document.getElementById("bookingAmount").value);

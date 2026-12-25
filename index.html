@@ -2712,72 +2712,7 @@
       }
       applyDonutFocusUI_();
     }
-    function renderAllocationBar() {
-      const svg = document.getElementById("allocationSvg");
-      const legend = document.getElementById("allocationLegend");
-      if (!svg) return;
-      const shades = state.theme === "light" ? CATEGORY_SHADES_LIGHT : CATEGORY_SHADES_DARK;
-      const includeImmo = state.includeRealEstate === true;
-      const aggs = getCategoryAggregates().filter((g) => includeImmo || g.cat !== "Immobilien");
-      const totalAssets = getLiveTotals().assets;
-      const nonZero = aggs.filter((g) => g.value > 0);
-      _allocAggs = aggs;
-      _allocNonZero = nonZero;
-      _allocTotalAssets = totalAssets;
-      _allocShades = shades;
-      const summaryEl = document.getElementById("selectedCategorySummary");
-      if (summaryEl) summaryEl.textContent = `${nonZero.length} Anlageklassen · ${includeImmo ? getVisibleAssets().length : getVisibleAssets().filter((a) => !isRealEstateOrForest(a)).length} Positionen`;
-      const borderCol = getCssVar("--surface") || "#111111";
-      const sig = nonZero.map((g) => `${g.cat}:${g.value.toFixed(2)}`).join("|") + "::" + state.theme;
-      if (_allocSvgSig !== sig || !svg.children.length) {
-        const metaList = computeDonutGeometry_(nonZero);
-        _allocSliceMeta = {};
-        metaList.forEach((m) => { _allocSliceMeta[m.cat] = m; });
-        svg.innerHTML = metaList.map((m) => {
-          const fill = shades[m.cat] || "#888888";
-          return `<path class="donut-slice" data-slice-cat="${escapeHtml(m.cat)}" d="${m.d}" fill="${fill}" stroke="${borderCol}" stroke-width="2.5" stroke-linejoin="round" style="transform: translate(0px, 0px);"></path>`;
-        }).join("");
-        svg.querySelectorAll("[data-slice-cat]").forEach((pathEl) => {
-          pathEl.addEventListener("click", (e) => {
-            e.stopPropagation();
-            setDonutFocus_(pathEl.getAttribute("data-slice-cat"));
-          });
-        });
-        svg.onclick = (e) => {
-          if (e.target === svg) setDonutFocus_(null);
-        };
-        _allocSvgSig = sig;
-      }
-      // Clean weighting list below donut (all categories; 0-€ ones subtle at bottom)
-      legend.innerHTML = aggs.map((g) => {
-        const isZero = g.value <= 0;
-        const posLabel = g.count === 1 ? "1 Pos." : `${g.count} Pos.`;
-        return `
-          <button type="button" class="surface-row w-full py-3 px-1.5 flex items-center justify-between gap-3 text-left transition-colors" data-legend-cat="${escapeHtml(g.cat)}" data-is-zero="${isZero ? "1" : "0"}" style="background-color: transparent; border-radius: 12px; opacity: ${isZero ? "0.6" : "1"};">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <span class="cat-dot" style="background-color: ${shades[g.cat]};"></span>
-              <div class="min-w-0 flex-1">
-                <div class="text-[16.5px] font-bold truncate">${escapeHtml(g.cat)}</div>
-                <div class="text-[13.5px] mt-0.5 tabular" style="color: var(--text-secondary);">${posLabel}</div>
-                ${!isZero ? `<div class="mt-1.5 h-1 w-full max-w-[140px] rounded-full overflow-hidden" style="background-color: var(--bg);"><div style="width:${Math.max(2, g.pct).toFixed(1)}%; height:100%; background-color:${shades[g.cat]}; border-radius:9999px;"></div></div>` : ""}
-              </div>
-            </div>
-            <div class="text-right shrink-0 tabular">
-              <div class="text-[16px] font-bold">${fmtEur(g.value)}</div>
-              <div class="text-[13.5px] mt-0.5" style="color: var(--text-secondary);">${fmtPct(g.pct, false)}</div>
-            </div>
-          </button>
-        `;
-      }).join("");
-      legend.querySelectorAll("[data-legend-cat]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setDonutFocus_(btn.dataset.legendCat);
-        });
-      });
-      applyDonutFocusUI_();
-    }
-    function slugifyCat(cat) {
+        function slugifyCat(cat) {
       return cat.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     }
     function toggleCategoryExpanded(cat, forceOpen = null) {
@@ -4599,8 +4534,8 @@
       const latestVal = latest ? getVal(latest) : catLive.value;
       const heroTitleEl = document.querySelector("#tab-verlauf p.uppercase");
       if (heroTitleEl) heroTitleEl.textContent = activeCatKey === "Gesamt" ? "Nettovermögen-Verlauf" : `${activeCatDef.label}-Verlauf`;
-      document.getElementById("verlaufHeroValue").textContent = fmtEur(activeCatKey === "Gesamt" ? (latest ? latest.net : t.assets) : (catLive.value || latestVal));
-      document.getElementById("verlaufHeroSub").textContent = latest
+      const _vhvEl = document.getElementById("verlaufHeroValue"); if (_vhvEl) _vhvEl.textContent = fmtEur(activeCatKey === "Gesamt" ? (latest ? latest.net : t.assets) : (catLive.value || latestVal));
+      const _vhsEl = document.getElementById("verlaufHeroSub"); if (_vhsEl) _vhsEl.textContent = latest
         ? `Letzter Snapshot: ${latest.label}${activeCatKey !== "Gesamt" ? " · " + activeCatDef.label : ""}`
         : "Noch kein täglicher Snapshot gespeichert";
       const perfEl = document.getElementById("verlaufHeroPerf");
@@ -4615,10 +4550,10 @@
           perfEl.textContent = "";
         }
       }
-      document.getElementById("verlaufSparquote").textContent = fmtPct(t.savingsRate, false);
+      const _vsqEl = document.getElementById("verlaufSparquote"); if (_vsqEl) _vsqEl.textContent = fmtPct(t.savingsRate, false);
       const sdEl = document.getElementById("verlaufSparrateDepots"); if (sdEl) sdEl.textContent = fmtEur(ASSETS.reduce((s, a) => s + (Number(a.savingsRate) || 0), 0));
-      document.getElementById("snapshotsHeading").textContent = series.heading;
-      document.getElementById("snapshotsCount").textContent = `${items.length} ${items.length === 1 ? "Eintrag" : "Einträge"}`;
+      const _snhEl = document.getElementById("snapshotsHeading"); if (_snhEl) _snhEl.textContent = series.heading;
+      const _sncEl = document.getElementById("snapshotsCount"); if (_sncEl) _sncEl.textContent = `${items.length} ${items.length === 1 ? "Eintrag" : "Einträge"}`;
       const deltaBadge = document.getElementById("verlaufDeltaBadge");
       const hintEl = document.getElementById("verlaufChartHint");
       if (items.length >= 2) {
@@ -4642,14 +4577,14 @@
         }
       }
       if (items.length === 0) {
-        document.getElementById("snapshotsList").innerHTML = `
+        const _snlEl = document.getElementById("snapshotsList"); if (_snlEl) _snlEl.innerHTML = `
           <div class="surface-card p-5 text-center text-xs leading-relaxed" style="color: var(--text-muted);">
             Tages- &amp; Wochenverlauf startet ab erstem täglichen Snapshot. Nutze oben <strong>„Snapshot speichern“</strong>, um den ersten Eintrag anzulegen.
           </div>
         `;
         return;
       }
-      document.getElementById("snapshotsList").innerHTML = items.slice().reverse().map((s, idx, arr) => {
+      const _snlEl = document.getElementById("snapshotsList"); if (_snlEl) _snlEl.innerHTML = items.slice().reverse().map((s, idx, arr) => {
         const prev = arr[idx + 1];
         const diff = prev ? s.net - prev.net : null;
         const diffPct = prev && prev.net > 0 ? (diff / prev.net) * 100 : null;
@@ -6424,4 +6359,4 @@
   </script>
 </body>
 </html>
-"index.html" wird angezeigt.
+"index.html" wird angezeigt. 

@@ -653,45 +653,143 @@
     }
     /* 3-way Owner Segmented Control (Gemeinsam / Gabriel / Annika) */
     .owner-seg {
-      display: inline-flex;
+      display: flex;
+      flex: 1 1 auto;
       align-items: center;
-      gap: 2px;
+      justify-content: space-between;
+      gap: 3px;
       padding: 3px;
       border-radius: 9999px;
       background-color: var(--surface);
       border: 1px solid var(--border);
       min-width: 0;
       max-width: 100%;
-      flex-shrink: 1;
     }
     .owner-seg-btn {
-      padding: 5px 8px;
+      flex: 1 1 auto;
+      padding: 7px 10px;
       min-width: 0;
       border-radius: 9999px;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 600;
-      line-height: 1.1;
+      line-height: 1.15;
       text-align: center;
       color: var(--text-secondary);
       background-color: transparent;
       border: none;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
     .owner-seg-btn.owner-avatar {
-      width: 26px;
-      height: 26px;
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
       padding: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 700;
-      flex-shrink: 0;
       overflow: hidden;
-      text-overflow: ellipsis;
       transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    @media (max-width: 375px) {
+      .owner-seg-btn {
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      .owner-seg-btn.owner-avatar {
+        flex: 0 0 30px;
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+      }
+    }
+    .settings-menu-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .settings-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 224px;
+      padding: 6px;
+      border-radius: 16px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .settings-popover.hidden {
+      display: none !important;
+    }
+    html.light .settings-popover {
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+    }
+    .settings-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .settings-menu-item:hover,
+    .settings-menu-item:focus-visible {
+      background-color: var(--surface-2, rgba(148, 163, 184, 0.14));
+      outline: none;
+    }
+    .settings-menu-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .settings-menu-status {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background-color: rgba(148, 163, 184, 0.14);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    body.privacy-mode #privacyToggle .settings-menu-status {
+      color: var(--accent-green);
+      background-color: rgba(34, 197, 94, 0.16);
+    }
+    .settings-menu-divider {
+      height: 1px;
+      background-color: var(--border);
+      margin: 4px 6px;
+    }
+    .settings-menu-danger {
+      color: var(--accent-red, #ef4444);
+    }
+    .settings-menu-danger:hover,
+    .settings-menu-danger:focus-visible {
+      background-color: rgba(239, 68, 68, 0.12);
+    }
+    #settingsMenuBtn[aria-expanded="true"] {
+      border-color: var(--text-muted) !important;
     }
     .owner-seg-btn.active {
       background-color: var(--pill-active-bg);
@@ -1004,38 +1102,57 @@
     <!-- Top Header (compact single-row, TR-style) -->
     <header class="sticky top-0 z-30 px-3 sm:px-5 pb-2" style="padding-top: calc(8px + env(safe-area-inset-top, 0px)); background-color: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);">
       <span id="liveSyncBadge" class="sr-only">Stand —</span>
-      <div class="flex items-center justify-between gap-1.5 flex-nowrap">
+      <div class="flex items-center justify-between gap-2 flex-nowrap">
         <div class="owner-seg" role="tablist" aria-label="Ansicht nach Inhaber">
           <button type="button" class="owner-seg-btn active" data-owner-filter="Gesamt" role="tab" aria-selected="true">Gesamt</button>
           <button type="button" class="owner-seg-btn" data-owner-filter="Gemeinsam" role="tab" aria-selected="false">Gemeinsam</button>
           <button type="button" class="owner-seg-btn owner-avatar" data-owner-filter="Gabriel" role="tab" aria-selected="false" aria-label="Gabriel" title="Gabriel">G</button>
           <button type="button" class="owner-seg-btn owner-avatar" data-owner-filter="Annika" role="tab" aria-selected="false" aria-label="Annika" title="Annika">A</button>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="privacyToggle" type="button" aria-label="Diskretmodus umschalten (Beträge ausblenden)" aria-pressed="false" title="Diskretmodus: Beträge ausblenden" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--text);">
-            <svg id="iconEyeOpen" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+        <div id="settingsMenuWrap" class="settings-menu-wrap shrink-0">
+          <button id="settingsMenuBtn" type="button" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--text);">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg id="iconEyeClosed" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
-              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
-              <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
-              <line x1="2" x2="22" y1="2" y2="22"></line>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
             </svg>
           </button>
-                    <button id="btnPwaLogout" type="button" aria-label="Zugang ändern" title="Zugang ändern / Abmelden" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--text-muted);">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          </button>
-          <button id="themeToggle" aria-label="Dark- oder Light-Mode umschalten" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--text);">
-            <svg id="iconSun" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-            </svg>
-            <svg id="iconMoon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-            </svg>
-          </button>
+          <div id="settingsMenu" class="settings-popover hidden" role="menu" aria-label="Einstellungen">
+            <button id="privacyToggle" type="button" role="menuitem" aria-label="Diskretmodus umschalten (Beträge ausblenden)" aria-pressed="false" title="Diskretmodus: Beträge ausblenden" class="settings-menu-item">
+              <span class="settings-menu-item-left">
+                <svg id="iconEyeOpen" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg id="iconEyeClosed" class="w-4 h-4 shrink-0 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                  <line x1="2" x2="22" y1="2" y2="22"></line>
+                </svg>
+                <span id="privacyMenuLabel">Beträge ausblenden</span>
+              </span>
+              <span id="privacyMenuStatus" class="settings-menu-status">Sichtbar</span>
+            </button>
+            <button id="themeToggle" type="button" role="menuitem" aria-label="Dark- oder Light-Mode umschalten" class="settings-menu-item">
+              <span class="settings-menu-item-left">
+                <svg id="iconSun" class="w-4 h-4 shrink-0 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                </svg>
+                <svg id="iconMoon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                </svg>
+                <span id="themeMenuLabel">Hellmodus</span>
+              </span>
+            </button>
+            <div class="settings-menu-divider" role="separator"></div>
+            <button id="btnPwaLogout" type="button" role="menuitem" aria-label="Zugang ändern" title="Zugang ändern / Abmelden" class="settings-menu-item settings-menu-danger">
+              <span class="settings-menu-item-left">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Ausloggen</span>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </header>
@@ -1107,9 +1224,9 @@
         <button type="button" id="resetDonutFocusBtn" class="ghost-btn text-xs py-1.5 px-3 hidden shrink-0">Alle</button>
       </section>
       <!-- Large Interactive Exploding SVG Doughnut Chart -->
-      <section class="surface-card p-4 sm:p-5 w-full max-w-full overflow-visible">
-        <div id="donutStage" class="relative w-full max-w-[300px] aspect-square mx-auto overflow-visible">
-          <svg id="allocationSvg" viewBox="0 0 280 280" class="block w-full h-full overflow-visible" role="img" aria-label="Asset-Verteilung"></svg>
+      <section class="surface-card px-3 py-7 sm:p-8 w-full max-w-full overflow-visible">
+        <div id="donutStage" class="relative w-full max-w-[320px] aspect-square mx-auto overflow-visible">
+          <svg id="allocationSvg" viewBox="0 0 320 320" class="block w-full h-full overflow-visible" role="img" aria-label="Asset-Verteilung"></svg>
           <div id="donutCallout" class="donut-callout" aria-live="polite">
             <div id="donutCalloutName" class="text-[11px] font-semibold leading-tight" style="color: var(--text-secondary);"></div>
             <div id="donutCalloutVal" class="text-[13.5px] font-bold tabular leading-tight mt-0.5" style="color: var(--text);"></div>
@@ -1117,21 +1234,12 @@
           </div>
           <div class="donut-center">
             <div id="donutCenterHit" class="cursor-pointer select-none px-2 py-1" style="pointer-events: auto;" title="Tippen für Gesamtansicht">
-              <div id="donutCenterLabel" class="text-[11.5px] font-semibold uppercase tracking-wider truncate max-w-[130px] mx-auto" style="color: var(--text-muted);">Gesamt</div>
-              <div id="donutCenterValue" class="text-[19px] font-bold tabular mt-0.5 leading-tight">178.377 €</div>
-              <div id="donutCenterPct" class="text-[12.5px] font-medium tabular mt-0.5" style="color: var(--text-secondary);">100,0 %</div>
+              <div id="donutCenterLabel" class="text-[11px] font-semibold uppercase tracking-wider truncate max-w-[120px] mx-auto" style="color: var(--text-muted);">Gesamt</div>
+              <div id="donutCenterValue" class="text-[18px] font-bold tabular mt-0.5 leading-tight">178.377 €</div>
+              <div id="donutCenterPct" class="text-[12px] font-medium tabular mt-0.5" style="color: var(--text-secondary);">100,0 %</div>
             </div>
           </div>
         </div>
-        <div id="allocationActionBar" class="mt-4 pt-3 hidden flex items-center justify-between gap-3" style="border-top: 1px solid var(--border);">
-          <span id="allocationActionText" class="text-[13.5px] font-medium truncate" style="color: var(--text-secondary);"></span>
-          <button type="button" id="goToCategoryBtn" class="primary-btn text-xs py-2 px-3.5 shrink-0">Ansehen →</button>
-        </div>
-      </section>
-      <!-- Clean Weighting List -->
-      <section class="space-y-2">
-        <h2 class="text-[18px] font-bold tracking-tight">Investments</h2>
-        <div id="allocationLegend" class="surface-card px-3 py-1 clean-divider w-full max-w-full overflow-hidden"></div>
       </section>
     </main>
     <!-- TAB 3: CASH -->
@@ -1211,7 +1319,7 @@
     <!-- TAB 4: BANKEN & PLATTFORMEN -->
     <main id="tab-banken" class="px-4 sm:px-5 pt-4 space-y-5 w-full max-w-full overflow-x-hidden hidden">
       <section>
-        <p id="bankenHeroLabel" class="text-[13px] font-semibold tracking-wide uppercase mb-1" style="color: var(--text-muted);">Banken &amp; Plattformen</p>
+        <p id="bankenHeroLabel" class="text-[13px] font-semibold tracking-wide uppercase mb-1" style="color: var(--text-muted);">Depots</p>
         <div id="bankenHeroValue" class="text-[32px] sm:text-[34px] leading-[1.08] font-bold tracking-tight tabular break-words">177.488,86 €</div>
         <p id="bankenHeroSub" class="mt-1.5 text-[14px]" style="color: var(--text-secondary);">Übersicht nach Plattform</p>
       </section>
@@ -1243,7 +1351,7 @@
     </main>
     <!-- Bottom Navigation (5 Tabs) -->
     <nav class="bottom-nav" aria-label="Hauptnavigation">
-      <div class="grid grid-cols-5">
+      <div class="grid grid-cols-4">
         <button class="nav-btn active" data-tab="portfolio">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 17l6-6 4 4 8-8"></path>
@@ -1259,31 +1367,18 @@
           <span>Dashboard</span>
         </button>
         <button class="nav-btn" data-tab="cash">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect width="20" height="14" x="2" y="5" rx="2"></rect>
             <line x1="2" x2="22" y1="10" y2="10"></line>
           </svg>
           <span>Cash</span>
         </button>
-        <button class="nav-btn" data-tab="banken">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 21h18"></path>
-            <path d="M3 10h18"></path>
-            <path d="M5 6l7-3 7 3"></path>
-            <path d="M4 10v11"></path>
-            <path d="M20 10v11"></path>
-            <path d="M8 14v3"></path>
-            <path d="M12 14v3"></path>
-            <path d="M16 14v3"></path>
+        <button class="nav-btn" data-tab="banken" aria-label="Depots">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="14" x="2" y="7" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
           </svg>
-          <span>Banken</span>
-        </button>
-        <button class="nav-btn" data-tab="suche">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-          <span>Suche</span>
+          <span>Depots</span>
         </button>
       </div>
     </nav>
@@ -1785,6 +1880,10 @@
       const closedIcon = document.getElementById("iconEyeClosed");
       if (openIcon) openIcon.classList.toggle("hidden", isPrivacyMode);
       if (closedIcon) closedIcon.classList.toggle("hidden", !isPrivacyMode);
+      const privLabel = document.getElementById("privacyMenuLabel");
+      const privStatus = document.getElementById("privacyMenuStatus");
+      if (privLabel) privLabel.textContent = isPrivacyMode ? "Beträge einblenden" : "Beträge ausblenden";
+      if (privStatus) privStatus.textContent = isPrivacyMode ? "Verborgen" : "Sichtbar";
       if (btn) {
         btn.setAttribute("aria-pressed", isPrivacyMode ? "true" : "false");
         btn.setAttribute("aria-label", isPrivacyMode ? "Diskretmodus beenden (Beträge anzeigen)" : "Diskretmodus umschalten (Beträge ausblenden)");
@@ -1913,15 +2012,19 @@
       state.theme = theme === "light" ? "light" : "dark";
       document.documentElement.classList.toggle("light", state.theme === "light");
       document.documentElement.classList.toggle("dark", state.theme === "dark");
-      document.getElementById("iconSun").classList.toggle("hidden", state.theme === "light");
-      document.getElementById("iconMoon").classList.toggle("hidden", state.theme === "dark");
+      const sunEl = document.getElementById("iconSun");
+      const moonEl = document.getElementById("iconMoon");
+      const themeLabel = document.getElementById("themeMenuLabel");
+      if (sunEl) sunEl.classList.toggle("hidden", state.theme === "light");
+      if (moonEl) moonEl.classList.toggle("hidden", state.theme === "dark");
+      if (themeLabel) themeLabel.textContent = state.theme === "dark" ? "Hellmodus" : "Dunkelmodus";
       saveState();
       renderAllocationBar();
       renderPortfolioChart();
       renderVerlaufChart();
     }
     function switchTab(tab, opts = {}) {
-      const validTabs = ["portfolio", "allokation", "cash", "banken", "suche"];
+      const validTabs = ["portfolio", "allokation", "cash", "banken"];
       if (!validTabs.includes(tab)) tab = "portfolio";
       const prevTab = state.activeTab;
       if (!opts.fromBack && prevTab && prevTab !== tab && validTabs.includes(prevTab)) {
@@ -1937,8 +2040,11 @@
       }
       state.activeTab = tab;
       validTabs.forEach((t) => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle("hidden", t !== tab);
       });
+      const _sucheTabEl = document.getElementById("tab-suche");
+      if (_sucheTabEl) _sucheTabEl.classList.add("hidden");
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === tab);
       });
@@ -2393,7 +2499,11 @@
     let _allocSliceMeta = {};
     let _allocSvgSig = "";
     function computeDonutGeometry_(items) {
-      const cx = 140, cy = 140, R = 96, r = 67, explodeDist = 13, calloutR = 122;
+      const size = 320, cx = 160, cy = 160, R = 92, r = 68, explodeDist = 18;
+      // Konservative Schutz-Boxen (px auf 320x320 Stage):
+      // Center-Text-Box: 132x64 => [94..226] x [128..192]
+      // Callout-Badge-Box: 112x54 => halfW=56, halfH=27
+      const centerHalfH = 32, calloutHalfW = 56, calloutHalfH = 27, safeGap = 14;
       const total = items.reduce((s, g) => s + Math.max(0, Number(g.value) || 0), 0);
       let angle = -Math.PI / 2;
       const meta = [];
@@ -2407,7 +2517,6 @@
         const uy = Math.sin(midA);
         const tx = Math.round(ux * explodeDist * 100) / 100;
         const ty = Math.round(uy * explodeDist * 100) / 100;
-        // Path (handle full-circle single category cleanly)
         let d = "";
         if (span >= Math.PI * 2 - 0.0001) {
           d = [
@@ -2420,7 +2529,7 @@
             "Z"
           ].join(" ");
         } else {
-          const gap = span > 0.06 ? 0.012 : 0;
+          const gap = span > 0.06 ? 0.014 : 0;
           const a0 = startA + gap / 2;
           const a1 = endA - gap / 2;
           const largeArc = (a1 - a0) > Math.PI ? 1 : 0;
@@ -2436,11 +2545,27 @@
             "Z"
           ].join(" ");
         }
-        // Callout position in % of 280x280 stage, safely clamped so nothing clips on mobile
-        const rawLeftPct = ((cx + ux * calloutR) / 280) * 100;
-        const rawTopPct = ((cy + uy * calloutR) / 280) * 100;
-        const leftPct = Math.max(20, Math.min(80, Math.round(rawLeftPct * 10) / 10));
-        const topPct = Math.max(10, Math.min(90, Math.round(rawTopPct * 10) / 10));
+        // Mathematisch garantierte 0-px-Überlappung mit der Mitte:
+        // Callout liegt immer oberhalb oder unterhalb der Center-Schutzbox,
+        // nah am ausgefahrenen Segment und innerhalb der Stage-Grenzen.
+        const calloutR = R + explodeDist + 20;
+        let callX = cx + ux * calloutR;
+        let callY = cy + uy * calloutR;
+        // Horizontal sicher innerhalb [calloutHalfW+4 .. size-calloutHalfW-4] halten
+        callX = Math.max(calloutHalfW + 4, Math.min(size - calloutHalfW - 4, callX));
+        // Vertikal strikt oberhalb (<= cy - centerHalfH - safeGap - calloutHalfH)
+        // oder unterhalb (>= cy + centerHalfH + safeGap + calloutHalfH) platzieren
+        const maxTopY = cy - centerHalfH - safeGap - calloutHalfH; // 87
+        const minBotY = cy + centerHalfH + safeGap + calloutHalfH; // 233
+        if (uy <= 0) {
+          callY = Math.min(callY, maxTopY);
+        } else {
+          callY = Math.max(callY, minBotY);
+        }
+        // Nicht am Kartenrand abschneiden
+        callY = Math.max(calloutHalfH, Math.min(size - calloutHalfH, callY));
+        const leftPct = Math.round((callX / size) * 1000) / 10;
+        const topPct = Math.round((callY / size) * 1000) / 10;
         meta.push({
           cat: g.cat,
           value: g.value,
@@ -2452,6 +2577,8 @@
           uy,
           tx,
           ty,
+          callX: Math.round(callX * 10) / 10,
+          callY: Math.round(callY * 10) / 10,
           leftPct,
           topPct
         });
@@ -2546,7 +2673,49 @@
     function renderAllocationBar() {
       const svg = document.getElementById("allocationSvg");
       const legend = document.getElementById("allocationLegend");
-      if (!svg || !legend) return;
+      if (!svg) return;
+      const shades = state.theme === "light" ? CATEGORY_SHADES_LIGHT : CATEGORY_SHADES_DARK;
+      const includeImmo = state.includeRealEstate === true;
+      const aggs = getCategoryAggregates().filter((g) => includeImmo || g.cat !== "Immobilien");
+      const totalAssets = getLiveTotals().assets;
+      const nonZero = aggs.filter((g) => g.value > 0);
+      _allocAggs = aggs;
+      _allocNonZero = nonZero;
+      _allocTotalAssets = totalAssets;
+      _allocShades = shades;
+      const summaryEl = document.getElementById("selectedCategorySummary");
+      if (summaryEl) summaryEl.textContent = `${nonZero.length} Anlageklassen · ${includeImmo ? getVisibleAssets().length : getVisibleAssets().filter((a) => !isRealEstateOrForest(a)).length} Positionen`;
+      const borderCol = getCssVar("--surface") || "#111111";
+      const sig = nonZero.map((g) => `${g.cat}:${g.value.toFixed(2)}`).join("|") + "::" + state.theme;
+      if (_allocSvgSig !== sig || !svg.children.length) {
+        const metaList = computeDonutGeometry_(nonZero);
+        _allocSliceMeta = {};
+        metaList.forEach((m) => { _allocSliceMeta[m.cat] = m; });
+        svg.innerHTML = metaList.map((m) => {
+          const fill = shades[m.cat] || "#888888";
+          return `<path class="donut-slice" data-slice-cat="${escapeHtml(m.cat)}" d="${m.d}" fill="${fill}" stroke="${borderCol}" stroke-width="2.5" stroke-linejoin="round" style="transform: translate(0px, 0px);"></path>`;
+        }).join("");
+        svg.querySelectorAll("[data-slice-cat]").forEach((pathEl) => {
+          pathEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setDonutFocus_(pathEl.getAttribute("data-slice-cat"));
+          });
+        });
+        svg.onclick = (e) => {
+          if (e.target === svg) setDonutFocus_(null);
+        };
+        _allocSvgSig = sig;
+      }
+      // Redundante Investments-Liste im Dashboard-Tab entfernt (null-gesichert)
+      if (legend) {
+        legend.innerHTML = "";
+      }
+      applyDonutFocusUI_();
+    }
+    function renderAllocationBar() {
+      const svg = document.getElementById("allocationSvg");
+      const legend = document.getElementById("allocationLegend");
+      if (!svg) return;
       const shades = state.theme === "light" ? CATEGORY_SHADES_LIGHT : CATEGORY_SHADES_DARK;
       const includeImmo = state.includeRealEstate === true;
       const aggs = getCategoryAggregates().filter((g) => includeImmo || g.cat !== "Immobilien");
@@ -4193,16 +4362,15 @@
     // TAB 4: BANKEN & PLATTFORMEN (ohne Doppelzählung)
     // =========================================================================
     const BANK_GROUPS = [
-      { id: "broker", label: "Broker & Depots" },
-      { id: "bank", label: "Banken & Konten" },
+      { id: "depots", label: "Depots" },
       { id: "crypto", label: "Krypto-Plattformen" },
       { id: "physical", label: "Physisch & Sachwerte" },
       { id: "other", label: "Altersvorsorge & Sonstiges" }
     ];
     function classifyBank(depot, category) {
       const d = String(depot || "").trim();
-      if (/trade republic|scalable capital|consorsbank|dekabank|\bdeka\b/i.test(d)) return "broker";
-      if (/sparkasse|bank\s*\/\s*giro|girokonto|tagesgeld/i.test(d)) return "bank";
+      if (/trade republic|scalable capital|consorsbank|dekabank|\bdeka\b/i.test(d)) return "depots";
+      if (/sparkasse|bank\s*\/\s*giro|girokonto|tagesgeld/i.test(d)) return "depots";
       if (/bitpanda|^krypto$/i.test(d)) return "crypto";
       if (/edelmetalle|waldgenossenschaft|grundbuch|sachwerte|immobilie/i.test(d) || /wald\s*\/\s*sachwerte|immobilien/i.test(category || "")) return "physical";
       if (/altersvorsorge/i.test(d) || /altersvorsorge/i.test(category || "")) return "other";
@@ -4245,7 +4413,7 @@
       const lblEl = document.getElementById("bankenHeroLabel");
       const valEl = document.getElementById("bankenHeroValue");
       const subEl = document.getElementById("bankenHeroSub");
-      if (lblEl) lblEl.textContent = "Banken & Plattformen";
+      if (lblEl) lblEl.textContent = "Depots";
       if (valEl) valEl.textContent = fmtEur(totalAll);
       // Aggregate by exact depot string (zero double-counting)
       const byDepot = new Map();
@@ -4641,6 +4809,7 @@
     }
     function renderSearchResults() {
       const input = document.getElementById("globalSearchInput");
+      if (!input) return;
       const query = (input.value || "").trim().toLowerCase();
       const index = buildSearchIndex();
       const matches = query ? index.filter((item) => item.q.includes(query)) : index.slice(0, 18);
@@ -5349,12 +5518,44 @@
         if (state.activeTab === "suche") renderSearchResults();
       });
     }
+    const settingsMenuBtn = document.getElementById("settingsMenuBtn");
+    const settingsMenu = document.getElementById("settingsMenu");
+    const settingsMenuWrap = document.getElementById("settingsMenuWrap");
+    function setSettingsMenuOpen(open) {
+      if (!settingsMenu || !settingsMenuBtn) return;
+      const shouldOpen = !!open;
+      settingsMenu.classList.toggle("hidden", !shouldOpen);
+      settingsMenuBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+    }
+    window.setSettingsMenuOpen_ = setSettingsMenuOpen;
+    if (settingsMenuBtn && settingsMenu) {
+      settingsMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setSettingsMenuOpen(settingsMenu.classList.contains("hidden"));
+      });
+      settingsMenu.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
+      document.addEventListener("click", (e) => {
+        if (!settingsMenu.classList.contains("hidden") && settingsMenuWrap && !settingsMenuWrap.contains(e.target)) {
+          setSettingsMenuOpen(false);
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !settingsMenu.classList.contains("hidden")) {
+          setSettingsMenuOpen(false);
+          settingsMenuBtn.focus();
+        }
+      });
+    }
     document.getElementById("privacyToggle").addEventListener("click", () => {
       applyPrivacyMode(!isPrivacyMode);
       renderAll();
+      setSettingsMenuOpen(false);
     });
     document.getElementById("themeToggle").addEventListener("click", () => {
       applyTheme(state.theme === "dark" ? "light" : "dark");
+      setSettingsMenuOpen(false);
     });
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -5406,7 +5607,7 @@
       e.stopPropagation();
       setDonutFocus_(null);
     });
-    document.getElementById("goToCategoryBtn").addEventListener("click", () => {
+    document.getElementById("goToCategoryBtn")?.addEventListener("click", () => {
       if (!focusedCategory) return;
       const targetCat = focusedCategory;
       toggleCategoryExpanded(targetCat, true);
@@ -5812,11 +6013,15 @@
       renderAll();
       showToast(`${entry.type} gespeichert (${fmtEur(amount)})`);
     });
-    document.getElementById("globalSearchInput").addEventListener("input", renderSearchResults);
-    document.getElementById("clearSearchBtn").addEventListener("click", () => {
-      document.getElementById("globalSearchInput").value = "";
+    const _globalSearchInputEl = document.getElementById("globalSearchInput");
+    if (_globalSearchInputEl) _globalSearchInputEl.addEventListener("input", renderSearchResults);
+    const _clearSearchBtnEl = document.getElementById("clearSearchBtn");
+    if (_clearSearchBtnEl) _clearSearchBtnEl.addEventListener("click", () => {
+      const inp = document.getElementById("globalSearchInput");
+      if (!inp) return;
+      inp.value = "";
       renderSearchResults();
-      document.getElementById("globalSearchInput").focus();
+      inp.focus();
     });
     // Expose closeDetailSheet for inline button
     window.closeDetailSheet = closeDetailSheet;
@@ -6187,6 +6392,7 @@
         const logoutBtn = document.getElementById('btnPwaLogout');
         if (logoutBtn) {
           logoutBtn.addEventListener('click', () => {
+            if (typeof window.setSettingsMenuOpen_ === 'function') window.setSettingsMenuOpen_(false);
             try { localStorage.removeItem(TOK_KEY); } catch (e) {}
             if (typeof window.fcClearAllCaches_ === 'function') window.fcClearAllCaches_();
             if (typeof renderAll === 'function') renderAll();

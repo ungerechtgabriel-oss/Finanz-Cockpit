@@ -941,7 +941,7 @@
       font-feature-settings: "tnum" 1;
     }
     /* Pull-to-Refresh (Trade-Republic-Stil) */
-    html, body { overscroll-behavior-y: contain; }
+    html, body { touch-action: pan-y; }
     #ptrIndicator {
       position: fixed;
       top: 0;
@@ -3024,6 +3024,47 @@
             xCoords.push(carryX);
           }
         }
+      }
+      // Bug-B-Fix 1: Doppelte X-Koordinaten / isolierte senkrechte Nadel-Spikes (z. B. +0,85 % -> +1,2 % -> +0,85 % am Ende) bereinigen
+      if (pts.length >= 3) {
+        const cleanPts = [pts[0]];
+        const cleanX = [xCoords[0]];
+        for (let i = 1; i < pts.length; i++) {
+          const prevX = cleanX[cleanX.length - 1];
+          const curX = xCoords[i];
+          if (Math.abs(curX - prevX) < 0.4) {
+            // Bei identischem Zeitstempel/Pixel nur den neueren/finalen Anker behalten
+            cleanPts[cleanPts.length - 1] = pts[i];
+            cleanX[cleanX.length - 1] = curX;
+          } else {
+            cleanPts.push(pts[i]);
+            cleanX.push(curX);
+          }
+        }
+        pts = cleanPts;
+        xCoords = cleanX;
+        // Isolierte 1-Punkt-Nadel (V/Lambda-Ausreißer) glätten
+        for (let i = 1; i < pts.length - 1; i++) {
+          const pPrev = Number(pts[i - 1].price);
+          const pCur = Number(pts[i].price);
+          const pNext = Number(pts[i + 1].price);
+          if (pPrev > 0 && pCur > 0 && pNext > 0) {
+            const dPrev = Math.abs(pCur - pPrev) / pPrev;
+            const dNext = Math.abs(pCur - pNext) / pNext;
+            const dSpan = Math.abs(pNext - pPrev) / pPrev;
+            if (dPrev > 0.002 && dNext > 0.002 && dSpan < Math.max(dPrev, dNext) * 0.45) {
+              pts[i] = Object.assign({}, pts[i], { price: (pPrev + pNext) / 2 });
+            }
+          }
+        }
+      }
+      // Bug-B-Fix 2: Linkes Loch (00:00 -> erster echter Punkt, z. B. 09:00) mit flacher Start-Linie auffüllen
+      if (win && win.startMin === 0 && pts.length >= 2 && xCoords[0] > padL + 1) {
+        const p0 = pts[0];
+        const firstMin = extractPointMinuteOfDay_(p0);
+        const startTs = (hasTs && firstMin !== null) ? (p0.ts - firstMin * 60000) : p0.ts;
+        pts.unshift({ ts: startTs, label: "00:00", price: p0.price, isFlatCarry: true });
+        xCoords.unshift(padL);
       }
       return { pts, xCoords, win };
     }
@@ -5760,6 +5801,7 @@
       if (!ind || !arrow) return;
       const THRESHOLD = 70;
       const MAX_PULL = 110;
+      let startX = null;
       let startY = null;
       let pullDist = 0;
       let active = false;
@@ -5799,6 +5841,7 @@
         if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
         refreshing = false;
         active = false;
+        startX = null;
         startY = null;
         pullDist = 0;
         ind.classList.remove("ptr-dragging", "ptr-refreshing");
@@ -5818,21 +5861,37 @@
         if (!e.touches || e.touches.length !== 1) return;
         const st = Math.max(window.scrollY || 0, (document.scrollingElement && document.scrollingElement.scrollTop) || 0);
         if (!window.fcCanStartPullToRefresh_(st, e.target)) return;
+        startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         pullDist = 0;
         active = true;
         ind.classList.add("ptr-dragging");
       }, { passive: true });
+      window.fcHandlePtrTouchMove_ = function(clientX, clientY, scrollTopVal, evt) {
+        if (!active || startY === null) return false;
+        if (scrollTopVal > 0) { hide_(); return false; }
+        const dy = clientY - startY;
+        const dx = (startX !== null) ? (clientX - startX) : 0;
+        // Beim normalen Runterscrollen (dy <= 0) oder horizontalem Wischen SOFORT abbrechen!
+        if (dy < 0 || (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy))) {
+          hide_();
+          return false;
+        }
+        if (dy <= 10 || Math.abs(dy) <= Math.abs(dx) * 1.4) {
+          return false;
+        }
+        if (evt && typeof evt.preventDefault === "function" && evt.cancelable) {
+          evt.preventDefault();
+        }
+        pullDist = Math.min(MAX_PULL, (dy - 10) * 0.55);
+        setVisual_(pullDist, false);
+        return true;
+      };
       document.addEventListener("touchmove", (e) => {
         if (!active || startY === null || !e.touches || e.touches.length !== 1) return;
         const st = Math.max(window.scrollY || 0, (document.scrollingElement && document.scrollingElement.scrollTop) || 0);
-        if (st > 2) { hide_(); return; }
-        const dy = e.touches[0].clientY - startY;
-        if (dy <= 0) { pullDist = 0; setVisual_(0, false); return; }
-        // Leicht gedämpfte Zugbewegung
-        pullDist = Math.min(MAX_PULL, dy * 0.55);
-        setVisual_(pullDist, false);
-      }, { passive: true });
+        window.fcHandlePtrTouchMove_(e.touches[0].clientX, e.touches[0].clientY, st, e);
+      }, { passive: false });
       document.addEventListener("touchend", () => {
         if (!active) return;
         const shouldRefresh = pullDist >= THRESHOLD && !refreshing && !isFetchingDashboard;

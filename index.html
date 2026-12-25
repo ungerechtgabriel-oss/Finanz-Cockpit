@@ -342,6 +342,10 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .asset-chart-badge:empty,
+    #portfolioChartNote:empty {
+      display: none;
+    }
     .asset-chart-badge {
       font-size: 11px;
       color: var(--text-muted);
@@ -1040,7 +1044,7 @@
             <button class="tf-btn" data-tf="5J">5J</button>
             <button class="tf-btn" data-tf="MAX">Max</button>
           </div>
-          <span id="portfolioChartNote" class="text-[11px] truncate" style="color: var(--text-muted);">seit 2026-12</span>
+          <span id="portfolioChartNote" class="text-[11px] truncate" style="color: var(--text-muted);"></span>
         </div>
       </section>
       <!-- Compact KPI Strip (Trade-Republic-Style, borderless horizontal scroll) -->
@@ -2508,12 +2512,16 @@
           isNowOpen = false;
         }
       }
+      const _prevPCat = state.portfolioCategory;
       if (isNowOpen) {
         state.portfolioCategory = cat;
       } else if (state.portfolioCategory === cat) {
         state.portfolioCategory = state.expandedCategories.length > 0
           ? state.expandedCategories[state.expandedCategories.length - 1]
           : "Gesamt";
+      }
+      if (state.portfolioCategory !== _prevPCat) {
+        resetPortfolioTimeframeTo1T_();
       }
       saveState();
       renderPortfolioHeader();
@@ -3252,7 +3260,7 @@
       if (!pts) {
         const yMid = padT + plotH / 2;
         const xTicks = ctx.tfNorm === "1T"
-          ? buildIntradayHourTicks_(new Date(), !ctx.activePCat || /^gesamt$/i.test(ctx.activePCat) || /^krypto$/i.test(ctx.activePCat))
+          ? buildIntradayHourTicks_(new Date(), !ctx.activePCat || /^gesamt$/i.test(ctx.activePCat) || /^krypto$/i.test(ctx.activePCat) || /^edelmetall/i.test(ctx.activePCat))
           : ["Start", "Aktuell"];
         const xLabelsHtml = xTicks.map((lbl, idx) => {
           const x = padL + (xTicks.length > 1 ? (idx / (xTicks.length - 1)) * plotW : 0);
@@ -3456,7 +3464,7 @@
         heroValEl.textContent = fmtEur(p.price);
         heroPerfEl.className = `mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium tabular ${cls}`;
         heroPerfEl.innerHTML = `<span>${arrow}${isPrivacyMode ? "•••• € (" : fmtEurSigned(diffAbs) + " ("}${fmtPct(diffPct)})</span><span class="neutral">· ${escapeHtml(timeLbl)}</span>`;
-        if (noteEl) noteEl.textContent = timeLbl;
+        if (noteEl) noteEl.textContent = "";
       };
       svg.addEventListener("mousemove", (e) => updateAtX(e.clientX));
       svg.addEventListener("mouseleave", resetReadout);
@@ -3522,7 +3530,7 @@
           heroPerfEl.innerHTML = `<span>${arrow}${isPrivacyMode ? "•••• € (" : fmtEurSigned(showAbs) + " ("}${fmtPct(showPct)})</span><span class="neutral">· ${useEinstand ? "Seit Kauf" : escapeHtml(ctx.tfNorm)}</span>`;
         }
         if (noteEl) {
-          noteEl.textContent = `${formatCrosshairTimeLabel_(renderSeries.points[0].label, ctx.tfNorm)} – ${formatCrosshairTimeLabel_(renderSeries.points[renderSeries.points.length - 1].label, ctx.tfNorm)}`;
+          noteEl.textContent = "";
         }
         bindPortfolioCrosshair_(renderSeries, ctx);
       } else if (noteEl) {
@@ -4075,7 +4083,12 @@
       }).join("");
       wrap.querySelectorAll("[data-pcat]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.portfolioCategory = btn.dataset.pcat;
+          if (state.portfolioCategory !== btn.dataset.pcat) {
+            state.portfolioCategory = btn.dataset.pcat;
+            resetPortfolioTimeframeTo1T_();
+          } else {
+            state.portfolioCategory = btn.dataset.pcat;
+          }
           renderPortfolioHeader();
           renderPortfolioChart();
         });
@@ -4905,7 +4918,7 @@
         const restPrice = series._restingPrice !== undefined ? series._restingPrice : series.currentPrice;
         if (priceEl) priceEl.textContent = fmtAssetUnitPrice_(restPrice);
         if (deltaEl) deltaEl.innerHTML = series._restingDeltaHtml !== undefined ? series._restingDeltaHtml : renderAssetDeltaHtml_(series.changePct, series.changeAbs, range, false);
-        if (badgeEl) badgeEl.textContent = pts.length > 1 ? `${formatCrosshairTimeLabel_(pts[0].label, range)} – ${formatCrosshairTimeLabel_(pts[pts.length - 1].label, range)}` : "";
+        if (badgeEl) badgeEl.textContent = (series.isNavFallback || series.source === "NAV") ? "NAV" : "";
       };
       const is1T = range === "1T";
       const is24x7 = typeof series.is24x7 === "boolean"
@@ -4962,7 +4975,7 @@
         }
         if (priceEl) priceEl.textContent = fmtAssetUnitPrice_(p.price);
         if (deltaEl) deltaEl.innerHTML = renderAssetDeltaHtml_(diffPct, diffAbs, tLbl, false);
-        if (badgeEl) badgeEl.textContent = tLbl;
+        if (badgeEl) badgeEl.textContent = "";
       };
       svg.addEventListener("mousemove", (e) => updateAtClientX(e.clientX));
       svg.addEventListener("mouseleave", resetReadout);
@@ -4995,7 +5008,7 @@
         if (deltaEl) deltaEl.innerHTML = aligned._restingDeltaHtml;
         chartBox.innerHTML = buildAssetChartSvgMarkup_(aligned, aligned._restingPrice, range);
         if (badgeEl) {
-          badgeEl.textContent = `${formatCrosshairTimeLabel_(aligned.points[0].label, range)} – ${formatCrosshairTimeLabel_(aligned.points[aligned.points.length - 1].label, range)}${aligned.isNavFallback || aligned.source === "NAV" ? " · NAV" : ""}`;
+          badgeEl.textContent = (aligned.isNavFallback || aligned.source === "NAV") ? "NAV" : "";
         }
         bindAssetChartCrosshair_(aligned, range);
       } else {
@@ -5077,7 +5090,7 @@
             <div id="assetDetailDelta" class="text-[15px] font-semibold tabular mt-1">${_initDeltaHtml}</div>
           </div>
           <div class="asset-chart-wrap" id="assetChartBox">${buildAssetChartSvgMarkup_(null, a.price)}</div>
-          <div class="asset-chart-badge" id="assetChartBadge">Live-Verlauf in Apps Script</div>
+          <div class="asset-chart-badge" id="assetChartBadge"></div>
           <div class="asset-tf-row" role="tablist" aria-label="Zeitraum Kursverlauf">${tfButtons}</div>
           <div class="asset-kpi-grid">
             <div class="asset-kpi-card">
@@ -5100,7 +5113,7 @@
           </div>
           ${a.note ? `<p class="text-[13.5px] mt-4 leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(a.note)}</p>` : ""}
         `);
-        selectAssetChartRange("1M");
+        selectAssetChartRange("1T");
         return;
       }
       openDetailSheet(`
@@ -5252,6 +5265,12 @@
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
+    function resetPortfolioTimeframeTo1T_() {
+      state.activeTimeframe = "1T";
+      document.querySelectorAll("#portfolioTimeframes .tf-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tf === "1T");
+      });
+    }
     document.querySelectorAll("#portfolioTimeframes .tf-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#portfolioTimeframes .tf-btn").forEach((b) => b.classList.remove("active"));
@@ -6101,4 +6120,4 @@
   </script>
 </body>
 </html>
-"index.html" wird angezeigt. 
+"index.html" wird angezeigt.

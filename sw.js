@@ -1,7 +1,7 @@
 
 sw.js
 100 %
-const CACHE_NAME = 'fc-shell-v31';
+const CACHE_NAME = 'fc-shell-v32';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -75,4 +75,4 @@ self.addEventListener('fetch', (event) => {
       .catch(() => caches.match(req))
   );
 });
-"sw.js" wird angezeigt.
+"sw.js" wird angezeigt. 

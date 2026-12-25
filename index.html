@@ -1187,10 +1187,6 @@
           <span id="portfolioChartNote" class="text-[11px] truncate" style="color: var(--text-muted);"></span>
         </div>
       </section>
-      <!-- Compact KPI Strip (Trade-Republic-Style, borderless horizontal scroll) -->
-      <section aria-label="Schnellkennzahlen">
-        <div id="portfolioKpiStrip"></div>
-      </section>
       <!-- Expandable Asset Category Tiles (Accordion) -->
       <section class="space-y-2.5">
         <div class="flex items-center justify-between pb-0.5 gap-2">
@@ -1255,7 +1251,7 @@
           </div>
         </div>
       </section>
-      <!-- Top KPIs: Sparquote & Sparrate Depots -->
+      <!-- Top KPIs: Sparrate & Überschuss -->
       <section class="grid grid-cols-2 gap-2.5 w-full max-w-full" id="cashTopKpis"></section>
       <!-- Compact Monthly Summary Tiles -->
       <section class="grid grid-cols-2 gap-2.5" id="cashSummaryTiles"></section>
@@ -2325,45 +2321,6 @@
       if (vb === null) return -1;
       if (vb !== va) return vb - va;
       return (a.name || "").localeCompare(b.name || "", "de");
-    }
-    function renderPortfolioKpiStrip() {
-      const host = document.getElementById("portfolioKpiStrip");
-      if (!host) return;
-      const mode = state.ownerFilter || "Gesamt";
-      const rente = (typeof isPensionVisibleForOwner === "function" && isPensionVisibleForOwner(mode) && PENSIONS && PENSIONS.totals)
-        ? (Number(PENSIONS.totals.projectedPlusBavMonthly) || 0)
-        : 0;
-      const cards = [
-        { label: "Sparrate", action: "cash" },
-        { label: "Überschuss", action: "cash" }
-      ];
-      if (rente > 0) {
-        cards.push({ label: "Altersvorsorge", action: "pension" });
-      }
-      host.innerHTML = cards.map((c) => `
-        <button type="button" class="kpi-mini-card" data-kpi-action="${c.action}">
-          <div class="text-[15px] font-semibold truncate" style="color: var(--text-primary);">${escapeHtml(c.label)}</div>
-        </button>
-      `).join("");
-      host.querySelectorAll("[data-kpi-action]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const act = btn.dataset.kpiAction;
-          if (act === "cash") {
-            const cashBtn = document.querySelector('.nav-btn[data-tab="cash"]');
-            if (cashBtn) cashBtn.click();
-          } else if (act === "pension") {
-            if (!state.expandedCategories.includes("Altersvorsorge")) {
-              state.expandedCategories.push("Altersvorsorge");
-              saveState();
-              renderPositionsList();
-            }
-            const tile = document.getElementById("cat-tile-altersvorsorge");
-            if (tile && typeof tile.scrollIntoView === "function") {
-              tile.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
-          }
-        });
-      });
     }
     function syncSortSelects_() {
       const val = state.positionSort || "value";
@@ -3914,22 +3871,23 @@
       const topKpiEl = document.getElementById("cashTopKpis");
       if (topKpiEl) {
         topKpiEl.innerHTML = [
-          { label: "Sparquote", value: savingsRateVal === null ? "—" : fmtPct(savingsRateVal, false) },
-          { label: "Sparrate Depots", value: fmtEur(totalPlanRate) }
+          { label: "Sparrate", value: fmtEur(totalPlanRate), cls: "" },
+          { label: "Überschuss", value: fmtEur(surplusVal), cls: surplusVal > 0 ? "gain" : surplusVal < 0 ? "loss" : "" }
         ].map((k) => `
           <div class="surface-card p-3.5 min-w-0">
             <div class="text-[13px] font-medium truncate" style="color: var(--text-secondary);">${escapeHtml(k.label)}</div>
-            <div class="text-[20px] font-bold tabular mt-1 truncate">${escapeHtml(k.value)}</div>
+            <div class="text-[20px] font-bold tabular mt-1 truncate ${k.cls}">${escapeHtml(k.value)}</div>
           </div>
         `).join("");
       }
       const tiles = [
+        { label: "Sparquote", value: savingsRateVal === null ? "—" : fmtPct(savingsRateVal, false), cls: "" },
         { label: mode === "Gemeinsam" ? "Einnahmen (inkl. Umb.)" : "Einnahmen", value: fmtEur(incomeSum), cls: incomeSum > 0 ? "gain" : "" },
-        { label: "Freier Überschuss", value: fmtEur(surplusVal), cls: surplusVal > 0 ? "gain" : surplusVal < 0 ? "loss" : "" },
         { label: "Fixkosten & Abos", value: fmtEur(fixSum), cls: "" },
         { label: "Versicherungen", value: fmtEur(insSum), cls: "" }
       ];
-      document.getElementById("cashSummaryTiles").innerHTML = tiles.map((tile) => `
+      const _cashTilesEl = document.getElementById("cashSummaryTiles");
+      if (_cashTilesEl) _cashTilesEl.innerHTML = tiles.map((tile) => `
         <div class="surface-card p-3.5">
           <div class="text-[13px] font-medium" style="color: var(--text-secondary);">${escapeHtml(tile.label)}</div>
           <div class="text-[19px] sm:text-[20px] font-bold tabular mt-1 ${tile.cls}">${escapeHtml(tile.value)}</div>
@@ -5424,7 +5382,6 @@
     // =========================================================================
     function renderAll() {
       renderPortfolioHeader();
-      renderPortfolioKpiStrip();
       syncSortSelects_();
       renderAllocationBar();
       renderCategoryPills();
@@ -5713,7 +5670,7 @@
       if (!target || typeof target.closest !== "function") return false;
       if (target.closest(
         "svg, #portfolioSvgHost, #assetChartBox, #assetDetailChartSvg, #allocationChart, " +
-        "#portfolioKpiStrip, #portfolioTimeframes, .asset-tf-row, .no-scrollbar, .cat-pill-row, " +
+        "#portfolioTimeframes, .asset-tf-row, .no-scrollbar, .cat-pill-row, " +
         "canvas, input, textarea, select"
       )) {
         return true;
@@ -6359,4 +6316,4 @@
   </script>
 </body>
 </html>
-"index.html" wird angezeigt. 
+"index.html" wird angezeigt.

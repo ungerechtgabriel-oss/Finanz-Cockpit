@@ -552,6 +552,56 @@
       object-fit: cover;
       display: block;
     }
+    .bank-logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      background-color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      padding: 4px;
+    }
+    html.light .bank-logo-badge {
+      border-color: rgba(15, 23, 42, 0.1);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .bank-logo-badge.bank-logo-badge-sm {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      padding: 2px;
+      border-color: var(--bg);
+    }
+    .bank-logo-badge.bank-logo-badge-svg {
+      background-color: var(--surface-2, rgba(148, 163, 184, 0.12));
+      border-color: var(--border);
+      padding: 0;
+    }
+    .bank-logo-badge img.bank-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .bank-logo-fallback {
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #111827;
+      background-color: #e5e7eb;
+      border-radius: 6px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
     .logo-sub-dot {
       position: absolute;
       right: -1px;
@@ -1219,24 +1269,53 @@
         </div>
         <button type="button" id="resetDonutFocusBtn" class="ghost-btn text-xs py-1.5 px-3 hidden shrink-0">Alle</button>
       </section>
+      <!-- Stack container for Dashboard donut charts -->
+      <div id="dashboardChartsStack" class="space-y-4 w-full max-w-full">
       <!-- Large Interactive Exploding SVG Doughnut Chart -->
-      <section class="surface-card px-3 py-7 sm:p-8 w-full max-w-full overflow-visible">
-        <div id="donutStage" class="relative w-full max-w-[320px] aspect-square mx-auto overflow-visible">
-          <svg id="allocationSvg" viewBox="0 0 320 320" class="block w-full h-full overflow-visible" role="img" aria-label="Asset-Verteilung"></svg>
+      <section class="surface-card px-2 py-4 sm:p-5 w-full max-w-full overflow-visible">
+        <h2 class="text-[15px] font-semibold tracking-tight px-2 pb-2" style="color: var(--text);">Allokation Assets</h2>
+        <div id="donutStage" class="relative w-full max-w-[390px] aspect-square mx-auto overflow-visible">
+          <svg id="allocationSvg" viewBox="0 0 380 380" class="block w-full h-full overflow-visible" role="img" aria-label="Asset-Verteilung"></svg>
           <div id="donutCallout" class="donut-callout" aria-live="polite">
-            <div id="donutCalloutName" class="text-[11px] font-semibold leading-tight" style="color: var(--text-secondary);"></div>
-            <div id="donutCalloutVal" class="text-[13.5px] font-bold tabular leading-tight mt-0.5" style="color: var(--text);"></div>
-            <div id="donutCalloutPct" class="text-[11px] font-semibold tabular leading-tight" style="color: var(--gain-text, #00c853);"></div>
+            <div id="donutCalloutName" class="text-[12px] font-semibold leading-tight" style="color: var(--text-secondary);"></div>
+            <div id="donutCalloutVal" class="text-[15px] font-bold tabular leading-tight mt-0.5" style="color: var(--text);"></div>
+            <div id="donutCalloutPct" class="text-[12px] font-semibold tabular leading-tight" style="color: var(--gain-text, #00c853);"></div>
           </div>
           <div class="donut-center">
             <div id="donutCenterHit" class="cursor-pointer select-none px-2 py-1" style="pointer-events: auto;" title="Tippen für Gesamtansicht">
-              <div id="donutCenterLabel" class="text-[11px] font-semibold uppercase tracking-wider truncate max-w-[120px] mx-auto" style="color: var(--text-muted);">Gesamt</div>
-              <div id="donutCenterValue" class="text-[18px] font-bold tabular mt-0.5 leading-tight">178.377 €</div>
-              <div id="donutCenterPct" class="text-[12px] font-medium tabular mt-0.5" style="color: var(--text-secondary);">100,0 %</div>
+              <div id="donutCenterLabel" class="text-[12.5px] font-semibold uppercase tracking-wider truncate max-w-[160px] mx-auto" style="color: var(--text-muted);">Gesamt</div>
+              <div id="donutCenterValue" class="text-[24px] sm:text-[26px] font-bold tabular mt-0.5 leading-tight">178.377 €</div>
+              <div id="donutCenterPct" class="text-[13.5px] font-medium tabular mt-0.5" style="color: var(--text-secondary);">100,0 %</div>
             </div>
           </div>
         </div>
       </section>
+      <!-- Second Interactive Exploding SVG Doughnut Chart: Einnahmen & Ausgaben -->
+      <section id="cashflowDonutCard" class="surface-card px-2 py-4 sm:p-5 w-full max-w-full overflow-visible">
+        <div class="flex items-center justify-between gap-2 px-2 pb-2">
+          <h2 class="text-[15px] font-semibold tracking-tight" style="color: var(--text);">Einnahmen &amp; Ausgaben</h2>
+          <span id="cashflowDonutSub" class="text-[12px] tabular truncate" style="color: var(--text-secondary);"></span>
+        </div>
+        <div id="cashflowDonutEmpty" class="hidden py-10 px-4 text-center text-[13.5px]" style="color: var(--text-muted);">
+          Keine Einnahmen oder Ausgaben für diese Ansicht vorhanden.
+        </div>
+        <div id="cashflowDonutStage" class="relative w-full max-w-[390px] aspect-square mx-auto overflow-visible">
+          <svg id="cashflowSvg" viewBox="0 0 380 380" class="block w-full h-full overflow-visible" role="img" aria-label="Einnahmen und Ausgaben"></svg>
+          <div id="cashflowCallout" class="donut-callout" aria-live="polite">
+            <div id="cashflowCalloutName" class="text-[12px] font-semibold leading-tight" style="color: var(--text-secondary);"></div>
+            <div id="cashflowCalloutVal" class="text-[15px] font-bold tabular leading-tight mt-0.5" style="color: var(--text);"></div>
+            <div id="cashflowCalloutPct" class="text-[12px] font-semibold tabular leading-tight"></div>
+          </div>
+          <div class="donut-center">
+            <div id="cashflowCenterHit" class="cursor-pointer select-none px-2 py-1" style="pointer-events: auto;" title="Tippen zum Zurücksetzen">
+              <div id="cashflowCenterLabel" class="text-[12.5px] font-semibold uppercase tracking-wider truncate max-w-[160px] mx-auto" style="color: var(--text-muted);">Überschuss</div>
+              <div id="cashflowCenterValue" class="text-[24px] sm:text-[26px] font-bold tabular mt-0.5 leading-tight">—</div>
+              <div id="cashflowCenterPct" class="text-[13.5px] font-medium tabular mt-0.5" style="color: var(--text-secondary);">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div>
     </main>
     <!-- TAB 3: CASH -->
     <main id="tab-cash" class="px-4 sm:px-5 pt-4 space-y-6 w-full max-w-full overflow-x-hidden hidden">
@@ -1943,6 +2022,7 @@
       saveState();
       closeMetricSheet();
       renderPositionsList();
+      renderBankenTab();
       if (state.activeTab === "suche") renderSearchResults();
     }
     function renderMetricSheetOptions_() {
@@ -2016,6 +2096,7 @@
       if (themeLabel) themeLabel.textContent = state.theme === "dark" ? "Hellmodus" : "Dunkelmodus";
       saveState();
       renderAllocationBar();
+      if (typeof renderCashflowDonut_ === 'function') renderCashflowDonut_();
       renderPortfolioChart();
       renderVerlaufChart();
     }
@@ -2053,6 +2134,7 @@
       } else if (tab === "allokation") {
         requestAnimationFrame(() => {
           renderAllocationBar();
+          if (typeof renderCashflowDonut_ === 'function') renderCashflowDonut_();
           setTimeout(() => { if (allocationChart && typeof allocationChart.resize === 'function') allocationChart.resize(); }, 60);
         });
       } else if (tab === "portfolio") {
@@ -2456,11 +2538,11 @@
     let _allocSliceMeta = {};
     let _allocSvgSig = "";
     function computeDonutGeometry_(items) {
-      const size = 320, cx = 160, cy = 160, R = 92, r = 68, explodeDist = 18;
-      // Konservative Schutz-Boxen (px auf 320x320 Stage):
-      // Center-Text-Box: 132x64 => [94..226] x [128..192]
-      // Callout-Badge-Box: 112x54 => halfW=56, halfH=27
-      const centerHalfH = 32, calloutHalfW = 56, calloutHalfH = 27, safeGap = 14;
+      const size = 380, cx = 190, cy = 190, R = 126, r = 90, explodeDist = 22;
+      // Konservative Schutz-Boxen (px auf 380x380 Stage):
+      // Center-Text-Box: 168x78 => [106..274] x [151..229]
+      // Callout-Badge-Box: 128x62 => halfW=64, halfH=31
+      const centerHalfH = 39, calloutHalfW = 64, calloutHalfH = 31, safeGap = 16;
       const total = items.reduce((s, g) => s + Math.max(0, Number(g.value) || 0), 0);
       let angle = -Math.PI / 2;
       const meta = [];
@@ -2505,7 +2587,7 @@
         // Mathematisch garantierte 0-px-Überlappung mit der Mitte:
         // Callout liegt immer oberhalb oder unterhalb der Center-Schutzbox,
         // nah am ausgefahrenen Segment und innerhalb der Stage-Grenzen.
-        const calloutR = R + explodeDist + 20;
+        const calloutR = R + explodeDist + 24;
         let callX = cx + ux * calloutR;
         let callY = cy + uy * calloutR;
         // Horizontal sicher innerhalb [calloutHalfW+4 .. size-calloutHalfW-4] halten
@@ -2669,7 +2751,208 @@
       }
       applyDonutFocusUI_();
     }
-        function slugifyCat(cat) {
+        // =========================================================================
+    // ZWEITES DASHBOARD-KUCHENDIAGRAMM: EINNAHMEN & AUSGABEN (380x380, R=126, r=90)
+    // =========================================================================
+    const CF_INCOME_SHADES = ["#10b981", "#059669", "#34d399", "#047857", "#6ee7b7", "#065f46"];
+    const CF_EXPENSE_SHADES = ["#ef4444", "#dc2626", "#f87171", "#b91c1c", "#fca5a5", "#991b1b", "#7f1d1d"];
+    let _cfFocusedKey = null;
+    let _cfSvgSig = "";
+    let _cfSliceMeta = {};
+    function setCashflowDonutFocus_(sliceKey) {
+      _cfFocusedKey = (_cfFocusedKey === sliceKey) ? null : (sliceKey || null);
+      applyCashflowDonutFocusUI_();
+    }
+    function applyCashflowDonutFocusUI_() {
+      const svg = document.getElementById("cashflowSvg");
+      const callout = document.getElementById("cashflowCallout");
+      const calloutName = document.getElementById("cashflowCalloutName");
+      const calloutVal = document.getElementById("cashflowCalloutVal");
+      const calloutPct = document.getElementById("cashflowCalloutPct");
+      const activeMeta = _cfFocusedKey ? _cfSliceMeta[_cfFocusedKey] : null;
+      if (_cfFocusedKey && !activeMeta) _cfFocusedKey = null;
+      if (svg) {
+        svg.querySelectorAll("[data-cf-slice]").forEach((pathEl) => {
+          const k = pathEl.getAttribute("data-cf-slice");
+          const m = _cfSliceMeta[k];
+          if (_cfFocusedKey && k === _cfFocusedKey && m) {
+            pathEl.style.transform = `translate(${m.tx}px, ${m.ty}px)`;
+            pathEl.style.opacity = "1";
+          } else {
+            pathEl.style.transform = "translate(0px, 0px)";
+            pathEl.style.opacity = _cfFocusedKey ? "0.42" : "1";
+          }
+        });
+      }
+      if (callout && activeMeta) {
+        if (calloutName) calloutName.textContent = activeMeta.label;
+        if (calloutVal) calloutVal.textContent = `${fmtEur(activeMeta.value)}/M`;
+        if (calloutPct) {
+          const isInc = activeMeta.kind === "income";
+          calloutPct.textContent = `${fmtPct(activeMeta.groupPct, false)} ${isInc ? "Einn." : "Ausg."}`;
+          calloutPct.style.color = isInc ? "var(--accent-green, #10b981)" : "var(--accent-red, #ef4444)";
+        }
+        callout.style.left = `${activeMeta.leftPct}%`;
+        callout.style.top = `${activeMeta.topPct}%`;
+        callout.classList.add("visible");
+      } else if (callout) {
+        callout.classList.remove("visible");
+      }
+    }
+    function buildCashflowDonutData_(mode) {
+      const isInternalJointTransfer_ = (b) => {
+        if (!/^umbuchung$/i.test(String(b.type || "").trim())) return false;
+        if (!/(hauskonto|haushaltskonto)/i.test(String(b.category || ""))) return false;
+        const own = normalizeOwnerKey_(b.owner);
+        return own === "Gabriel" || own === "Annika";
+      };
+      const incomeMap = new Map();
+      const expenseMap = new Map();
+      const addTo = (map, label, amt) => {
+        const v = Number(amt) || 0;
+        if (v <= 0) return;
+        const k = String(label || "Sonstiges").trim() || "Sonstiges";
+        map.set(k, (map.get(k) || 0) + v);
+      };
+      (state.bookings || []).forEach((b) => {
+        const t = String(b.type || "").trim();
+        const amt = Number(b.amount) || 0;
+        if (amt <= 0) return;
+        const label = String(b.category || b.name || "Sonstiges").trim() || "Sonstiges";
+        if (/^einnahme$/i.test(t) && matchesCashOwner_(b.owner, mode)) {
+          addTo(incomeMap, label, amt);
+        } else if (mode === "Gemeinsam" && isInternalJointTransfer_(b)) {
+          addTo(incomeMap, "Umbuchungen", amt);
+        } else if (/^ausgabe$/i.test(t) && matchesCashOwner_(b.owner, mode)) {
+          addTo(expenseMap, label, amt);
+        } else if ((mode === "Gabriel" || mode === "Annika") && isInternalJointTransfer_(b) && normalizeOwnerKey_(b.owner) === mode) {
+          addTo(expenseMap, "Haushaltskonto", amt);
+        }
+      });
+      (FIXED_COSTS || []).forEach((f) => {
+        if (!matchesCashOwner_(f.owner, mode)) return;
+        const cat = String(f.category || f.name || "Fixkosten").trim() || "Fixkosten";
+        addTo(expenseMap, cat, f.monthly);
+      });
+      let insSum = 0;
+      (INSURANCES || []).forEach((v) => {
+        if (!matchesCashOwner_(v.owner || v.insured, mode)) return;
+        insSum += Number(v.monthly) || 0;
+      });
+      if (insSum > 0) addTo(expenseMap, "Versicherungen", insSum);
+      const compact = (map, maxItems, otherLabel) => {
+        const arr = Array.from(map.entries())
+          .map(([label, value]) => ({ label, value }))
+          .sort((a, b) => b.value - a.value);
+        if (arr.length <= maxItems) return arr;
+        const head = arr.slice(0, maxItems - 1);
+        const rest = arr.slice(maxItems - 1).reduce((s, x) => s + x.value, 0);
+        if (rest > 0) head.push({ label: otherLabel, value: rest });
+        return head;
+      };
+      const incomes = compact(incomeMap, 6, "Sonstige Einnahmen");
+      const expenses = compact(expenseMap, 7, "Sonstige Ausgaben");
+      const incomeTotal = incomes.reduce((s, x) => s + x.value, 0);
+      const expenseTotal = expenses.reduce((s, x) => s + x.value, 0);
+      const items = [];
+      incomes.forEach((x, idx) => {
+        items.push({
+          cat: `inc:${x.label}`,
+          label: x.label,
+          kind: "income",
+          value: x.value,
+          groupPct: incomeTotal > 0 ? (x.value / incomeTotal) * 100 : 0,
+          color: CF_INCOME_SHADES[idx % CF_INCOME_SHADES.length]
+        });
+      });
+      expenses.forEach((x, idx) => {
+        items.push({
+          cat: `exp:${x.label}`,
+          label: x.label,
+          kind: "expense",
+          value: x.value,
+          groupPct: expenseTotal > 0 ? (x.value / expenseTotal) * 100 : 0,
+          color: CF_EXPENSE_SHADES[idx % CF_EXPENSE_SHADES.length]
+        });
+      });
+      return { items, incomeTotal, expenseTotal };
+    }
+    function renderCashflowDonut_() {
+      const stage = document.getElementById("cashflowDonutStage");
+      const emptyEl = document.getElementById("cashflowDonutEmpty");
+      const svg = document.getElementById("cashflowSvg");
+      const subEl = document.getElementById("cashflowDonutSub");
+      const cLbl = document.getElementById("cashflowCenterLabel");
+      const cVal = document.getElementById("cashflowCenterValue");
+      const cPct = document.getElementById("cashflowCenterPct");
+      if (!svg || !stage) return;
+      const mode = state.ownerFilter || "Gesamt";
+      const { items, incomeTotal, expenseTotal } = buildCashflowDonutData_(mode);
+      const balance = incomeTotal - expenseTotal;
+      const savingsPct = incomeTotal > 0 ? (balance / incomeTotal) * 100 : null;
+      if (subEl) {
+        subEl.textContent = (incomeTotal > 0 || expenseTotal > 0)
+          ? `${fmtEur(incomeTotal)} / ${fmtEur(expenseTotal)}`
+          : "";
+      }
+      if (items.length === 0) {
+        stage.classList.add("hidden");
+        if (emptyEl) emptyEl.classList.remove("hidden");
+        _cfFocusedKey = null;
+        _cfSliceMeta = {};
+        _cfSvgSig = "";
+        return;
+      }
+      stage.classList.remove("hidden");
+      if (emptyEl) emptyEl.classList.add("hidden");
+      if (cLbl) cLbl.textContent = balance >= 0 ? "Überschuss" : "Defizit";
+      if (cVal) {
+        cVal.textContent = fmtEur(balance);
+        cVal.classList.toggle("gain", balance > 0);
+        cVal.classList.toggle("loss", balance < 0);
+      }
+      if (cPct) {
+        cPct.textContent = savingsPct !== null ? `${fmtPct(savingsPct, false)} Sparquote` : `${fmtEur(expenseTotal)}/M`;
+      }
+      const borderCol = getCssVar("--surface") || "#111111";
+      const sig = items.map((g) => `${g.cat}:${g.value.toFixed(2)}`).join("|") + "::" + state.theme + "::" + mode;
+      if (_cfSvgSig !== sig || !svg.children.length) {
+        const metaList = computeDonutGeometry_(items);
+        _cfSliceMeta = {};
+        metaList.forEach((m, idx) => {
+          const src = items[idx];
+          _cfSliceMeta[src.cat] = Object.assign({}, m, {
+            label: src.label,
+            kind: src.kind,
+            groupPct: src.groupPct,
+            color: src.color
+          });
+        });
+        svg.innerHTML = metaList.map((m, idx) => {
+          const src = items[idx];
+          return `<path class="donut-slice" data-cf-slice="${escapeHtml(src.cat)}" d="${m.d}" fill="${src.color}" stroke="${borderCol}" stroke-width="2.5" stroke-linejoin="round" style="transform: translate(0px, 0px);"></path>`;
+        }).join("");
+        svg.querySelectorAll("[data-cf-slice]").forEach((pathEl) => {
+          pathEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setCashflowDonutFocus_(pathEl.getAttribute("data-cf-slice"));
+          });
+        });
+        svg.onclick = (e) => {
+          if (e.target === svg) setCashflowDonutFocus_(null);
+        };
+        const hitEl = document.getElementById("cashflowCenterHit");
+        if (hitEl) {
+          hitEl.onclick = (e) => {
+            e.stopPropagation();
+            setCashflowDonutFocus_(null);
+          };
+        }
+        _cfSvgSig = sig;
+      }
+      applyCashflowDonutFocusUI_();
+    }
+    function slugifyCat(cat) {
       return cat.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     }
     function toggleCategoryExpanded(cat, forceOpen = null) {
@@ -2748,15 +3031,16 @@
         const immoLoanTotal = immoLoans.reduce((s, l) => s + (Number(l.balance) || 0), 0);
         const immoNetEquity = g.value - immoLoanTotal;
         const isTrDayCat = TR_DAY_CATS.includes(g.cat);
-        const catDay = isTrDayCat ? formatDayChangeDisplay_(g.dayPct, g.dayEur, g.returnPct, g.gain) : null;
+        const isUnifiedTile = isTrDayCat || g.cat === "Cash" || g.cat === "Immobilien";
+        const catDay = isUnifiedTile ? formatDayChangeDisplay_(g.dayPct, g.dayEur, g.returnPct, g.gain) : null;
         const headerSubHtml = isTrDayCat
           ? fmtEur(g.value)
+          : g.cat === "Cash"
+          ? fmtEur(g.value)
+          : isImmoCard
+          ? `${fmtEur(g.value)}${isImmoExcluded ? ' · <span class="opacity-80">Nicht im Gesamt</span>' : ''}`
           : showPensionsHere
           ? (hasValidPensions_(PENSIONS) ? `${fmtEur(PENSIONS.totals.projectedPlusBavMonthly)}/M Prognose · ab 2049/50` : "Noch keine Rentendaten geladen")
-          : isImmoCard && immoLoans.length > 0
-          ? `Netto ${fmtEur(immoNetEquity)}${isImmoExcluded ? ' · <span class="opacity-80">Nicht im Gesamt</span>' : ''}`
-          : isImmoExcluded
-          ? `<span class="opacity-80">Nicht im Gesamt</span>`
           : fmtPct(g.pct, false);
         const innerHtml = showPensionsHere
           ? buildPensionPortfolioRowsHtml()
@@ -2765,7 +3049,7 @@
           : `<div class="drawer-surface py-1.5 pr-3"><div class="drawer-guide">
               ${g.items.map((a) => {
                 const val = a.id === "a5" ? a.value + state.localCashDelta : a.value;
-                if (isTrDayCat) {
+                if (isUnifiedTile) {
                   const dc = getAssetDayChange_(a);
                   const dDisp = formatDayChangeDisplay_(dc.pct, dc.eur, a.returnPct, a.gain);
                   return `
@@ -2847,7 +3131,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-2.5 shrink-0">
-                ${isTrDayCat ? `
+                ${isUnifiedTile ? `
                 <div class="text-right tabular">
                   <button type="button" class="day-delta-btn day-delta-btn-lg ${catDay.cls}" data-toggle-perf="1" title="Metrik wählen">${catDay.html}</button>
                 </div>
@@ -3825,8 +4109,8 @@
       const bankBadges = document.getElementById("cashBankBadges");
       if (bankBadges) {
         bankBadges.innerHTML = `
-          <div class="logo-badge" style="width:20px;height:20px;border-color:var(--bg);">${POSITION_ICON_SVGS.sparkasse}</div>
-          <div class="logo-badge" style="width:20px;height:20px;border-color:var(--bg);">${POSITION_ICON_SVGS.bank}</div>
+          ${getBankLogoHtml("Sparkasse", true)}
+          ${getBankLogoHtml("Trade Republic", true)}
         `;
       }
       // Consistent owner-filtered datasets for ALL 6 KPI tiles & ALL 4 accordion lists
@@ -4283,19 +4567,77 @@
       if (d.includes("barmenia") || d.includes("gothaer") || d.includes("r+v")) return "#8B9CB5";
       return "#71717A";
     }
-    function getBankIconSvg(depot) {
+    const BANK_LOGO_MAP = [
+      { match: /trade republic/i, domain: "traderepublic.com", monogram: "TR", bg: "#FFFFFF" },
+      { match: /scalable/i, domain: "scalable.capital", monogram: "SC", bg: "#FFFFFF" },
+      { match: /consorsbank/i, domain: "consorsbank.de", monogram: "CB", bg: "#FFFFFF" },
+      { match: /dekabank|\bdeka\b/i, domain: "deka.de", monogram: "DK", bg: "#FFFFFF" },
+      { match: /sparkasse/i, domain: "sparkasse.de", monogram: "SP", bg: "#FFFFFF" },
+      { match: /bitpanda/i, domain: "bitpanda.com", monogram: "BP", bg: "#FFFFFF" },
+      { match: /coinbase/i, domain: "coinbase.com", monogram: "CO", bg: "#FFFFFF" },
+      { match: /kraken/i, domain: "kraken.com", monogram: "KR", bg: "#FFFFFF" },
+      { match: /binance/i, domain: "binance.com", monogram: "BN", bg: "#FFFFFF" },
+      { match: /bsdex/i, domain: "bsdex.de", monogram: "BS", bg: "#FFFFFF" },
+      { match: /bison/i, domain: "bisonapp.com", monogram: "BI", bg: "#FFFFFF" },
+      { match: /ledger/i, domain: "ledger.com", monogram: "LG", bg: "#FFFFFF" },
+      { match: /metamask/i, domain: "metamask.io", monogram: "MM", bg: "#FFFFFF" },
+      { match: /\bing\b|ing-diba/i, domain: "ing.de", monogram: "IN", bg: "#FFFFFF" },
+      { match: /\bdkb\b/i, domain: "dkb.de", monogram: "DK", bg: "#FFFFFF" },
+      { match: /\bc24\b/i, domain: "c24.de", monogram: "C2", bg: "#FFFFFF" },
+      { match: /\bn26\b/i, domain: "n26.com", monogram: "N2", bg: "#FFFFFF" },
+      { match: /comdirect/i, domain: "comdirect.de", monogram: "CD", bg: "#FFFFFF" },
+      { match: /commerzbank/i, domain: "commerzbank.de", monogram: "CZ", bg: "#FFFFFF" },
+      { match: /deutsche bank/i, domain: "deutsche-bank.de", monogram: "DB", bg: "#FFFFFF" },
+      { match: /postbank/i, domain: "postbank.de", monogram: "PB", bg: "#FFFFFF" },
+      { match: /volksbank|vr[- ]?bank|raiffeisen/i, domain: "vr.de", monogram: "VR", bg: "#FFFFFF" },
+      { match: /flatex/i, domain: "flatex.de", monogram: "FX", bg: "#FFFFFF" },
+      { match: /smartbroker/i, domain: "smartbroker.de", monogram: "SB", bg: "#FFFFFF" },
+      { match: /onvista/i, domain: "onvista-bank.de", monogram: "OV", bg: "#FFFFFF" },
+      { match: /finanzen\.net/i, domain: "finanzen.net", monogram: "FN", bg: "#FFFFFF" },
+      { match: /interactive brokers|\bibkr\b/i, domain: "interactivebrokers.com", monogram: "IB", bg: "#FFFFFF" },
+      { match: /justtrade/i, domain: "justtrade.com", monogram: "JT", bg: "#FFFFFF" },
+      { match: /quirion/i, domain: "quirion.de", monogram: "QR", bg: "#FFFFFF" },
+      { match: /paypal/i, domain: "paypal.com", monogram: "PP", bg: "#FFFFFF" },
+      { match: /revolut/i, domain: "revolut.com", monogram: "RV", bg: "#FFFFFF" },
+      { match: /badeni[aj]/i, domain: "badenia.de", monogram: "BA", bg: "#FFFFFF" },
+      { match: /barmenia/i, domain: "barmenia.de", monogram: "BM", bg: "#FFFFFF" },
+      { match: /gothaer/i, domain: "gothaer.de", monogram: "GO", bg: "#FFFFFF" },
+      { match: /r\+v/i, domain: "ruv.de", monogram: "RV", bg: "#FFFFFF" },
+      { match: /generali/i, domain: "generali.de", monogram: "GE", bg: "#FFFFFF" },
+      { match: /allianz/i, domain: "allianz.de", monogram: "AL", bg: "#FFFFFF" },
+      { match: /württembergische|wuerttembergische/i, domain: "wuerttembergische.de", monogram: "WÜ", bg: "#FFFFFF" }
+    ];
+    function getBankLogoEntry(depot) {
+      const s = String(depot || "").trim();
+      for (const entry of BANK_LOGO_MAP) {
+        if (entry.match.test(s)) return entry;
+      }
+      return null;
+    }
+    function getBankMonogram(depot) {
+      const words = String(depot || "").trim().split(/\s+/).filter(Boolean);
+      if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+      return String(depot || "?").trim().slice(0, 2).toUpperCase() || "?";
+    }
+    function getBankLogoHtml(depot, small = false) {
+      const entry = getBankLogoEntry(depot);
+      const sizeCls = small ? " bank-logo-badge-sm" : "";
+      if (entry) {
+        const url = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(entry.domain)}&sz=128`;
+        const alt = escapeHtml(String(depot || entry.domain));
+        const mono = escapeHtml(entry.monogram || getBankMonogram(depot));
+        return `<div class="bank-logo-badge${sizeCls}" style="background-color:${entry.bg};"><img class="bank-logo-img" src="${url}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';" /><span class="bank-logo-fallback" style="display:none;">${mono}</span></div>`;
+      }
       const d = String(depot || "").toLowerCase();
-      if (d.includes("trade republic")) return POSITION_ICON_SVGS.traderepublic || POSITION_ICON_SVGS.bank;
-      if (d.includes("scalable")) return POSITION_ICON_SVGS.scalable || POSITION_ICON_SVGS.bank;
-      if (d.includes("consorsbank")) return POSITION_ICON_SVGS.consors || POSITION_ICON_SVGS.bank;
-      if (d.includes("sparkasse")) return POSITION_ICON_SVGS.sparkasse || POSITION_ICON_SVGS.bank;
-      if (d.includes("bitpanda")) return POSITION_ICON_SVGS.bitpanda || POSITION_ICON_SVGS.bank;
-      if (d.includes("waldgenossenschaft") || d.includes("grundbuch")) return POSITION_ICON_SVGS.forest || POSITION_ICON_SVGS.bank;
-      if (d.includes("immobilie")) return POSITION_ICON_SVGS.realestate || POSITION_ICON_SVGS.bank;
-      if (d.includes("barmenia") || d.includes("gothaer") || d.includes("r+v")) return POSITION_ICON_SVGS.pension || POSITION_ICON_SVGS.bank;
-      if (d.includes("krypto")) return POSITION_ICON_SVGS.bitcoin || POSITION_ICON_SVGS.bank;
-      if (d.includes("edelmetalle")) return POSITION_ICON_SVGS.gold || POSITION_ICON_SVGS.bank;
-      return POSITION_ICON_SVGS.bank || `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11"/></svg>`;
+      let svg = POSITION_ICON_SVGS.bank || `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11"/></svg>`;
+      if (d.includes("waldgenossenschaft") || d.includes("grundbuch")) svg = POSITION_ICON_SVGS.forest || svg;
+      else if (d.includes("immobilie")) svg = POSITION_ICON_SVGS.realestate || svg;
+      else if (d.includes("krypto")) svg = POSITION_ICON_SVGS.bitcoin || svg;
+      else if (d.includes("edelmetalle")) svg = POSITION_ICON_SVGS.gold || svg;
+      return `<div class="bank-logo-badge bank-logo-badge-svg${sizeCls}">${svg}</div>`;
+    }
+    function getBankIconSvg(depot) {
+      return getBankLogoHtml(depot, false);
     }
     function renderBankenTab() {
       const wrap = document.getElementById("bankenGroupsList");
@@ -4345,51 +4687,60 @@
         const grpTotal = entries.reduce((s, e) => s + e.value, 0);
         const grpShare = totalAll > 0 ? (grpTotal / totalAll) * 100 : 0;
         const cards = entries.map((e) => {
-          const share = totalAll > 0 ? (e.value / totalAll) * 100 : 0;
           const hasGain = e.costBasis > 0;
           const retPct = hasGain ? (e.gainKnown / e.costBasis) * 100 : null;
+          let dayEurSum = 0;
+          let dayPrevSum = 0;
+          let dayKnownCount = 0;
+          e.items.forEach((item) => {
+            const dc = (typeof getAssetDayChange_ === "function") ? getAssetDayChange_(item) : null;
+            if (dc && dc.eur !== null && isFinite(dc.eur)) {
+              dayEurSum += Number(dc.eur);
+              const ev = getEffectiveAssetValue(item);
+              const prev = ev - Number(dc.eur);
+              if (prev > 0) dayPrevSum += prev;
+              dayKnownCount++;
+            }
+          });
+          const eDayEur = dayKnownCount > 0 ? dayEurSum : null;
+          const eDayPct = (dayKnownCount > 0 && dayPrevSum > 0) ? (dayEurSum / dayPrevSum) * 100 : null;
+          const eTotalEur = hasGain ? e.gainKnown : null;
+          const eTotalPct = hasGain ? retPct : null;
+          const headDisp = formatDayChangeDisplay_(eDayPct, eDayEur, eTotalPct, eTotalEur);
           const bankBavMonthly = isPensionVisibleForOwner(mode)
             ? e.items.reduce((acc, item) => {
                 const pc = getPensionContractById(item.id);
                 return acc + (pc ? Number(pc.monthlyGuaranteed || 0) : 0);
               }, 0)
             : 0;
-          const subGainLine = bankBavMonthly > 0
-            ? `<span style="color: var(--text-muted);">${fmtEur(bankBavMonthly)}/M gar.</span>`
-            : hasGain
-              ? `<span class="${e.gainKnown >= 0 ? "gain" : "loss"}">${fmtEurSigned(e.gainKnown)}</span>`
-              : `<span style="color: var(--text-muted);">ohne Einstand</span>`;
-          const headerPctHtml = hasGain
-            ? `<div class="text-[13px] font-semibold tabular ${e.gainKnown >= 0 ? "gain" : "loss"}" data-bank-head-pct="1">${fmtPct(retPct)}</div>`
-            : "";
+          const headerSubText = bankBavMonthly > 0
+            ? `${fmtEur(bankBavMonthly)}/M gar. · ${e.items.length} Pos.`
+            : `${fmtEur(e.value)} · ${e.items.length} Pos.`;
           const sortedItems = e.items.slice().sort((a, b) => getEffectiveAssetValue(b) - getEffectiveAssetValue(a));
           const posRows = sortedItems.map((a) => {
             const ev = getEffectiveAssetValue(a);
             const hasG = a.costBasis !== null && a.costBasis > 0;
             const gVal = hasG ? ev - a.costBasis : null;
             const gPct = hasG ? (gVal / a.costBasis) * 100 : null;
+            const dc = (typeof getAssetDayChange_ === "function") ? getAssetDayChange_(a) : { pct: null, eur: null };
+            const aDisp = formatDayChangeDisplay_(dc.pct, dc.eur, gPct, gVal);
             const pc = isPensionVisibleForOwner(mode) ? getPensionContractById(a.id) : null;
             const rowSub = pc
-              ? `${escapeHtml(a.category)} · ${escapeHtml(pc.status)} · ab ${escapeHtml(pc.startDate)}`
-              : `${escapeHtml(a.category)}${a.owner ? " · " + escapeHtml(a.owner) : ""}`;
-            const rowValMain = pc ? `${fmtEur(pc.monthlyGuaranteed)}/M` : fmtEur(ev);
-            const rowValSub = pc
-              ? `<div class="text-[13px] tabular" style="color: var(--text-secondary);">${pc.monthlyProjected ? "hochg. " + fmtEur(pc.monthlyProjected) + "/M" : "garantiert"}</div>`
-              : (hasG ? `<div class="text-[13px] font-semibold ${gVal >= 0 ? "gain" : "loss"}" data-bank-pos-pct="1">${fmtPct(gPct)}</div>` : "");
+              ? `${fmtEur(pc.monthlyGuaranteed)}/M gar.`
+              : fmtEur(ev);
             return `
-              <button type="button" class="surface-row w-full py-2 px-1 flex items-center justify-between gap-2.5 text-left" data-bank-asset="${escapeHtml(a.id)}">
+              <div role="button" tabindex="0" class="surface-row w-full py-2.5 px-1 flex items-center justify-between gap-2.5 text-left cursor-pointer" data-bank-asset="${escapeHtml(a.id)}">
                 <div class="flex items-center gap-2.5 min-w-0">
                   ${renderLogoBadge(a, "sm")}
                   <div class="min-w-0">
-                    <div class="text-[16.5px] font-bold leading-snug truncate">${escapeHtml(a.name)}</div>
-                    <div class="text-[13.5px] truncate mt-0.5" style="color: var(--text-secondary);">${rowSub}</div>
+                    <div class="text-[16px] font-bold leading-snug truncate">${escapeHtml(a.name)}</div>
+                    <div class="text-[14px] truncate mt-0.5 tabular" style="color: var(--text-secondary);">${rowSub}</div>
                   </div>
                 </div>
-                <div class="text-right tabular shrink-0">
-                  <div class="text-[16.5px] font-bold">${rowValMain}</div>
-                  ${rowValSub}
+                <div class="text-right shrink-0 tabular">
+                  <button type="button" class="day-delta-btn ${aDisp.cls}" data-bank-toggle-perf="1" title="Metrik wählen">${aDisp.html}</button>
                 </div>
-              </button>
+              </div>
             `;
           }).join("");
           const safeId = "bank-" + e.depot.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -4397,23 +4748,19 @@
           const isOpen = state.openBankIds.has(safeId);
           return `
             <div class="surface-card accordion-item${isOpen ? " open" : ""}" id="${safeId}" data-bank-acc="${safeId}">
-              <button type="button" class="acc-header-surface accordion-trigger bank-acc-trigger w-full pl-5 pr-4 py-3.5 flex items-center justify-between gap-3 text-left" style="--card-accent: ${e.depot.toLowerCase().includes('trade republic') && state.theme === 'light' ? '#18181B' : getBankAccentColor(e.depot)};" data-bank-toggle="${safeId}">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="logo-badge shrink-0" style="width:36px;height:36px;">${getBankIconSvg(e.depot)}</div>
-                  <div class="min-w-0">
-                    <div class="text-[17px] font-bold tracking-tight truncate">${escapeHtml(e.depot)}</div>
-                    <div class="text-[13.5px] mt-0.5 truncate" style="color: var(--text-secondary);">${fmtPct(share, false)} · ${subGainLine}</div>
+              <div role="button" tabindex="0" class="acc-header-surface accordion-trigger bank-acc-trigger w-full pl-4 pr-3.5 py-3.5 flex items-center justify-between gap-2.5 text-left cursor-pointer" style="--card-accent: ${e.depot.toLowerCase().includes('trade republic') && state.theme === 'light' ? '#18181B' : getBankAccentColor(e.depot)};" data-bank-toggle="${safeId}">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  ${getBankLogoHtml(e.depot, false)}
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[16.5px] font-bold tracking-tight truncate">${escapeHtml(e.depot)}</div>
+                    <div class="text-[14px] mt-0.5 truncate tabular" style="color: var(--text-secondary);">${headerSubText}</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  <div class="text-right tabular leading-tight">
-                    <div class="text-[16.5px] font-bold">${fmtEur(e.value)}</div>
-                    ${headerPctHtml}
-                  </div>
-                  <span class="count-badge">${e.items.length}</span>
+                  <button type="button" class="day-delta-btn ${headDisp.cls}" data-bank-toggle-perf="1" title="Metrik wählen">${headDisp.html}</button>
                   <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
-              </button>
+              </div>
               <div class="accordion-content">
                 <div class="drawer-surface py-1.5 pr-3"><div class="drawer-guide">${posRows}</div></div>
               </div>
@@ -4422,15 +4769,22 @@
         }).join("");
         htmlParts.push(`
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between px-0.5">
-              <h2 class="text-[14px] font-bold uppercase tracking-wide" style="color: var(--text-secondary);">${escapeHtml(grp.label)}</h2>
-              <span class="text-[14px] font-semibold tabular" style="color: var(--text-secondary);">${fmtEur(grpTotal)} · ${fmtPct(grpShare, false)}</span>
+            <div class="flex items-baseline justify-between px-1">
+              <div class="text-[13px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">${escapeHtml(grp.label)}</div>
+              <div class="text-[13px] font-medium tabular" style="color: var(--text-secondary);">${fmtEur(grpTotal)} · ${fmtPct(grpShare, false)}</div>
             </div>
             <div class="space-y-3">${cards}</div>
           </div>
         `);
       });
       wrap.innerHTML = htmlParts.join("");
+      wrap.querySelectorAll("[data-bank-toggle-perf]").forEach((pill) => {
+        pill.addEventListener("click", (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          if (typeof openMetricSheet === "function") openMetricSheet();
+        });
+      });
       wrap.querySelectorAll("[data-bank-toggle]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.bankToggle;
@@ -5384,6 +5738,7 @@
       renderPortfolioHeader();
       syncSortSelects_();
       renderAllocationBar();
+      renderCashflowDonut_();
       renderCategoryPills();
       renderPositionsList();
       renderOpenItems();

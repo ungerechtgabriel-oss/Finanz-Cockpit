@@ -1289,111 +1289,138 @@
           </div>
         </div>
       </section>
-      <!-- Klumpenrisiko & Konzentration -->
-      <section id="analyticsRiskCard" class="surface-card px-4 py-4 sm:p-5 w-full max-w-full">
-        <div class="flex items-center justify-between gap-2 pb-3">
-          <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Klumpenrisiko &amp; Konzentration</h2>
-          <span id="riskStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0" style="background-color: var(--surface-alt); color: var(--text-secondary);">—</span>
-        </div>
-        <div id="riskCardBody">
-          <div class="w-full h-2 rounded-full overflow-hidden flex" style="background-color: var(--surface-alt);" aria-hidden="true">
-            <div id="riskBarTop1" style="width: 0%; background-color: var(--gain-text, #10b981);"></div>
-            <div id="riskBarTop3" style="width: 0%; background-color: #60a5fa;"></div>
-            <div id="riskBarTop5" style="width: 0%; background-color: #94a3b8;"></div>
-          </div>
-          <div class="grid grid-cols-3 gap-2.5 mt-3.5">
-            <div class="min-w-0">
-              <div class="text-[11px]" style="color: var(--text-muted);">Größte Pos.</div>
-              <div id="riskTop1Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
-              <div id="riskTop1Name" class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">—</div>
-            </div>
-            <div class="min-w-0">
-              <div class="text-[11px]" style="color: var(--text-muted);">Top 3 Anteil</div>
-              <div id="riskTop3Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
-              <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">vom Depot</div>
-            </div>
-            <div class="min-w-0">
-              <div class="text-[11px]" style="color: var(--text-muted);">Top 5 Anteil</div>
-              <div id="riskTop5Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
-              <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">vom Depot</div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <!-- Top Gewinner & Verlierer (Tag | Max) -->
-      <section id="analyticsMoversCard" class="surface-card px-4 py-4 sm:p-5 w-full max-w-full">
-        <div class="flex items-center justify-between gap-2 pb-3">
-          <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Top Gewinner &amp; Verlierer</h2>
-          <div class="inline-flex items-center p-0.5 rounded-full shrink-0" role="tablist" aria-label="Zeitraum Top Gewinner und Verlierer" style="background-color: var(--surface-alt); border: 1px solid var(--border);">
-            <button type="button" id="moversModeDayBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer" role="tab" aria-selected="true" onclick="setMoversViewMode('day')" style="background-color: var(--text); color: var(--surface);">Tag</button>
-            <button type="button" id="moversModeMaxBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer" role="tab" aria-selected="false" onclick="setMoversViewMode('max')" style="background-color: transparent; color: var(--text-secondary);">Max</button>
-          </div>
-        </div>
-        <div id="moversCardBody" class="space-y-3"></div>
-      </section>
-      <!-- Währungs- & Expositions-Mix -->
-      <section id="analyticsCurrencyCard" class="surface-card px-4 py-4 sm:p-5 w-full max-w-full">
-        <div class="flex items-center justify-between gap-2 pb-3">
-          <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Währungs- &amp; Expositions-Mix</h2>
-          <span id="currencyNonEurBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 tabular" style="background-color: var(--surface-alt); color: var(--text-secondary);">—</span>
-        </div>
-        <div id="currencyBar" class="w-full h-2.5 rounded-full overflow-hidden flex" style="background-color: var(--surface-alt);" aria-label="Währungs- und Expositions-Balken"></div>
-        <div id="currencyLegend" class="grid grid-cols-2 gap-x-4 gap-y-2 mt-3.5"></div>
-        <div id="currencyFooter" class="text-[11.5px] mt-3 pt-2.5" style="color: var(--text-muted); border-top: 1px solid var(--border);">—</div>
-      </section>
-      <!-- Sparrate vs. Kursgewinn -->
-      <section id="analyticsSavingsGainCard" class="surface-card px-4 py-4 sm:p-5 w-full max-w-full">
-        <div class="flex items-center justify-between gap-2 pb-3">
-          <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Sparrate vs. Kursgewinn</h2>
-        </div>
-        <div class="grid grid-cols-2 gap-3 mb-3.5">
+      <!-- Top Gewinner & Verlierer (Top 5 / Bottom 5, aufklappbar) -->
+      <section id="analyticsMoversCard" class="surface-card accordion-item w-full max-w-full">
+        <div role="button" tabindex="0" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsMoversCard')">
           <div class="min-w-0">
-            <div class="text-[11px]" style="color: var(--text-muted);">Monatl. Sparrate</div>
-            <div id="sgMonthlyRate" class="text-[18px] font-bold tabular leading-tight mt-0.5">—</div>
+            <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Top Gewinner &amp; Verlierer</h2>
+            <div id="moversSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">Top 5 / Bottom 5</div>
           </div>
-          <div class="min-w-0 text-right">
-            <div class="text-[11px]" style="color: var(--text-muted);">Kursgewinn gesamt</div>
-            <div id="sgTotalGain" class="text-[18px] font-bold tabular leading-tight mt-0.5">—</div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="inline-flex items-center p-0.5 rounded-full shrink-0" role="tablist" aria-label="Zeitraum Top Gewinner und Verlierer" style="background-color: var(--surface-alt); border: 1px solid var(--border);" onclick="event.stopPropagation()">
+              <button type="button" id="moversModeDayBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer" role="tab" aria-selected="true" onclick="event.stopPropagation(); setMoversViewMode('day')" style="background-color: var(--text); color: var(--surface);">Tag</button>
+              <button type="button" id="moversModeMaxBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer" role="tab" aria-selected="false" onclick="event.stopPropagation(); setMoversViewMode('max')" style="background-color: transparent; color: var(--text-secondary);">Max</button>
+            </div>
+            <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </div>
         </div>
-        <div id="sgCompareBar" class="w-full h-2.5 rounded-full overflow-hidden flex" style="background-color: var(--surface-alt);" aria-label="Verhältnis Einzahlungen zu Kursgewinn"></div>
-        <div class="flex items-center justify-between gap-2 mt-2 text-[11.5px] tabular">
-          <span id="sgPaidLabel" style="color: var(--text-secondary);">—</span>
-          <span id="sgMarketLabel" style="color: var(--text-secondary);">—</span>
+        <div class="accordion-content">
+          <div id="moversCardBody" class="px-4 pb-4 pt-1 space-y-3"></div>
         </div>
-        <div id="sgFooter" class="text-[11.5px] mt-3 pt-2.5 tabular" style="color: var(--text-muted); border-top: 1px solid var(--border);">—</div>
       </section>
-      <!-- Nettovermögen-Entwicklung -->
-      <section id="analyticsNetWorthCard" class="surface-card px-4 py-4 sm:p-5 w-full max-w-full">
-        <div class="flex items-center justify-between gap-2 pb-1">
-          <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Nettovermögen-Entwicklung</h2>
-          <span id="nwMaxBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 tabular" style="background-color: var(--surface-alt); color: var(--text-secondary);">Max —</span>
-        </div>
-        <div class="mb-1">
-          <div id="nwLiveValue" class="text-[28px] sm:text-[30px] leading-[1.1] font-bold tabular">—</div>
-          <div id="nwLiveDelta" class="text-[13px] font-semibold tabular mt-0.5">—</div>
-        </div>
-        <div class="grid grid-cols-3 gap-2 my-2.5 text-[11px] tabular">
+      <!-- Klumpenrisiko & Konzentration (aufklappbar) -->
+      <section id="analyticsRiskCard" class="surface-card accordion-item w-full max-w-full">
+        <div role="button" tabindex="0" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsRiskCard')">
           <div class="min-w-0">
-            <div style="color: var(--text-muted);">Brutto</div>
-            <div id="nwGrossVal" class="font-semibold truncate mt-0.5">—</div>
+            <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Klumpenrisiko &amp; Konzentration</h2>
+            <div id="riskSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
           </div>
-          <div class="min-w-0">
-            <div style="color: var(--text-muted);">Restschuld</div>
-            <div id="nwDebtVal" class="font-semibold truncate mt-0.5">—</div>
-          </div>
-          <div class="min-w-0 text-right">
-            <div style="color: var(--text-muted);">Liquide</div>
-            <div id="nwLiquidVal" class="font-semibold truncate mt-0.5">—</div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="riskStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0" style="background-color: var(--surface-alt); color: var(--text-secondary);">—</span>
+            <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </div>
         </div>
-        <div class="asset-chart-wrap" id="nwChartBox"></div>
-        <div id="nwChartBadge" class="text-[11px] mt-1" style="color: var(--text-muted);">gestrichelt: Liquides Vermögen (Depot + Cash)</div>
-        <div class="asset-tf-row mt-2" role="tablist" aria-label="Zeitraum Nettovermögen">
-          <button type="button" class="asset-tf-btn" data-nw-tf="1M" onclick="selectNetWorthRange('1M')">1M</button>
-          <button type="button" class="asset-tf-btn" data-nw-tf="6M" onclick="selectNetWorthRange('6M')">6M</button>
-          <button type="button" class="asset-tf-btn" data-nw-tf="1J" onclick="selectNetWorthRange('1J')">1J</button>
-          <button type="button" class="asset-tf-btn active" data-nw-tf="Max" onclick="selectNetWorthRange('Max')">Max</button>
+        <div class="accordion-content">
+          <div id="riskCardBody" class="px-4 pb-4 pt-1">
+            <div class="w-full h-2 rounded-full overflow-hidden flex" style="background-color: var(--surface-alt);" aria-hidden="true">
+              <div id="riskBarTop1" style="width: 0%; background-color: var(--gain-text, #10b981);"></div>
+              <div id="riskBarTop3" style="width: 0%; background-color: #60a5fa;"></div>
+              <div id="riskBarTop5" style="width: 0%; background-color: #94a3b8;"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 mt-3.5">
+              <div class="min-w-0">
+                <div class="text-[11px]" style="color: var(--text-muted);">Größte Pos.</div>
+                <div id="riskTop1Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
+                <div id="riskTop1Name" class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">—</div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[11px]" style="color: var(--text-muted);">Top 3 Anteil</div>
+                <div id="riskTop3Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
+                <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">vom Depot</div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[11px]" style="color: var(--text-muted);">Top 5 Anteil</div>
+                <div id="riskTop5Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
+                <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">vom Depot</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Sparrate vs. Kursgewinn (aufklappbar) -->
+      <section id="analyticsSavingsGainCard" class="surface-card accordion-item w-full max-w-full">
+        <div role="button" tabindex="0" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsSavingsGainCard')">
+          <div class="min-w-0">
+            <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Sparrate vs. Kursgewinn</h2>
+            <div id="sgSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="sgHeaderBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 tabular" style="background-color: var(--surface-alt); color: var(--text-secondary);">—</span>
+            <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+        <div class="accordion-content">
+          <div class="px-4 pb-4 pt-1">
+            <div class="grid grid-cols-2 gap-3 mb-3.5">
+              <div class="min-w-0">
+                <div class="text-[11px]" style="color: var(--text-muted);">Monatl. Sparrate</div>
+                <div id="sgMonthlyRate" class="text-[18px] font-bold tabular leading-tight mt-0.5">—</div>
+              </div>
+              <div class="min-w-0 text-right">
+                <div class="text-[11px]" style="color: var(--text-muted);">Kursgewinn gesamt</div>
+                <div id="sgTotalGain" class="text-[18px] font-bold tabular leading-tight mt-0.5">—</div>
+              </div>
+            </div>
+            <div id="sgCompareBar" class="w-full h-2.5 rounded-full overflow-hidden flex" style="background-color: var(--surface-alt);" aria-label="Verhältnis Einzahlungen zu Kursgewinn"></div>
+            <div class="flex items-center justify-between gap-2 mt-2 text-[11.5px] tabular">
+              <span id="sgPaidLabel" style="color: var(--text-secondary);">—</span>
+              <span id="sgMarketLabel" style="color: var(--text-secondary);">—</span>
+            </div>
+            <div id="sgFooter" class="text-[11.5px] mt-3 pt-2.5 tabular" style="color: var(--text-muted); border-top: 1px solid var(--border);">—</div>
+          </div>
+        </div>
+      </section>
+      <!-- Nettovermögen-Entwicklung (aufklappbar) -->
+      <section id="analyticsNetWorthCard" class="surface-card accordion-item w-full max-w-full">
+        <div role="button" tabindex="0" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsNetWorthCard')">
+          <div class="min-w-0">
+            <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Nettovermögen-Entwicklung</h2>
+            <div id="nwSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="nwMaxBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 tabular" style="background-color: var(--surface-alt); color: var(--text-secondary);">Max —</span>
+            <svg class="accordion-chevron w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+        <div class="accordion-content">
+          <div class="px-4 pb-4 pt-1">
+            <div class="mb-1">
+              <div id="nwLiveValue" class="text-[28px] sm:text-[30px] leading-[1.1] font-bold tabular">—</div>
+              <div id="nwLiveDelta" class="text-[13px] font-semibold tabular mt-0.5">—</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 my-2.5 text-[11px] tabular">
+              <div class="min-w-0">
+                <div style="color: var(--text-muted);">Brutto</div>
+                <div id="nwGrossVal" class="font-semibold truncate mt-0.5">—</div>
+              </div>
+              <div class="min-w-0">
+                <div style="color: var(--text-muted);">Restschuld</div>
+                <div id="nwDebtVal" class="font-semibold truncate mt-0.5">—</div>
+              </div>
+              <div class="min-w-0 text-right">
+                <div style="color: var(--text-muted);">Liquide</div>
+                <div id="nwLiquidVal" class="font-semibold truncate mt-0.5">—</div>
+              </div>
+            </div>
+            <div class="asset-chart-wrap" id="nwChartBox"></div>
+            <div id="nwChartBadge" class="text-[11px] mt-1" style="color: var(--text-muted);">gestrichelt: Liquides Vermögen (Depot + Cash)</div>
+            <div class="asset-tf-row mt-2" role="tablist" aria-label="Zeitraum Nettovermögen">
+              <button type="button" class="asset-tf-btn" data-nw-tf="1M" onclick="selectNetWorthRange('1M')">1M</button>
+              <button type="button" class="asset-tf-btn" data-nw-tf="6M" onclick="selectNetWorthRange('6M')">6M</button>
+              <button type="button" class="asset-tf-btn" data-nw-tf="1J" onclick="selectNetWorthRange('1J')">1J</button>
+              <button type="button" class="asset-tf-btn active" data-nw-tf="Max" onclick="selectNetWorthRange('Max')">Max</button>
+            </div>
+          </div>
         </div>
       </section>
       <!-- Second Interactive Exploding SVG Doughnut Chart: Einnahmen & Ausgaben -->
@@ -2202,7 +2229,7 @@
       if (themeLabel) themeLabel.textContent = state.theme === "dark" ? "Hellmodus" : "Dunkelmodus";
       saveState();
       renderAllocationBar();
-      if (typeof renderAnalyticsRiskCard_ === 'function') renderAnalyticsRiskCard_(); if (typeof renderAnalyticsMoversCard_ === 'function') renderAnalyticsMoversCard_(); if (typeof renderAnalyticsCurrencyCard_ === 'function') renderAnalyticsCurrencyCard_(); if (typeof renderAnalyticsSavingsGainCard_ === 'function') renderAnalyticsSavingsGainCard_(); if (typeof renderAnalyticsNetWorthCard_ === 'function') renderAnalyticsNetWorthCard_(); if (typeof renderCashflowDonut_ === 'function') renderCashflowDonut_();
+      if (typeof renderAnalyticsRiskCard_ === 'function') renderAnalyticsRiskCard_(); if (typeof renderAnalyticsMoversCard_ === 'function') renderAnalyticsMoversCard_(); if (typeof renderAnalyticsSavingsGainCard_ === 'function') renderAnalyticsSavingsGainCard_(); if (typeof renderAnalyticsNetWorthCard_ === 'function') renderAnalyticsNetWorthCard_(); if (typeof renderCashflowDonut_ === 'function') renderCashflowDonut_();
       renderPortfolioChart();
       renderVerlaufChart();
     }
@@ -2240,7 +2267,7 @@
       } else if (tab === "allokation") {
         requestAnimationFrame(() => {
           renderAllocationBar();
-          if (typeof renderAnalyticsRiskCard_ === 'function') renderAnalyticsRiskCard_(); if (typeof renderAnalyticsMoversCard_ === 'function') renderAnalyticsMoversCard_(); if (typeof renderAnalyticsCurrencyCard_ === 'function') renderAnalyticsCurrencyCard_(); if (typeof renderAnalyticsSavingsGainCard_ === 'function') renderAnalyticsSavingsGainCard_(); if (typeof renderAnalyticsNetWorthCard_ === 'function') renderAnalyticsNetWorthCard_(); if (typeof renderCashflowDonut_ === 'function') renderCashflowDonut_();
+          if (typeof renderAnalyticsRiskCard_ === 'function') renderAnalyticsRiskCard_(); if (typeof renderAnalyticsMoversCard_ === 'function') renderAnalyticsMoversCard_(); if (typeof renderAnalyticsSavingsGainCard_ === 'function') renderAnalyticsSavingsGainCard_(); if (typeof renderAnalyticsNetWorthCard_ === 'function') renderAnalyticsNetWorthCard_(); if (typeof renderCashflowDonut_ === 'function') renderCashflowDonut_();
           setTimeout(() => { if (allocationChart && typeof allocationChart.resize === 'function') allocationChart.resize(); }, 60);
         });
       } else if (tab === "portfolio") {
@@ -2990,6 +3017,10 @@
       applyDonutFocusUI_();
     }
         // =========================================================================
+    function toggleAnalyticsInsight(cardId) {
+      const el = document.getElementById(cardId);
+      if (el) el.classList.toggle("open");
+    }
     // === Analytics (fc-shell-v49): Klumpenrisiko & Top Gewinner/Verlierer ===
     let _moversViewMode = "day";
     function computeConcentrationStats_(visibleAssets, includeImmo) {
@@ -3052,6 +3083,8 @@
       if (bar1) bar1.style.width = `${Math.min(100, stats.top1Pct).toFixed(1)}%`;
       if (bar3) bar3.style.width = `${Math.min(100, Math.max(0, stats.top3Pct - stats.top1Pct)).toFixed(1)}%`;
       if (bar5) bar5.style.width = `${Math.min(100, Math.max(0, stats.top5Pct - stats.top3Pct)).toFixed(1)}%`;
+      const rHint = document.getElementById("riskSummaryHint");
+      if (rHint) rHint.textContent = stats.count > 0 ? `Top 1: ${fmtPct(stats.top1Pct, false)} · Top 5: ${fmtPct(stats.top5Pct, false)}` : "Keine Daten";
     }
     function computeTopMovers_(visibleAssets, mode) {
       const m = mode === "max" ? "max" : "day";
@@ -3081,8 +3114,8 @@
       if (candidates.length === 0) {
         return { mode: m, emptyReason: m === "day" ? "Keine Tagesdaten verfügbar." : "Keine Einstandswerte für diese Auswahl vorhanden.", winners: [], losers: [] };
       }
-      const winners = candidates.filter((c) => c.pct > 0.005).sort((a, b) => b.pct - a.pct).slice(0, 3);
-      const losers = candidates.filter((c) => c.pct < -0.005).sort((a, b) => a.pct - b.pct).slice(0, 3);
+      const winners = candidates.filter((c) => c.pct > 0.005).sort((a, b) => b.pct - a.pct).slice(0, 5);
+      const losers = candidates.filter((c) => c.pct < -0.005).sort((a, b) => a.pct - b.pct).slice(0, 5);
       return { mode: m, emptyReason: "", winners, losers };
     }
     function updateMoversModeToggleUI_() {
@@ -3112,6 +3145,16 @@
       if (!body) return;
       updateMoversModeToggleUI_();
       const data = computeTopMovers_(getVisibleAssets(), _moversViewMode);
+      const mHint = document.getElementById("moversSummaryHint");
+      if (mHint) {
+        if (data.winners.length > 0 || data.losers.length > 0) {
+          const topW = data.winners[0] ? `▲ ${fmtPct(data.winners[0].pct)}` : "";
+          const topL = data.losers[0] ? `▼ ${fmtPct(data.losers[0].pct)}` : "";
+          mHint.textContent = [topW, topL].filter(Boolean).join(" · ");
+        } else {
+          mHint.textContent = _moversViewMode === "day" ? "Heute 0,0 %" : "Keine Einstandswerte";
+        }
+      }
       if (data.emptyReason || (data.winners.length === 0 && data.losers.length === 0)) {
         body.innerHTML = `<div class="py-4 px-2 text-center text-[13px]" style="color: var(--text-muted);">${escapeHtml(data.emptyReason || "Keine relevanten Bewegungen vorhanden.")}</div>`;
         return;
@@ -3147,95 +3190,7 @@
         });
       });
     }
-    // === Analytics (fc-shell-v50): Währungs-Mix & Sparrate vs. Kursgewinn ===
-    function classifyExposureBucket_(a) {
-      const cat = normalizeDisplayCategory(a && a.category);
-      if (cat === "Krypto") return "crypto";
-      if (cat === "Edelmetalle") return "metals";
-      if (cat === "Cash") return "eur";
-      const name = String((a && a.name) || "");
-      const ticker = String((a && (a.ticker || a.symbol)) || "").trim().toUpperCase();
-      const cur = String((a && a.currency) || "").trim().toUpperCase();
-      const hay = `${name} ${ticker}`;
-      if (/msci\s*world|acwi|all[-\s]?world|ftse\s*all|global\s*portfolio|world\s*small\s*cap|emerging\s*market|welt/i.test(hay)) {
-        return "global";
-      }
-      if (cur === "USD" || /^US[A-Z0-9]{10}$/i.test(ticker)) {
-        return "usd";
-      }
-      if (/^(DE|FR|NL|IT|ES|AT|BE|FI|IE|LU|PT|GR|EU)[A-Z0-9]{10}$/i.test(ticker) || /\.(DE|F|SG|MU|BE|DU|HA|HM|AS|PA|MI|VI|MC|BR)$/i.test(ticker)) {
-        return "eur";
-      }
-      if (/nasdaq|s&p\s*500|sp\s*500|usa|us[-\s]?tech|apple|microsoft|nvidia|amazon|alphabet|google|meta\b|tesla|palantir|berkshire|visa\b|mastercard|broadcom|netflix|oracle|amd\b|intel|jpmorgan|johnson|pfizer|coca|pepsi|costco|walmart|disney|salesforce|adobe|ibm\b|cisco|boeing|uber|airbnb|coinbase|rocket\s*lab|robinhood|sofi|mercadolibre|paypal|shopify|spotify|crowdstrike|snowflake/i.test(hay)) {
-        return "usd";
-      }
-      return "eur";
-    }
-    function computeCurrencyMixStats_(visibleAssets, includeImmo) {
-      const meta = {
-        eur: { key: "eur", label: "EUR / Europa", color: "#60a5fa" },
-        global: { key: "global", label: "Global / Multi", color: "#e5e7eb" },
-        usd: { key: "usd", label: "USD / USA", color: "#f87171" },
-        crypto: { key: "crypto", label: "Krypto", color: "#10b981" },
-        metals: { key: "metals", label: "Edelmetalle", color: "#d4af37" }
-      };
-      const sums = { eur: 0, global: 0, usd: 0, crypto: 0, metals: 0 };
-      let total = 0;
-      (visibleAssets || []).forEach((a) => {
-        if (!includeImmo && isRealEstateOrForest(a)) return;
-        const val = Math.max(0, Number(getEffectiveAssetValue(a)) || 0);
-        if (val <= 0) return;
-        const b = classifyExposureBucket_(a);
-        sums[b] += val;
-        total += val;
-      });
-      if (total <= 0) {
-        return { total: 0, nonEurPct: 0, items: [] };
-      }
-      const order = ["eur", "global", "usd", "crypto", "metals"];
-      const items = order
-        .map((k) => ({ key: k, label: meta[k].label, color: meta[k].color, value: sums[k], pct: (sums[k] / total) * 100 }))
-        .filter((x) => x.value > 0);
-      const eurPct = (sums.eur / total) * 100;
-      return {
-        total,
-        nonEurPct: Math.max(0, 100 - eurPct),
-        items
-      };
-    }
-    function renderAnalyticsCurrencyCard_() {
-      const bar = document.getElementById("currencyBar");
-      const legend = document.getElementById("currencyLegend");
-      const badge = document.getElementById("currencyNonEurBadge");
-      const footer = document.getElementById("currencyFooter");
-      if (!bar || !legend) return;
-      const stats = computeCurrencyMixStats_(getVisibleAssets(), state.includeRealEstate === true);
-      if (stats.total <= 0 || stats.items.length === 0) {
-        bar.innerHTML = "";
-        legend.innerHTML = "";
-        if (badge) badge.textContent = "—";
-        if (footer) footer.textContent = "Keine Positionsdaten verfügbar.";
-        return;
-      }
-      if (badge) badge.textContent = `${fmtPct(stats.nonEurPct, false)} Nicht-EUR`;
-      bar.innerHTML = stats.items.map((x) =>
-        `<div style="width: ${x.pct.toFixed(2)}%; background-color: ${x.color};" title="${escapeHtml(x.label)}: ${fmtPct(x.pct, false)}"></div>`
-      ).join("");
-      legend.innerHTML = stats.items.map((x) => `
-        <div class="flex items-center justify-between gap-2 min-w-0 text-[12px]">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${x.color};"></span>
-            <span class="truncate" style="color: var(--text-secondary);">${escapeHtml(x.label)}</span>
-          </div>
-          <div class="text-right shrink-0 tabular">
-            <span class="font-semibold" style="color: var(--text);">${fmtPct(x.pct, false)}</span>
-            <span class="text-[11px] ml-1" style="color: var(--text-muted);">${fmtEur(x.value)}</span>
-          </div>
-        </div>`).join("");
-      if (footer) {
-        footer.textContent = `Kombinierter Nicht-EUR-Anteil (inkl. Global, Krypto & Edelmetalle): ${fmtPct(stats.nonEurPct, false)}`;
-      }
-    }
+    // === Analytics (fc-shell-v52): Sparrate vs. Kursgewinn ===
     function computeSavingsVsGainStats_(visibleAssets) {
       const excluded = new Set(["Cash", "Immobilien", "Altersvorsorge"]);
       let totalCost = 0;
@@ -3309,6 +3264,13 @@
         footer.textContent = s.monthlySavings > 0
           ? `Geschätzte Jahreseinzahlung bei aktueller Sparrate: ${fmtEur(s.annualSavings)}/Jahr`
           : "Aktuell keine aktiven Sparraten in dieser Auswahl.";
+      }
+      const sgHint = document.getElementById("sgSummaryHint");
+      const sgBadge = document.getElementById("sgHeaderBadge");
+      if (sgHint) sgHint.textContent = `${fmtEur(s.monthlySavings)}/M Sparrate`;
+      if (sgBadge) {
+        sgBadge.textContent = s.totalCost > 0 ? fmtEurSigned(s.totalGain) : "—";
+        sgBadge.style.color = s.totalCost > 0 && s.totalGain > 0 ? "var(--gain-text, #10b981)" : (s.totalCost > 0 && s.totalGain < 0 ? "var(--loss-text, #ef4444)" : "var(--text-secondary)");
       }
     }
     // === Analytics (fc-shell-v51): Nettovermögen-Entwicklung ===
@@ -3553,6 +3515,8 @@
         deltaEl.textContent = `${series.deltaAbs >= 0 ? "▲" : "▼"} ${fmtEurSigned(series.deltaAbs)} (${fmtPct(series.deltaPct)}) seit ${series.points[0].label}`;
       }
       if (maxBadge) maxBadge.textContent = `Max ${fmtEur(series.maxNet)}`;
+      const nwHint = document.getElementById("nwSummaryHint");
+      if (nwHint) nwHint.textContent = fmtEur(series.current.netNow);
       if (grossEl) grossEl.textContent = fmtEur(series.current.grossNow);
       if (debtEl) debtEl.textContent = series.current.debtNow > 0 ? `− ${fmtEur(series.current.debtNow)}` : "0,00 €";
       if (liqEl) liqEl.textContent = fmtEur(series.current.liquidNow);
@@ -7522,7 +7486,6 @@
       renderAllocationBar();
       renderAnalyticsRiskCard_();
       renderAnalyticsMoversCard_();
-      renderAnalyticsCurrencyCard_();
       renderAnalyticsSavingsGainCard_();
       renderAnalyticsNetWorthCard_();
       renderCashflowDonut_();
@@ -8458,4 +8421,4 @@
   </script>
 </body>
 </html>
-"index.html" wird angezeigt.
+"sw.js" wird angezeigt.

@@ -1261,14 +1261,7 @@
       </section>
     </main>
     <!-- TAB 2: ALLOKATION -->
-    <main id="tab-allokation" class="px-4 sm:px-5 pt-4 space-y-6 w-full max-w-full overflow-x-hidden hidden">
-      <section class="flex items-end justify-between gap-3">
-        <div class="min-w-0">
-          <h1 class="text-[28px] leading-[1.1] font-bold tracking-tight">Dashboard</h1>
-          <p id="selectedCategorySummary" class="mt-1.5 text-[14px] tabular" style="color: var(--text-secondary);">9 Anlageklassen · 62 Positionen</p>
-        </div>
-        <button type="button" id="resetDonutFocusBtn" class="ghost-btn text-xs py-1.5 px-3 hidden shrink-0">Alle</button>
-      </section>
+    <main id="tab-allokation" class="px-4 sm:px-5 pt-2 space-y-4 w-full max-w-full overflow-x-hidden hidden">
       <!-- Stack container for Dashboard donut charts -->
       <div id="dashboardChartsStack" class="space-y-4 w-full max-w-full">
       <!-- Large Interactive Exploding SVG Doughnut Chart -->
@@ -2791,7 +2784,7 @@
           const kind = activeMeta.kind;
           const isInc = kind === "income";
           const isSav = kind === "saving";
-          calloutPct.textContent = `${fmtPct(activeMeta.groupPct, false)} ${isInc ? "Einn." : isSav ? "Sparen" : "Ausg."}`;
+          calloutPct.textContent = `${fmtPct(activeMeta.groupPct, false)} der Einnahmen`;
           calloutPct.style.color = isInc
             ? "var(--accent-green, #10b981)"
             : isSav
@@ -2921,24 +2914,29 @@
       const incomeTotal = incomes.reduce((s, x) => s + x.value, 0);
       const savingTotal = savings.reduce((s, x) => s + x.value, 0);
       const expenseTotal = expenses.reduce((s, x) => s + x.value, 0);
+      const deductionsTotal = expenseTotal + savingTotal;
+      const freeCash = Math.max(0, incomeTotal - deductionsTotal);
+      const pctBase = incomeTotal > 0 ? incomeTotal : (deductionsTotal > 0 ? deductionsTotal : 1);
+      // 100-%-Kreismodell: Gesamtkuchen = Einnahmen
+      // Grün = nur 1 Rest-Segment ("Freies Cash"), Grau = Hauskonto & Sparpläne, Rot = direkte Ausgaben + Haushaltskonto (Rest)
       const items = [];
-      incomes.forEach((x, idx) => {
+      if (freeCash > 0.005) {
         items.push({
-          cat: `inc:${x.label}`,
-          label: x.label,
+          cat: "inc:Freies Cash",
+          label: "Freies Cash",
           kind: "income",
-          value: x.value,
-          groupPct: incomeTotal > 0 ? (x.value / incomeTotal) * 100 : 0,
-          color: CF_INCOME_SHADES[idx % CF_INCOME_SHADES.length]
+          value: freeCash,
+          groupPct: incomeTotal > 0 ? (freeCash / incomeTotal) * 100 : 0,
+          color: CF_INCOME_SHADES[0]
         });
-      });
+      }
       savings.forEach((x, idx) => {
         items.push({
           cat: `sav:${x.label}`,
           label: x.label,
           kind: "saving",
           value: x.value,
-          groupPct: savingTotal > 0 ? (x.value / savingTotal) * 100 : 0,
+          groupPct: (x.value / pctBase) * 100,
           color: CF_SAVING_SHADES[idx % CF_SAVING_SHADES.length]
         });
       });
@@ -2948,7 +2946,7 @@
           label: x.label,
           kind: "expense",
           value: x.value,
-          groupPct: expenseTotal > 0 ? (x.value / expenseTotal) * 100 : 0,
+          groupPct: (x.value / pctBase) * 100,
           color: CF_EXPENSE_SHADES[idx % CF_EXPENSE_SHADES.length]
         });
       });
@@ -2957,6 +2955,8 @@
         incomeTotal,
         savingTotal,
         expenseTotal,
+        deductionsTotal,
+        freeCash,
         realExpenseTotal,
         hauskontoTotal,
         haushaltskontoGross,
@@ -2975,13 +2975,13 @@
       const cPct = document.getElementById("cashflowCenterPct");
       if (!svg || !stage) return;
       const mode = state.ownerFilter || "Gesamt";
-      const { items, incomeTotal, savingTotal, expenseTotal, realExpenseTotal } = buildCashflowDonutData_(mode);
-      const displayExpenseTotal = (realExpenseTotal !== undefined ? realExpenseTotal : expenseTotal);
-      const balance = incomeTotal - displayExpenseTotal;
-      const savingsPct = incomeTotal > 0 ? (balance / incomeTotal) * 100 : null;
+      const { items, incomeTotal, savingTotal, expenseTotal, deductionsTotal, freeCash } = buildCashflowDonutData_(mode);
+      const totalDeductions = (deductionsTotal !== undefined ? deductionsTotal : (expenseTotal + savingTotal));
+      const netCash = incomeTotal - totalDeductions;
+      const freeCashPct = incomeTotal > 0 ? ((Math.max(0, netCash)) / incomeTotal) * 100 : null;
       if (subEl) {
-        subEl.textContent = (incomeTotal > 0 || displayExpenseTotal > 0)
-          ? `${fmtEur(incomeTotal)} / ${fmtEur(displayExpenseTotal)}`
+        subEl.textContent = (incomeTotal > 0 || totalDeductions > 0)
+          ? `${fmtEur(incomeTotal)} / ${fmtEur(totalDeductions)}`
           : "";
       }
       if (items.length === 0) {
@@ -2994,14 +2994,16 @@
       }
       stage.classList.remove("hidden");
       if (emptyEl) emptyEl.classList.add("hidden");
-      if (cLbl) cLbl.textContent = balance >= 0 ? "Überschuss" : "Defizit";
+      if (cLbl) cLbl.textContent = netCash >= 0 ? "Freies Cash" : "Defizit";
       if (cVal) {
-        cVal.textContent = fmtEur(balance);
-        cVal.classList.toggle("gain", balance > 0);
-        cVal.classList.toggle("loss", balance < 0);
+        cVal.textContent = fmtEur(netCash >= 0 ? freeCash : netCash);
+        cVal.classList.toggle("gain", netCash > 0);
+        cVal.classList.toggle("loss", netCash < 0);
       }
       if (cPct) {
-        cPct.textContent = savingsPct !== null ? `${fmtPct(savingsPct, false)} Sparquote` : `${fmtEur(expenseTotal)}/M`;
+        cPct.textContent = incomeTotal > 0
+          ? `${fmtPct(netCash >= 0 ? freeCashPct : ((totalDeductions / incomeTotal) * 100), false)} der Einnahmen`
+          : `${fmtEur(totalDeductions)}/M`;
       }
       const borderCol = getCssVar("--surface") || "#111111";
       const sig = items.map((g) => `${g.cat}:${g.value.toFixed(2)}`).join("|") + "::" + state.theme + "::" + mode;
@@ -5729,14 +5731,27 @@
       const loans = Array.isArray(liabilitiesList) ? liabilitiesList : [];
       const debtToday = loans.reduce((s, l) => s + (Number(l && l.balance) || 0), 0);
       const monthlyRateSum = loans.reduce((s, l) => s + (Number(l && l.rate) || 0), 0);
-      const annualPaydownEst = monthlyRateSum > 0 ? (monthlyRateSum * 12 * 0.65) : 0; // konservativer Tilgungsanteil (ohne Zins)
+      const annualPaydownEst = monthlyRateSum > 0 ? (monthlyRateSum * 12 * 0.65) : 0; // Fallback-Tilgungsanteil (ohne Zins)
       const n = Math.max(1, fullRows.length - 1);
+      // Start-Restschuld dynamisch aus Notiz parsen (Format "<Betrag> € Darlehen" / "Kredit" / "Start-Restschuld") — 0 private Zahlen im Code
+      let parsedDebtStart = null;
+      const noteStr = String((a && a.note) || "");
+      const mDebt = noteStr.match(/(\d[\d\.\s]*(?:,\d+)?)\s*€?\s*(?:darlehen|kredit|start-restschuld)/i);
+      if (mDebt) {
+        const cleaned = mDebt[1].replace(/[\s\.]/g, "").replace(",", ".");
+        const parsed = Number(cleaned);
+        if (parsed > 0 && isFinite(parsed)) parsedDebtStart = parsed;
+      }
+      const debtStart = parsedDebtStart !== null
+        ? parsedDebtStart
+        : (debtToday > 0 ? (debtToday + annualPaydownEst * n) : 0);
       const allPoints = fullRows.map((row, i) => {
         const t = i / n;
         const rawVal = costBasis * (row.idx / baseIdx);
         const value = Math.round(rawVal * Math.pow(driftRatio, t) * 100) / 100;
-        const yearsBeforeEnd = n - i;
-        const debtEst = debtToday > 0 ? Math.max(0, Math.round((debtToday + annualPaydownEst * yearsBeforeEnd) * 100) / 100) : 0;
+        const debtEst = debtToday > 0
+          ? Math.max(0, Math.round((debtStart + (debtToday - debtStart) * t) * 100) / 100)
+          : 0;
         const equity = Math.round((value - debtEst) * 100) / 100;
         return {
           year: row.year,

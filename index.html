@@ -1266,7 +1266,13 @@
       <div id="dashboardChartsStack" class="space-y-4 w-full max-w-full">
       <!-- Large Interactive Exploding SVG Doughnut Chart -->
       <section class="surface-card px-2 py-4 sm:p-5 w-full max-w-full overflow-visible">
-        <h2 class="text-[15px] font-semibold tracking-tight px-2 pb-2" style="color: var(--text);">Allokation Assets</h2>
+        <div class="flex items-center justify-between gap-2 px-2 pb-2">
+          <h2 id="allocationCardTitle" class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Allokation Assets</h2>
+          <div class="inline-flex items-center p-0.5 rounded-full shrink-0" role="tablist" aria-label="Allokations-Ansicht" style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+            <button type="button" id="allocModeAssetsBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer" role="tab" aria-selected="true" onclick="setAllocationViewMode('assets')" style="background-color: var(--text); color: var(--surface);">Assets</button>
+            <button type="button" id="allocModePositionsBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer" role="tab" aria-selected="false" onclick="setAllocationViewMode('positions')" style="background-color: transparent; color: var(--text-secondary);">Positionen</button>
+          </div>
+        </div>
         <div id="donutStage" class="relative w-full max-w-[390px] aspect-square mx-auto overflow-visible">
           <svg id="allocationSvg" viewBox="0 0 380 380" class="block w-full h-full overflow-visible" role="img" aria-label="Asset-Verteilung"></svg>
           <div id="donutCallout" class="donut-callout" aria-live="polite">
@@ -1316,7 +1322,7 @@
       <section class="flex flex-wrap items-end justify-between gap-3">
         <div class="min-w-0">
           <p class="text-[13px] font-semibold tracking-wide uppercase mb-1" style="color: var(--text-muted);">Verfügbares Cash</p>
-          <div id="cashHeroValue" class="text-[32px] sm:text-[36px] leading-[1.08] font-bold tracking-tight tabular break-words">10.697,08 €</div>
+          <div id="cashHeroValue" class="text-[32px] sm:text-[36px] leading-[1.08] font-bold tracking-tight tabular break-words">0,00 €</div>
           <div class="mt-2 flex items-center gap-2">
             <div id="cashBankBadges" class="flex -space-x-1.5"></div>
             <p class="text-[13.5px]" style="color: var(--text-secondary);">Sparkasse · Giro · Trade Republic</p>
@@ -2367,7 +2373,12 @@
             <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">mit R+V hochg. ${fmtEur(tot.projectedPlusRuvHighMonthly || 0)}/M</div>
           </div>
         </div>`;
-      return `<div class="drawer-surface py-1.5 pr-3"><div class="drawer-guide">${drvRow}${contractRows}${summaryRow}</div></div>`;
+      const projBtn = `
+        <button type="button" class="surface-row w-full py-2.5 px-1 mt-1 flex items-center justify-between gap-2 text-left cursor-pointer" style="border-top: 1px solid var(--border);" onclick="event.stopPropagation(); openPensionDetailSheet();">
+          <span class="text-[13px] font-semibold" style="color: var(--text-secondary);">Kapital-Projektion (3 % / 5 % / 7 %)</span>
+          <span class="text-[12px] font-semibold" style="color: var(--gain-text, #10b981);">Chart öffnen ›</span>
+        </button>`;
+      return `<div class="drawer-surface py-1.5 pr-3"><div class="drawer-guide">${drvRow}${contractRows}${summaryRow}${projBtn}</div></div>`;
     }
     function getAssetSortMetric_(a, sortMode) {
       if (!a) return null;
@@ -2508,16 +2519,27 @@
             dayKnownCount++;
           }
         });
-        const dayEur = dayKnownCount > 0 ? dayEurKnown : null;
-        const dayPct = (dayKnownCount > 0 && dayPrevSum > 0) ? (dayEurKnown / dayPrevSum) * 100 : null;
+        let dayEur = dayKnownCount > 0 ? dayEurKnown : null;
+        let dayPct = (dayKnownCount > 0 && dayPrevSum > 0) ? (dayEurKnown / dayPrevSum) * 100 : null;
+        let returnPct = costKnown > 0 ? (gainKnown / costKnown) * 100 : null;
+        let gain = costKnown > 0 ? gainKnown : null;
+        if (cat === "Cash") {
+          const cd = getCashTileDeltas_(items, value);
+          dayEur = cd.dayEur;
+          dayPct = cd.dayPct;
+          if (gain === null && cd.totalEur !== null) {
+            gain = cd.totalEur;
+            returnPct = cd.totalPct;
+          }
+        }
         return {
           cat,
           items,
           count: items.length,
           value,
           pct,
-          returnPct: costKnown > 0 ? (gainKnown / costKnown) * 100 : null,
-          gain: costKnown > 0 ? gainKnown : null,
+          returnPct,
+          gain,
           dayEur,
           dayPct,
           dayKnownCount
@@ -2659,11 +2681,13 @@
       // Callout-Badge direkt am ausgeklappten Stück anzeigen
       if (callout) {
         if (activeMeta) {
-          if (calloutName) calloutName.textContent = activeMeta.cat;
+          if (calloutName) calloutName.textContent = activeMeta.displayName || activeMeta.cat;
           if (calloutVal) calloutVal.textContent = fmtEur(activeMeta.value);
           if (calloutPct) {
-            calloutPct.textContent = fmtPct(activeMeta.pct, false);
-            calloutPct.style.color = _allocShades[activeMeta.cat] || "var(--gain-text, #00c853)";
+            calloutPct.textContent = activeMeta.subLabel
+              ? `${fmtPct(activeMeta.pct, false)} · ${activeMeta.subLabel}`
+              : fmtPct(activeMeta.pct, false);
+            calloutPct.style.color = activeMeta.color || _allocShades[activeMeta.cat] || "var(--gain-text, #00c853)";
           }
           callout.style.left = `${activeMeta.leftPct}%`;
           callout.style.top = `${activeMeta.topPct}%`;
@@ -2702,29 +2726,144 @@
       }
       applyDonutFocusUI_();
     }
+    let _allocViewMode = "assets";
+    let _allocLastOwnerKey = "";
+    function shadeHexColor_(hex, factor) {
+      const m = String(hex || "").match(/^#([0-9a-f]{6})$/i);
+      if (!m) return hex || "#888888";
+      const num = parseInt(m[1], 16);
+      const r = Math.max(0, Math.min(255, Math.round(((num >> 16) & 255) * factor)));
+      const g = Math.max(0, Math.min(255, Math.round(((num >> 8) & 255) * factor)));
+      const b = Math.max(0, Math.min(255, Math.round((num & 255) * factor)));
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+    }
+    function buildPositionDonutItems_(visibleAssets, includeImmo, shades) {
+      const filtered = (visibleAssets || [])
+        .filter((a) => includeImmo || !isRealEstateOrForest(a))
+        .map((a) => ({
+          id: a.id || a.name,
+          name: String(a.name || a.ticker || "Position").trim(),
+          category: normalizeDisplayCategory(a.category),
+          value: Math.max(0, Number(getEffectiveAssetValue(a)) || 0)
+        }))
+        .filter((x) => x.value > 0)
+        .sort((a, b) => b.value - a.value);
+      const total = filtered.reduce((s, x) => s + x.value, 0) || 1;
+      const TOP_N = 12;
+      const head = filtered.slice(0, TOP_N);
+      const tail = filtered.slice(TOP_N);
+      const classRank = {};
+      const items = head.map((x) => {
+        const rank = classRank[x.category] || 0;
+        classRank[x.category] = rank + 1;
+        const base = (shades && shades[x.category]) || "#64748b";
+        const factor = rank === 0 ? 1 : (rank % 2 === 1 ? Math.max(0.68, 1 - 0.1 * rank) : Math.min(1.24, 1 + 0.08 * rank));
+        const color = shadeHexColor_(base, factor);
+        return {
+          cat: `pos:${x.id}`,
+          displayName: x.name,
+          subLabel: x.category,
+          value: x.value,
+          pct: (x.value / total) * 100,
+          color
+        };
+      });
+      if (tail.length > 0) {
+        const restVal = tail.reduce((s, x) => s + x.value, 0);
+        if (restVal > 0) {
+          const restLabel = `Sonstige (${tail.length} Pos.)`;
+          items.push({
+            cat: "pos:__rest__",
+            displayName: restLabel,
+            subLabel: `${tail.length} kleinere Positionen`,
+            value: restVal,
+            pct: (restVal / total) * 100,
+            color: "#6b7280"
+          });
+        }
+      }
+      return { items, total: filtered.reduce((s, x) => s + x.value, 0), count: filtered.length };
+    }
+    function updateAllocationModeToggleUI_() {
+      const titleEl = document.getElementById("allocationCardTitle");
+      const btnA = document.getElementById("allocModeAssetsBtn");
+      const btnP = document.getElementById("allocModePositionsBtn");
+      const isPos = _allocViewMode === "positions";
+      if (titleEl) titleEl.textContent = isPos ? "Allokation Positionen" : "Allokation Assets";
+      if (btnA) {
+        btnA.setAttribute("aria-selected", isPos ? "false" : "true");
+        btnA.style.backgroundColor = isPos ? "transparent" : "var(--text)";
+        btnA.style.color = isPos ? "var(--text-secondary)" : "var(--surface)";
+      }
+      if (btnP) {
+        btnP.setAttribute("aria-selected", isPos ? "true" : "false");
+        btnP.style.backgroundColor = isPos ? "var(--text)" : "transparent";
+        btnP.style.color = isPos ? "var(--surface)" : "var(--text-secondary)";
+      }
+    }
+    function setAllocationViewMode(mode) {
+      const next = mode === "positions" ? "positions" : "assets";
+      if (_allocViewMode === next) return;
+      _allocViewMode = next;
+      focusedCategory = null;
+      _allocSvgSig = "";
+      updateAllocationModeToggleUI_();
+      renderAllocationBar();
+    }
     function renderAllocationBar() {
       const svg = document.getElementById("allocationSvg");
       const legend = document.getElementById("allocationLegend");
       if (!svg) return;
+      const curOwner = state.ownerFilter || "Gesamt";
+      if (_allocLastOwnerKey && _allocLastOwnerKey !== curOwner) {
+        focusedCategory = null;
+        _allocSvgSig = "";
+      }
+      _allocLastOwnerKey = curOwner;
+      updateAllocationModeToggleUI_();
       const shades = state.theme === "light" ? CATEGORY_SHADES_LIGHT : CATEGORY_SHADES_DARK;
       const includeImmo = state.includeRealEstate === true;
       const aggs = getCategoryAggregates().filter((g) => includeImmo || g.cat !== "Immobilien");
       const totalAssets = getLiveTotals().assets;
-      const nonZero = aggs.filter((g) => g.value > 0);
+      const isPosMode = _allocViewMode === "positions";
+      let sliceSource = [];
+      let centerTotal = totalAssets;
+      if (isPosMode) {
+        const posData = buildPositionDonutItems_(getVisibleAssets(), includeImmo, shades);
+        sliceSource = posData.items;
+        centerTotal = posData.total > 0 ? posData.total : totalAssets;
+      } else {
+        sliceSource = aggs.filter((g) => g.value > 0).map((g) => ({
+          cat: g.cat,
+          displayName: g.cat,
+          subLabel: "",
+          value: g.value,
+          pct: g.pct,
+          color: shades[g.cat] || "#888888"
+        }));
+      }
       _allocAggs = aggs;
-      _allocNonZero = nonZero;
-      _allocTotalAssets = totalAssets;
+      _allocNonZero = sliceSource;
+      _allocTotalAssets = centerTotal;
       _allocShades = shades;
       const summaryEl = document.getElementById("selectedCategorySummary");
-      if (summaryEl) summaryEl.textContent = `${nonZero.length} Anlageklassen · ${includeImmo ? getVisibleAssets().length : getVisibleAssets().filter((a) => !isRealEstateOrForest(a)).length} Positionen`;
+      if (summaryEl) summaryEl.textContent = `${sliceSource.length} Anlageklassen · ${includeImmo ? getVisibleAssets().length : getVisibleAssets().filter((a) => !isRealEstateOrForest(a)).length} Positionen`;
       const borderCol = getCssVar("--surface") || "#111111";
-      const sig = nonZero.map((g) => `${g.cat}:${g.value.toFixed(2)}`).join("|") + "::" + state.theme;
+      const sig = `${_allocViewMode}::${curOwner}::${state.theme}::` + sliceSource.map((g) => `${g.cat}:${g.value.toFixed(2)}`).join("|");
       if (_allocSvgSig !== sig || !svg.children.length) {
-        const metaList = computeDonutGeometry_(nonZero);
+        const metaList = computeDonutGeometry_(sliceSource);
         _allocSliceMeta = {};
-        metaList.forEach((m) => { _allocSliceMeta[m.cat] = m; });
-        svg.innerHTML = metaList.map((m) => {
-          const fill = shades[m.cat] || "#888888";
+        metaList.forEach((m, idx) => {
+          const srcItem = sliceSource[idx] || {};
+          _allocSliceMeta[m.cat] = Object.assign({}, m, {
+            displayName: srcItem.displayName || m.cat,
+            subLabel: srcItem.subLabel || "",
+            color: srcItem.color || shades[m.cat] || "#888888"
+          });
+        });
+        svg.innerHTML = metaList.map((m, idx) => {
+          const srcItem = sliceSource[idx] || {};
+          const fill = srcItem.color || shades[m.cat] || "#888888";
           return `<path class="donut-slice" data-slice-cat="${escapeHtml(m.cat)}" d="${m.d}" fill="${fill}" stroke="${borderCol}" stroke-width="2.5" stroke-linejoin="round" style="transform: translate(0px, 0px);"></path>`;
         }).join("");
         svg.querySelectorAll("[data-slice-cat]").forEach((pathEl) => {
@@ -2738,7 +2877,6 @@
         };
         _allocSvgSig = sig;
       }
-      // Redundante Investments-Liste im Dashboard-Tab entfernt (null-gesichert)
       if (legend) {
         legend.innerHTML = "";
       }
@@ -3109,7 +3247,21 @@
       wrap.innerHTML = aggs.map((g) => {
         const isOpen = state.expandedCategories.includes(g.cat);
         const retClass = g.returnPct === null ? "neutral" : g.returnPct > 0 ? "gain" : g.returnPct < 0 ? "loss" : "neutral";
-        const retText = formatPerfValue(g.returnPct, g.gain);
+        let retText = formatPerfValue(g.returnPct, g.gain);
+        let retClassEff = retClass;
+        if (g.cat === "Altersvorsorge" && (g.returnPct === null && g.gain === null)) {
+          const pProj = buildPensionProjectionSeries_(5);
+          if (metricMode === "total_eur" && pProj.totalInterestGain > 0) {
+            retText = `▲ ${fmtEurSigned(pProj.totalInterestGain)}`;
+            retClassEff = "gain";
+          } else if (metricMode === "total_pct" && pProj.totalGainPct > 0) {
+            retText = `▲ ${fmtPct(pProj.totalGainPct)}`;
+            retClassEff = "gain";
+          } else if (pProj.monthlySavings > 0) {
+            retText = `Progn. ${pProj.annualRatePct} %`;
+            retClassEff = "neutral";
+          }
+        }
         const isPensionCard = g.cat === "Altersvorsorge";
         const showPensionsHere = isPensionCard && isPensionVisibleForOwner(mode);
         const posLabel = g.count === 1 ? "1 Pos." : `${g.count} Pos.`;
@@ -3211,6 +3363,12 @@
                     </div>
                   </div>
               ` : ""}
+              ${g.cat === "Cash" ? `
+                <button type="button" class="surface-row w-full py-2.5 px-1 mt-1 flex items-center justify-between gap-2 text-left cursor-pointer" style="border-top: 1px solid var(--border);" onclick="event.stopPropagation(); openCashDetailSheet();">
+                  <span class="text-[13px] font-semibold" style="color: var(--text-secondary);">Verlauf &amp; Notgroschen-Ziel</span>
+                  <span class="text-[12px] font-semibold" style="color: var(--gain-text, #10b981);">Chart öffnen ›</span>
+                </button>
+              ` : ""}
             </div></div>`;
         return `
           <div class="surface-card accordion-item ${isOpen ? "open" : ""} ${state.portfolioCategory === g.cat ? "cat-accordion-active" : ""}" id="cat-tile-${slugifyCat(g.cat)}">
@@ -3229,7 +3387,7 @@
                 ` : `
                 <div class="text-right tabular">
                   <div class="text-[16.5px] font-bold">${fmtEur(g.value)}</div>
-                  <button type="button" class="perf-pill ${retClass} mt-1" data-toggle-perf="1" title="Metrik wählen">${retText}</button>
+                  <button type="button" class="perf-pill ${retClassEff} mt-1" data-toggle-perf="1" title="Metrik wählen">${retText}</button>
                 </div>
                 `}
                 <span class="count-badge">${displayCount}</span>
@@ -5916,6 +6074,545 @@
         btn.classList.toggle("active", btn.getAttribute("data-house-tf") === effRange);
       });
       bindHouseChartCrosshair_(series);
+    }
+    // === Cash & Altersvorsorge (fc-shell-v46): Live-Deltas, Verlaufs- & Projektions-Charts ===
+    function parseInterestRatePct_(a) {
+      if (!a) return null;
+      if (typeof a.interestRate === "number" && isFinite(a.interestRate) && a.interestRate > 0 && a.interestRate < 25) {
+        return a.interestRate;
+      }
+      const note = String(a.note || "");
+      const m = note.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:p\.?\s*a\.?|zins(?:satz)?)/i)
+        || note.match(/(?:zins(?:satz)?|tagesgeld)[^0-9]{0,16}(\d+(?:[.,]\d+)?)\s*%/i);
+      if (m) {
+        const val = parseFloat(m[1].replace(",", "."));
+        if (isFinite(val) && val > 0 && val < 25) return val;
+      }
+      return null;
+    }
+    function getCashMonthlyFixedCostsTotal_() {
+      return (FIXED_COSTS || []).reduce((s, f) => {
+        const m = Number(f && f.monthly) || 0;
+        return m > 0 ? s + m : s;
+      }, 0);
+    }
+    function getCashTotalLive_() {
+      return getVisibleAssets()
+        .filter((a) => normalizeDisplayCategory(a.category) === "Cash")
+        .reduce((s, a) => s + getEffectiveAssetValue(a), 0);
+    }
+    function getCashSnapshotPoints_(range) {
+      const r = range || "Max";
+      const liveNow = getCashTotalLive_();
+      const byDate = new Map();
+      const readSnapCash = (s) => {
+        if (!s) return null;
+        if (typeof s.cash === "number" && isFinite(s.cash) && s.cash > 0) return s.cash;
+        if (s.categories && typeof s.categories.cash === "number" && isFinite(s.categories.cash) && s.categories.cash > 0) return s.categories.cash;
+        return null;
+      };
+      if (r === "Max" && Array.isArray(state.snapshots)) {
+        state.snapshots.forEach((s) => {
+          const d = String(s && s.date || "").trim();
+          const v = readSnapCash(s);
+          if (d && v !== null) byDate.set(d, v);
+        });
+      }
+      if (Array.isArray(state.dailySnapshots)) {
+        state.dailySnapshots.forEach((s) => {
+          const d = String(s && s.date || "").trim();
+          const v = readSnapCash(s);
+          if (d && v !== null) byDate.set(d, v);
+        });
+      }
+      let pts = Array.from(byDate.entries())
+        .map(([date, value]) => ({ date, value }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (pts.length === 0 || pts[pts.length - 1].date < todayIso) {
+        if (liveNow > 0) pts.push({ date: todayIso, value: liveNow });
+      } else if (liveNow > 0) {
+        pts[pts.length - 1].value = liveNow;
+      }
+      if (r !== "Max" && pts.length > 1) {
+        const daysMap = { "1M": 31, "6M": 183, "1J": 366 };
+        const days = daysMap[r] || 365;
+        const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+        const filtered = pts.filter((p) => p.date >= cutoff);
+        if (filtered.length >= 2) pts = filtered;
+      }
+      if (pts.length === 1) {
+        pts = [
+          { date: "Start", value: pts[0].value, label: "Start" },
+          { date: todayIso, value: pts[0].value, label: "Heute" }
+        ];
+      } else {
+        pts = pts.map((p) => {
+          const parts = p.date.split("-");
+          const label = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0].slice(2)}` : (parts.length === 2 ? `${parts[1]}.${parts[0].slice(2)}` : p.date);
+          return { date: p.date, value: p.value, label };
+        });
+      }
+      const values = pts.map((p) => p.value);
+      const minVal = Math.min(...values);
+      const maxVal = Math.max(...values);
+      const minPt = pts.find((p) => p.value === minVal) || pts[0];
+      const maxPt = pts.find((p) => p.value === maxVal) || pts[pts.length - 1];
+      const startVal = pts[0].value;
+      const curVal = pts[pts.length - 1].value;
+      const deltaAbs = curVal - startVal;
+      const deltaPct = startVal > 0 ? (deltaAbs / startVal) * 100 : 0;
+      const target = getCashMonthlyFixedCostsTotal_() * 3;
+      return {
+        range: r,
+        points: pts,
+        currentValue: curVal,
+        startValue: startVal,
+        deltaAbs,
+        deltaPct,
+        minVal,
+        minLabel: minPt.label,
+        maxVal,
+        maxLabel: maxPt.label,
+        target,
+        gapToTarget: target > 0 ? curVal - target : null
+      };
+    }
+    function getCashTileDeltas_(cashItems, cashTotal) {
+      let dailyInterestEur = 0;
+      let hasInterest = false;
+      (cashItems || []).forEach((a) => {
+        const rate = parseInterestRatePct_(a);
+        const val = getEffectiveAssetValue(a);
+        if (rate !== null && val > 0) {
+          dailyInterestEur += val * (rate / 100) / 365;
+          hasInterest = true;
+        }
+      });
+      const snaps = (Array.isArray(state.dailySnapshots) ? state.dailySnapshots : [])
+        .map((s) => ({
+          date: String(s && s.date || ""),
+          cash: (typeof s.cash === "number" && s.cash > 0) ? s.cash : (s.categories && typeof s.categories.cash === "number" && s.categories.cash > 0 ? s.categories.cash : null)
+        }))
+        .filter((s) => s.date && s.cash !== null)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      let dayEur = null;
+      let dayPct = null;
+      if (hasInterest) {
+        dayEur = dailyInterestEur;
+        dayPct = cashTotal > 0 ? (dailyInterestEur / cashTotal) * 100 : 0;
+      } else if (snaps.length >= 2) {
+        const prev = snaps[snaps.length - 2].cash;
+        const latest = snaps[snaps.length - 1].cash;
+        dayEur = latest - prev;
+        dayPct = prev > 0 ? (dayEur / prev) * 100 : 0;
+      } else {
+        dayEur = 0;
+        dayPct = 0;
+      }
+      let totalEur = null;
+      let totalPct = null;
+      if (snaps.length >= 1 && snaps[0].cash > 0) {
+        totalEur = cashTotal - snaps[0].cash;
+        totalPct = (totalEur / snaps[0].cash) * 100;
+      } else if (hasInterest) {
+        totalEur = dailyInterestEur;
+        totalPct = cashTotal > 0 ? (dailyInterestEur / cashTotal) * 100 : 0;
+      }
+      return { dayEur, dayPct, totalEur, totalPct, hasInterest };
+    }
+    function buildCashChartSvgMarkup_(series) {
+      const pts = series.points || [];
+      const W = 360, H = 186, padL = 6, padR = 64, padT = 18, padB = 22;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const vals = pts.map((p) => p.value);
+      const hasTarget = series.target > 0;
+      const allY = hasTarget ? vals.concat([series.target]) : vals;
+      let minY = Math.min(...allY);
+      let maxY = Math.max(...allY);
+      const padSpan = Math.max(100, (maxY - minY) * 0.14);
+      minY = Math.max(0, minY - padSpan);
+      maxY += padSpan;
+      const span = Math.max(1, maxY - minY);
+      const xAt = (i) => padL + (i / Math.max(1, pts.length - 1)) * plotW;
+      const yAt = (v) => padT + (1 - (v - minY) / span) * plotH;
+      const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.value).toFixed(1)}`).join(" ");
+      const area = `${line} L${xAt(pts.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} L${xAt(0).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      const isUp = series.deltaAbs >= 0;
+      const color = isUp ? "var(--gain-text, #10b981)" : "var(--loss-text, #ef4444)";
+      const softFill = isUp ? "rgba(16, 185, 129, 0.16)" : "rgba(239, 68, 68, 0.16)";
+      const fmtAxis = (v) => isPrivacyMode ? "••••" : (v >= 1000 ? `${(v / 1000).toFixed(1).replace(".", ",")} T€` : `${Math.round(v)} €`);
+      const targetY = hasTarget ? yAt(series.target) : 0;
+      const tickIndices = pts.length <= 4 ? pts.map((_, i) => i) : [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+      const uniqTicks = Array.from(new Set(tickIndices));
+      const xLabels = uniqTicks.map((i) => {
+        const anchor = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
+        return `<text x="${xAt(i).toFixed(1)}" y="${H - 4}" text-anchor="${anchor}" font-size="9.5" fill="var(--text-muted)">${escapeHtml(pts[i].label)}</text>`;
+      }).join("");
+      const lastX = xAt(pts.length - 1), lastY = yAt(pts[pts.length - 1].value);
+      return `
+        <svg class="asset-chart-svg" id="cashDetailChartSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cash-Verlauf">
+          <defs>
+            <linearGradient id="cashAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${softFill}" />
+              <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+            </linearGradient>
+          </defs>
+          ${hasTarget ? `<line x1="${padL}" y1="${targetY.toFixed(1)}" x2="${padL + plotW}" y2="${targetY.toFixed(1)}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 4" />
+          <text x="${(padL + 2).toFixed(1)}" y="${Math.max(12, targetY - 4).toFixed(1)}" font-size="9.5" fill="#94a3b8">Notgroschen ${escapeHtml(fmtAxis(series.target))}</text>` : ""}
+          <path d="${area}" fill="url(#cashAreaGrad)" />
+          <path d="${line}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+          <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="7.5" fill="${color}" fill-opacity="0.22" />
+          <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.5" fill="${color}" />
+          <text x="${W - 2}" y="${(padT + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(fmtAxis(maxY))}</text>
+          <text x="${W - 2}" y="${(padT + plotH).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(fmtAxis(minY))}</text>
+          ${xLabels}
+          <line id="cashCrossLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 3" opacity="0" />
+          <circle id="cashCrossDot" cx="0" cy="0" r="4.5" fill="${color}" opacity="0" />
+          <text id="cashCrossTopTime" x="0" y="11" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)" opacity="0"></text>
+        </svg>`;
+    }
+    function bindCashChartCrosshair_(series) {
+      const svg = document.getElementById("cashDetailChartSvg");
+      if (!svg || !series || !Array.isArray(series.points) || series.points.length < 2) return;
+      const pts = series.points;
+      const W = 360, H = 186, padL = 6, padR = 64, padT = 18, padB = 22;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const allY = series.target > 0 ? pts.map((p) => p.value).concat([series.target]) : pts.map((p) => p.value);
+      let minY = Math.min(...allY), maxY = Math.max(...allY);
+      const padSpan = Math.max(100, (maxY - minY) * 0.14);
+      minY = Math.max(0, minY - padSpan); maxY += padSpan;
+      const span = Math.max(1, maxY - minY);
+      const xAt = (i) => padL + (i / Math.max(1, pts.length - 1)) * plotW;
+      const yAt = (v) => padT + (1 - (v - minY) / span) * plotH;
+      const crossLine = document.getElementById("cashCrossLine");
+      const crossDot = document.getElementById("cashCrossDot");
+      const topTime = document.getElementById("cashCrossTopTime");
+      const priceEl = document.getElementById("cashDetailPrice");
+      const deltaEl = document.getElementById("cashDetailDelta");
+      const restPrice = fmtEur(series.currentValue);
+      const restDelta = `${series.deltaAbs >= 0 ? "▲" : "▼"} ${fmtEurSigned(series.deltaAbs)} (${fmtPct(series.deltaPct)})`;
+      const reset = () => {
+        if (crossLine) crossLine.setAttribute("opacity", "0");
+        if (crossDot) crossDot.setAttribute("opacity", "0");
+        if (topTime) topTime.setAttribute("opacity", "0");
+        if (priceEl) priceEl.textContent = restPrice;
+        if (deltaEl) {
+          deltaEl.className = `text-[15px] font-semibold tabular mt-1 ${series.deltaAbs >= 0 ? "gain" : "loss"}`;
+          deltaEl.textContent = restDelta;
+        }
+      };
+      const updateAtX = (clientX) => {
+        const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : { left: 0, width: W };
+        const relX = Math.max(padL, Math.min(padL + plotW, ((clientX - rect.left) / Math.max(1, rect.width || W)) * W));
+        const idx = Math.max(0, Math.min(pts.length - 1, Math.round(((relX - padL) / plotW) * (pts.length - 1))));
+        const p = pts[idx];
+        const px = xAt(idx), py = yAt(p.value);
+        if (crossLine) { crossLine.setAttribute("x1", px.toFixed(1)); crossLine.setAttribute("x2", px.toFixed(1)); crossLine.setAttribute("opacity", "0.65"); }
+        if (crossDot) { crossDot.setAttribute("cx", px.toFixed(1)); crossDot.setAttribute("cy", py.toFixed(1)); crossDot.setAttribute("opacity", "1"); }
+        if (topTime) { topTime.setAttribute("x", Math.max(32, Math.min(W - padR - 20, px)).toFixed(1)); topTime.textContent = p.label; topTime.setAttribute("opacity", "1"); }
+        if (priceEl) priceEl.textContent = fmtEur(p.value);
+        const dAbs = p.value - series.startValue;
+        const dPct = series.startValue > 0 ? (dAbs / series.startValue) * 100 : 0;
+        const gapTxt = series.target > 0 ? ` · Ziel ${fmtEurSigned(p.value - series.target)}` : "";
+        if (deltaEl) {
+          deltaEl.className = `text-[14px] font-semibold tabular mt-1 ${dAbs >= 0 ? "gain" : "loss"}`;
+          deltaEl.textContent = `${dAbs >= 0 ? "▲" : "▼"} ${fmtEurSigned(dAbs)} (${fmtPct(dPct)})${gapTxt}`;
+        }
+      };
+      svg.onpointermove = (e) => updateAtX(e.clientX);
+      svg.onpointerdown = (e) => updateAtX(e.clientX);
+      svg.onpointerleave = reset;
+      svg.onpointercancel = reset;
+      svg.ontouchmove = (e) => { if (e.touches && e.touches[0]) updateAtX(e.touches[0].clientX); };
+      svg.ontouchend = reset;
+    }
+    function selectCashChartRange(range) {
+      const eff = range || "Max";
+      const series = getCashSnapshotPoints_(eff);
+      const box = document.getElementById("cashChartBox");
+      if (box) box.innerHTML = buildCashChartSvgMarkup_(series);
+      document.querySelectorAll("[data-cash-tf]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-cash-tf") === eff);
+      });
+      bindCashChartCrosshair_(series);
+    }
+    function openCashDetailSheet() {
+      const series = getCashSnapshotPoints_("Max");
+      const ranges = ["1M", "6M", "1J", "Max"];
+      const tfButtons = ranges.map((r) =>
+        `<button type="button" class="asset-tf-btn ${r === "Max" ? "active" : ""}" data-cash-tf="${r}" onclick="selectCashChartRange('${r}')">${r}</button>`
+      ).join("");
+      const cls = series.deltaAbs >= 0 ? "gain" : "loss";
+      openDetailSheet(`
+        <div class="flex items-center gap-3 min-w-0 mb-2">
+          <div class="logo-badge shrink-0" style="width:40px;height:40px;">${POSITION_ICON_SVGS.bank}</div>
+          <div class="min-w-0">
+            <div class="text-lg font-bold tracking-tight leading-tight">Cash</div>
+            <div class="text-[14px] mt-0.5" style="color: var(--text-secondary);">Verlauf &amp; Notgroschen-Ziel</div>
+          </div>
+        </div>
+        <div class="mb-1">
+          <div id="cashDetailPrice" class="text-3xl font-bold tabular">${fmtEur(series.currentValue)}</div>
+          <div id="cashDetailDelta" class="text-[15px] font-semibold tabular mt-1 ${cls}">${series.deltaAbs >= 0 ? "▲" : "▼"} ${fmtEurSigned(series.deltaAbs)} (${fmtPct(series.deltaPct)})</div>
+        </div>
+        <div class="asset-chart-wrap" id="cashChartBox">${buildCashChartSvgMarkup_(series)}</div>
+        <div class="asset-chart-badge" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Basis: tägliche Snapshots · gestrichelt: Notgroschen-Ziel (3× Fixkosten)</div>
+        <div class="asset-tf-row" role="tablist" aria-label="Zeitraum Cash-Verlauf">${tfButtons}</div>
+        <div class="asset-kpi-grid">
+          <div class="asset-kpi-card">
+            <div class="asset-kpi-label">Maximum</div>
+            <div class="asset-kpi-value">${fmtEur(series.maxVal)}</div>
+            <div class="asset-kpi-sub" style="color: var(--text-secondary);">${escapeHtml(series.maxLabel)}</div>
+          </div>
+          <div class="asset-kpi-card">
+            <div class="asset-kpi-label">Minimum</div>
+            <div class="asset-kpi-value">${fmtEur(series.minVal)}</div>
+            <div class="asset-kpi-sub" style="color: var(--text-secondary);">${escapeHtml(series.minLabel)}</div>
+          </div>
+        </div>
+        <div>
+          ${series.target > 0 ? detailRow("Notgroschen-Ziel (3× Fixkosten)", fmtEur(series.target)) : ""}
+          ${series.gapToTarget !== null ? detailRow("Abstand zum Ziel", fmtEurSigned(series.gapToTarget)) : ""}
+          ${detailRow("Startwert im Zeitraum", fmtEur(series.startValue))}
+        </div>
+      `);
+      bindCashChartCrosshair_(series);
+    }
+    let _activePensionRatePct = 5;
+    function getPensionProjectionParams_() {
+      const startYear = new Date().getFullYear();
+      let endYear = startYear + 24;
+      const yearCandidates = [];
+      const pullYear = (str) => {
+        const m = String(str || "").match(/\b(20\d{2})\b/);
+        if (m) yearCandidates.push(parseInt(m[1], 10));
+      };
+      if (PENSIONS && PENSIONS.drv && PENSIONS.drv.startDate) pullYear(PENSIONS.drv.startDate);
+      if (PENSIONS && Array.isArray(PENSIONS.contracts)) {
+        PENSIONS.contracts.forEach((c) => pullYear(c && c.startDate));
+      }
+      const futureYears = yearCandidates.filter((y) => y > startYear && y <= startYear + 50);
+      if (futureYears.length > 0) endYear = Math.max(...futureYears);
+      const pensionAssets = getVisibleAssets().filter((a) => normalizeDisplayCategory(a.category) === "Altersvorsorge");
+      const startValue = pensionAssets.reduce((s, a) => s + getEffectiveAssetValue(a), 0);
+      const costBasis = pensionAssets.reduce((s, a) => s + (Number(a.costBasis) || 0), 0);
+      let monthlySavings = 0;
+      getVisibleAssets().forEach((a) => {
+        const sr = Number(a && a.savingsRate) || 0;
+        if (sr <= 0) return;
+        const cat = normalizeDisplayCategory(a.category);
+        const tk = String(a.ticker || a.symbol || "").toUpperCase();
+        if (cat === "Altersvorsorge" || tk === "AVD-TR") monthlySavings += sr;
+      });
+      if (PENSIONS && Array.isArray(PENSIONS.contracts)) {
+        PENSIONS.contracts.forEach((c) => {
+          const ac = Number(c && c.annualContrib) || 0;
+          if (ac > 0) monthlySavings += ac / 12;
+        });
+      }
+      return { startYear, endYear, startValue, costBasis, monthlySavings };
+    }
+    function buildPensionProjectionSeries_(annualRatePct) {
+      const rate = (typeof annualRatePct === "number" && isFinite(annualRatePct)) ? annualRatePct : 5;
+      const p = getPensionProjectionParams_();
+      const years = Math.max(1, p.endYear - p.startYear);
+      const monthlyRate = Math.pow(1 + rate / 100, 1 / 12) - 1;
+      const points = [];
+      let bal = p.startValue;
+      let contributed = p.startValue;
+      points.push({
+        year: p.startYear,
+        label: String(p.startYear),
+        value: bal,
+        contributed,
+        interestGain: 0
+      });
+      for (let y = 1; y <= years; y++) {
+        for (let m = 0; m < 12; m++) {
+          bal = bal * (1 + monthlyRate) + p.monthlySavings;
+          contributed += p.monthlySavings;
+        }
+        points.push({
+          year: p.startYear + y,
+          label: String(p.startYear + y),
+          value: bal,
+          contributed,
+          interestGain: bal - contributed
+        });
+      }
+      const last = points[points.length - 1];
+      const gainPct = last.contributed > 0 ? (last.interestGain / last.contributed) * 100 : 0;
+      return {
+        annualRatePct: rate,
+        startYear: p.startYear,
+        endYear: p.endYear,
+        startValue: p.startValue,
+        costBasis: p.costBasis,
+        monthlySavings: p.monthlySavings,
+        points,
+        endValue: last.value,
+        totalContributed: last.contributed,
+        totalInterestGain: last.interestGain,
+        totalGainPct: gainPct
+      };
+    }
+    function buildPensionChartSvgMarkup_(series) {
+      const pts = series.points || [];
+      const W = 360, H = 186, padL = 6, padR = 64, padT = 18, padB = 22;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const allY = pts.map((p) => p.value).concat(pts.map((p) => p.contributed));
+      let minY = Math.min(...allY);
+      let maxY = Math.max(...allY);
+      const padSpan = Math.max(500, (maxY - minY) * 0.1);
+      minY = Math.max(0, minY - padSpan * 0.3);
+      maxY += padSpan;
+      const span = Math.max(1, maxY - minY);
+      const xAt = (i) => padL + (i / Math.max(1, pts.length - 1)) * plotW;
+      const yAt = (v) => padT + (1 - (v - minY) / span) * plotH;
+      const valLine = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.value).toFixed(1)}`).join(" ");
+      const valArea = `${valLine} L${xAt(pts.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} L${xAt(0).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      const contribLine = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.contributed).toFixed(1)}`).join(" ");
+      const color = "var(--gain-text, #10b981)";
+      const fmtAxis = (v) => isPrivacyMode ? "••••" : (v >= 1000 ? `${Math.round(v / 1000)} T€` : `${Math.round(v)} €`);
+      const tickIndices = [0, Math.floor((pts.length - 1) / 3), Math.floor(((pts.length - 1) * 2) / 3), pts.length - 1];
+      const uniqTicks = Array.from(new Set(tickIndices));
+      const xLabels = uniqTicks.map((i) => {
+        const anchor = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
+        return `<text x="${xAt(i).toFixed(1)}" y="${H - 4}" text-anchor="${anchor}" font-size="9.5" fill="var(--text-muted)">${escapeHtml(pts[i].label)}</text>`;
+      }).join("");
+      const lastX = xAt(pts.length - 1);
+      return `
+        <svg class="asset-chart-svg" id="pensionDetailChartSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Altersvorsorge-Projektion">
+          <defs>
+            <linearGradient id="pensionAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(16, 185, 129, 0.16)" />
+              <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+            </linearGradient>
+          </defs>
+          <path d="${valArea}" fill="url(#pensionAreaGrad)" />
+          <path d="${valLine}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+          <path d="${contribLine}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 4" stroke-linejoin="round" stroke-linecap="round" />
+          <circle cx="${lastX.toFixed(1)}" cy="${yAt(pts[pts.length - 1].value).toFixed(1)}" r="7.5" fill="${color}" fill-opacity="0.22" />
+          <circle cx="${lastX.toFixed(1)}" cy="${yAt(pts[pts.length - 1].value).toFixed(1)}" r="3.5" fill="${color}" />
+          <circle cx="${lastX.toFixed(1)}" cy="${yAt(pts[pts.length - 1].contributed).toFixed(1)}" r="3" fill="#94a3b8" />
+          <text x="${W - 2}" y="${(padT + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(fmtAxis(maxY))}</text>
+          <text x="${W - 2}" y="${(padT + plotH).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(fmtAxis(minY))}</text>
+          ${xLabels}
+          <line id="pensionCrossLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 3" opacity="0" />
+          <circle id="pensionCrossDot" cx="0" cy="0" r="4.5" fill="${color}" opacity="0" />
+          <circle id="pensionCrossContribDot" cx="0" cy="0" r="3.5" fill="#94a3b8" opacity="0" />
+          <text id="pensionCrossTopTime" x="0" y="11" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)" opacity="0"></text>
+        </svg>`;
+    }
+    function bindPensionChartCrosshair_(series) {
+      const svg = document.getElementById("pensionDetailChartSvg");
+      if (!svg || !series || !Array.isArray(series.points) || series.points.length < 2) return;
+      const pts = series.points;
+      const W = 360, H = 186, padL = 6, padR = 64, padT = 18, padB = 22;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const allY = pts.map((p) => p.value).concat(pts.map((p) => p.contributed));
+      let minY = Math.min(...allY), maxY = Math.max(...allY);
+      const padSpan = Math.max(500, (maxY - minY) * 0.1);
+      minY = Math.max(0, minY - padSpan * 0.3); maxY += padSpan;
+      const span = Math.max(1, maxY - minY);
+      const xAt = (i) => padL + (i / Math.max(1, pts.length - 1)) * plotW;
+      const yAt = (v) => padT + (1 - (v - minY) / span) * plotH;
+      const crossLine = document.getElementById("pensionCrossLine");
+      const crossDot = document.getElementById("pensionCrossDot");
+      const crossContribDot = document.getElementById("pensionCrossContribDot");
+      const topTime = document.getElementById("pensionCrossTopTime");
+      const priceEl = document.getElementById("pensionDetailPrice");
+      const deltaEl = document.getElementById("pensionDetailDelta");
+      const restPrice = fmtEur(series.endValue);
+      const restDelta = `▲ ${fmtEurSigned(series.totalInterestGain)} (${fmtPct(series.totalGainPct)}) Zinsgewinn bis ${series.endYear}`;
+      const reset = () => {
+        if (crossLine) crossLine.setAttribute("opacity", "0");
+        if (crossDot) crossDot.setAttribute("opacity", "0");
+        if (crossContribDot) crossContribDot.setAttribute("opacity", "0");
+        if (topTime) topTime.setAttribute("opacity", "0");
+        if (priceEl) priceEl.textContent = restPrice;
+        if (deltaEl) deltaEl.textContent = restDelta;
+      };
+      const updateAtX = (clientX) => {
+        const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : { left: 0, width: W };
+        const relX = Math.max(padL, Math.min(padL + plotW, ((clientX - rect.left) / Math.max(1, rect.width || W)) * W));
+        const idx = Math.max(0, Math.min(pts.length - 1, Math.round(((relX - padL) / plotW) * (pts.length - 1))));
+        const p = pts[idx];
+        const px = xAt(idx);
+        if (crossLine) { crossLine.setAttribute("x1", px.toFixed(1)); crossLine.setAttribute("x2", px.toFixed(1)); crossLine.setAttribute("opacity", "0.65"); }
+        if (crossDot) { crossDot.setAttribute("cx", px.toFixed(1)); crossDot.setAttribute("cy", yAt(p.value).toFixed(1)); crossDot.setAttribute("opacity", "1"); }
+        if (crossContribDot) { crossContribDot.setAttribute("cx", px.toFixed(1)); crossContribDot.setAttribute("cy", yAt(p.contributed).toFixed(1)); crossContribDot.setAttribute("opacity", "1"); }
+        if (topTime) { topTime.setAttribute("x", Math.max(32, Math.min(W - padR - 20, px)).toFixed(1)); topTime.textContent = p.label; topTime.setAttribute("opacity", "1"); }
+        if (priceEl) priceEl.textContent = fmtEur(p.value);
+        const pct = p.contributed > 0 ? (p.interestGain / p.contributed) * 100 : 0;
+        if (deltaEl) deltaEl.textContent = `▲ ${fmtEurSigned(p.interestGain)} (${fmtPct(pct)}) · Einz. ${fmtEur(p.contributed)}`;
+      };
+      svg.onpointermove = (e) => updateAtX(e.clientX);
+      svg.onpointerdown = (e) => updateAtX(e.clientX);
+      svg.onpointerleave = reset;
+      svg.onpointercancel = reset;
+      svg.ontouchmove = (e) => { if (e.touches && e.touches[0]) updateAtX(e.touches[0].clientX); };
+      svg.ontouchend = reset;
+    }
+    function selectPensionProjectionRate(ratePct) {
+      _activePensionRatePct = ratePct || 5;
+      const series = buildPensionProjectionSeries_(_activePensionRatePct);
+      const box = document.getElementById("pensionChartBox");
+      const priceEl = document.getElementById("pensionDetailPrice");
+      const deltaEl = document.getElementById("pensionDetailDelta");
+      const contribEl = document.getElementById("pensionKpiContrib");
+      const gainEl = document.getElementById("pensionKpiGain");
+      if (box) box.innerHTML = buildPensionChartSvgMarkup_(series);
+      if (priceEl) priceEl.textContent = fmtEur(series.endValue);
+      if (deltaEl) deltaEl.textContent = `▲ ${fmtEurSigned(series.totalInterestGain)} (${fmtPct(series.totalGainPct)}) Zinsgewinn bis ${series.endYear}`;
+      if (contribEl) contribEl.textContent = fmtEur(series.totalContributed);
+      if (gainEl) gainEl.textContent = fmtEurSigned(series.totalInterestGain);
+      document.querySelectorAll("[data-pension-rate]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.getAttribute("data-pension-rate")) === _activePensionRatePct);
+      });
+      bindPensionChartCrosshair_(series);
+    }
+    function openPensionDetailSheet() {
+      const series = buildPensionProjectionSeries_(_activePensionRatePct || 5);
+      const rateBtns = [3, 5, 7].map((r) =>
+        `<button type="button" class="asset-tf-btn ${r === series.annualRatePct ? "active" : ""}" data-pension-rate="${r}" onclick="selectPensionProjectionRate(${r})">${r} % p. a.</button>`
+      ).join("");
+      openDetailSheet(`
+        <div class="flex items-center gap-3 min-w-0 mb-2">
+          <div class="logo-badge shrink-0" style="width:40px;height:40px;">${POSITION_ICON_SVGS.pension || POSITION_ICON_SVGS.bank}</div>
+          <div class="min-w-0">
+            <div class="text-lg font-bold tracking-tight leading-tight">Altersvorsorge</div>
+            <div class="text-[14px] mt-0.5" style="color: var(--text-secondary);">Kapital-Projektion bis ${series.endYear} (Prognose)</div>
+          </div>
+        </div>
+        <div class="mb-1">
+          <div id="pensionDetailPrice" class="text-3xl font-bold tabular">${fmtEur(series.endValue)}</div>
+          <div id="pensionDetailDelta" class="text-[15px] font-semibold tabular mt-1 gain">▲ ${fmtEurSigned(series.totalInterestGain)} (${fmtPct(series.totalGainPct)}) Zinsgewinn bis ${series.endYear}</div>
+        </div>
+        <div class="asset-chart-wrap" id="pensionChartBox">${buildPensionChartSvgMarkup_(series)}</div>
+        <div class="asset-chart-badge" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Projektion bei ${series.annualRatePct} % p. a. · gestrichelt: reine Einzahlungen</div>
+        <div class="asset-tf-row" role="tablist" aria-label="Rendite-Annahme">${rateBtns}</div>
+        <div class="asset-kpi-grid">
+          <div class="asset-kpi-card">
+            <div class="asset-kpi-label">Einzahlungen</div>
+            <div class="asset-kpi-value" id="pensionKpiContrib">${fmtEur(series.totalContributed)}</div>
+            <div class="asset-kpi-sub" style="color: var(--text-secondary);">${fmtEur(series.monthlySavings)}/M Sparrate</div>
+          </div>
+          <div class="asset-kpi-card">
+            <div class="asset-kpi-label">Zinsgewinn</div>
+            <div class="asset-kpi-value" id="pensionKpiGain">${fmtEurSigned(series.totalInterestGain)}</div>
+            <div class="asset-kpi-sub" style="color: var(--text-secondary);">Endwert = Maximum (${series.endYear})</div>
+          </div>
+        </div>
+        <div>
+          ${detailRow("Startwert heute", fmtEur(series.startValue))}
+          ${detailRow("Aktive Sparrate (inkl. AVD / bAV)", `${fmtEur(series.monthlySavings)}/M`)}
+          ${detailRow("Zieljahr", String(series.endYear))}
+        </div>
+      `);
+      bindPensionChartCrosshair_(series);
     }
     function openAssetDetail(a) {
       if (isRealEstateHouseAsset_(a)) {

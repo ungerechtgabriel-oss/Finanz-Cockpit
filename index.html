@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de" class="dark">
 <head>
@@ -700,7 +701,7 @@
       border-radius: 9999px;
       flex-shrink: 0;
     }
-    /* 3-way Owner Segmented Control (Gemeinsam / Gabriel / Annika) */
+    /* 3-way Owner Segmented Control (Gemeinsam / P1 / P2) */
     .owner-seg {
       display: flex;
       flex: 1 1 auto;
@@ -1155,8 +1156,8 @@
         <div class="owner-seg" role="tablist" aria-label="Ansicht nach Inhaber">
           <button type="button" class="owner-seg-btn active" data-owner-filter="Gesamt" role="tab" aria-selected="true">Gesamt</button>
           <button type="button" class="owner-seg-btn" data-owner-filter="Gemeinsam" role="tab" aria-selected="false">Gemeinsam</button>
-          <button type="button" class="owner-seg-btn owner-avatar" data-owner-filter="Gabriel" role="tab" aria-selected="false" aria-label="Gabriel" title="Gabriel">G</button>
-          <button type="button" class="owner-seg-btn owner-avatar" data-owner-filter="Annika" role="tab" aria-selected="false" aria-label="Annika" title="Annika">A</button>
+          <button type="button" class="owner-seg-btn owner-avatar" data-owner-filter="P1" role="tab" aria-selected="false" aria-label="Partner 1" title="Partner 1">G</button>
+          <button type="button" class="owner-seg-btn owner-avatar" data-owner-filter="P2" role="tab" aria-selected="false" aria-label="Partner 2" title="Partner 2">A</button>
         </div>
         <div id="settingsMenuWrap" class="settings-menu-wrap shrink-0">
           <button id="settingsMenuBtn" type="button" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--text);">
@@ -1290,7 +1291,7 @@
       </section>
       <!-- Top Gewinner & Verlierer (Top 5 / Bottom 5, aufklappbar) -->
       <section id="analyticsMoversCard" class="surface-card accordion-item w-full max-w-full">
-        <div role="button" tabindex="0" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsMoversCard')">
+        <div role="button" tabindex="0" aria-expanded="false" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsMoversCard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAnalyticsInsight('analyticsMoversCard');}">
           <div class="min-w-0">
             <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Top Gewinner &amp; Verlierer</h2>
             <div id="moversSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">Top 5 / Bottom 5</div>
@@ -1309,7 +1310,7 @@
       </section>
       <!-- Klumpenrisiko & Konzentration (aufklappbar) -->
       <section id="analyticsRiskCard" class="surface-card accordion-item w-full max-w-full">
-        <div role="button" tabindex="0" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsRiskCard')">
+        <div role="button" tabindex="0" aria-expanded="false" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsRiskCard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAnalyticsInsight('analyticsRiskCard');}">
           <div class="min-w-0">
             <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Klumpenrisiko &amp; Konzentration</h2>
             <div id="riskSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
@@ -1348,7 +1349,7 @@
       </section>
       <!-- Sparrate vs. Kursgewinn (aufklappbar) -->
       <section id="analyticsSavingsGainCard" class="surface-card accordion-item w-full max-w-full">
-        <div role="button" tabindex="0" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsSavingsGainCard')">
+        <div role="button" tabindex="0" aria-expanded="false" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsSavingsGainCard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAnalyticsInsight('analyticsSavingsGainCard');}">
           <div class="min-w-0">
             <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Sparrate vs. Kursgewinn</h2>
             <div id="sgSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
@@ -1381,7 +1382,7 @@
       </section>
       <!-- Nettovermögen-Entwicklung (aufklappbar) -->
       <section id="analyticsNetWorthCard" class="surface-card accordion-item w-full max-w-full">
-        <div role="button" tabindex="0" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsNetWorthCard')">
+        <div role="button" tabindex="0" aria-expanded="false" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsNetWorthCard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAnalyticsInsight('analyticsNetWorthCard');}">
           <div class="min-w-0">
             <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Nettovermögen-Entwicklung</h2>
             <div id="nwSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
@@ -1467,8 +1468,8 @@
       <!-- Compact Monthly Summary Tiles -->
       <section class="grid grid-cols-2 gap-2.5" id="cashSummaryTiles"></section>
       <!-- Active Savings Plans Card -->
-      <section class="surface-card accordion-item open" id="acc-sparplaene">
-        <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left gap-3">
+      <section class="surface-card accordion-item" id="acc-sparplaene">
+        <button type="button" aria-expanded="false" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left gap-3">
           <div class="min-w-0">
             <div class="text-[17px] font-bold">Aktive Sparpläne</div>
             <div id="sparplaeneMeta" class="text-[14px] tabular mt-0.5" style="color: var(--text-secondary);">— · 6 aktiv</div>
@@ -1527,38 +1528,49 @@
     <main id="tab-banken" class="px-4 sm:px-5 pt-4 space-y-5 w-full max-w-full overflow-x-hidden hidden">
       <section>
         <p id="bankenHeroLabel" class="text-[13px] font-semibold tracking-wide uppercase mb-1" style="color: var(--text-muted);">Depots</p>
-        <div id="bankenHeroValue" class="text-[32px] sm:text-[34px] leading-[1.08] font-bold tracking-tight tabular break-words">177.488,86 €</div>
+        <div id="bankenHeroValue" class="text-[32px] sm:text-[34px] leading-[1.08] font-bold tracking-tight tabular break-words">0,00 €</div>
         <p id="bankenHeroSub" class="mt-1.5 text-[14px]" style="color: var(--text-secondary);">Übersicht nach Plattform</p>
       </section>
       <section id="bankenGroupsList" class="space-y-5"></section>
     </main>
     <!-- TAB 4: SUCHE -->
-    <main id="tab-suche" class="px-4 sm:px-5 pt-4 space-y-5 w-full max-w-full overflow-x-hidden hidden">
+    <main id="tab-suche" class="px-4 sm:px-5 pt-3 space-y-4 w-full max-w-full overflow-x-hidden hidden">
       <section class="space-y-3">
         <div class="relative">
           <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.3-4.3"></path>
           </svg>
-          <input id="globalSearchInput" type="search" placeholder="Suchen…" class="input-clean pl-10" autocomplete="off" />
+          <input id="globalSearchInput" type="search" placeholder="Aktie, ETF, Krypto, WKN oder ISIN suchen…" class="input-clean pl-10 pr-10" autocomplete="off" enterkeyhint="search" />
+          <button id="clearSearchBtn" type="button" aria-label="Suche löschen" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hidden items-center justify-center text-[15px] font-bold" style="color: var(--text-muted); background-color: var(--surface-alt);">×</button>
+        </div>
+        <div id="searchFilterChips" class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Asset-Kategorie filtern">
+          <button type="button" class="pill-btn active shrink-0" data-search-cat="all" role="tab" aria-selected="true">Alle</button>
+          <button type="button" class="pill-btn shrink-0" data-search-cat="Aktien" role="tab" aria-selected="false">Aktien</button>
+          <button type="button" class="pill-btn shrink-0" data-search-cat="ETFs" role="tab" aria-selected="false">ETFs</button>
+          <button type="button" class="pill-btn shrink-0" data-search-cat="Krypto" role="tab" aria-selected="false">Krypto</button>
         </div>
         <div class="flex items-center justify-between gap-2">
-          <span id="searchMeta" class="text-[13.5px]" style="color: var(--text-secondary);">Vorschau</span>
-          <div class="flex items-center gap-3 shrink-0">
-            <select id="searchSortSelect" class="sort-select" aria-label="Suchergebnisse sortieren">
-              <option value="value">Wert</option>
-              <option value="daytrend">Tagestrend</option>
-              <option value="performance">Performance</option>
-            </select>
-            <button id="clearSearchBtn" class="text-[13.5px] font-semibold hidden" style="color: var(--accent-green);">Löschen</button>
-          </div>
+          <span id="searchMeta" class="text-[12.5px] font-medium" style="color: var(--text-secondary);">Im Depot</span>
+          <select id="searchSortSelect" class="sort-select" aria-label="Suchergebnisse sortieren">
+            <option value="value">Wert</option>
+            <option value="daytrend">Tagestrend</option>
+            <option value="performance">Performance</option>
+          </select>
         </div>
       </section>
       <section id="searchResults" class="clean-divider"></section>
+      <section id="searchGlobalSection" class="space-y-2 hidden">
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="text-[12.5px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Globale Treffer</span>
+          <span id="searchGlobalStatus" class="text-[12px]" style="color: var(--text-secondary);"></span>
+        </div>
+        <div id="searchGlobalResults" class="surface-card overflow-hidden clean-divider"></div>
+      </section>
     </main>
     <!-- Bottom Navigation (5 Tabs) -->
     <nav class="bottom-nav" aria-label="Hauptnavigation">
-      <div class="grid grid-cols-4">
+      <div class="grid grid-cols-5">
         <button class="nav-btn active" data-tab="portfolio">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 17l6-6 4 4 8-8"></path>
@@ -1587,8 +1599,75 @@
           </svg>
           <span>Depots</span>
         </button>
+        <button class="nav-btn" data-tab="suche" aria-label="Suche">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span>Suche</span>
+        </button>
       </div>
     </nav>
+    <!-- Globales Such-Detail Bottom-Sheet (fc-shell-v57) -->
+    <div id="extAssetSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="sheet-panel max-h-[92vh] overflow-y-auto">
+        <div class="px-5 pt-4 pb-2 flex items-start justify-between gap-3 sticky top-0 z-10" style="background-color: var(--surface); border-bottom: 1px solid var(--border);">
+          <div class="min-w-0">
+            <div id="extSheetTitle" class="text-[19px] font-bold leading-tight truncate">—</div>
+            <div id="extSheetSubtitle" class="text-[12.5px] mt-0.5 truncate" style="color: var(--text-secondary);">—</div>
+          </div>
+          <button type="button" id="extSheetCloseBtn" aria-label="Schließen" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[18px]" style="background-color: var(--surface-alt); color: var(--text-secondary);">×</button>
+        </div>
+        <div class="px-5 py-4 space-y-4">
+          <!-- Kurs & WKN/ISIN -->
+          <div class="flex items-end justify-between gap-3 flex-wrap">
+            <div>
+              <div id="extSheetPrice" class="text-[28px] font-bold tabular leading-tight">—</div>
+              <div id="extSheetDelta" class="text-[13px] font-semibold tabular mt-0.5">—</div>
+            </div>
+            <div class="text-right text-[11.5px] tabular space-y-0.5" style="color: var(--text-secondary);">
+              <div>WKN: <span id="extSheetWkn" class="font-semibold" style="color: var(--text);">—</span></div>
+              <div>ISIN: <span id="extSheetIsin" class="font-semibold" style="color: var(--text);">—</span></div>
+            </div>
+          </div>
+          <!-- Chart (1T bis Max) -->
+          <div class="space-y-2">
+            <div id="extChartScrubInfo" class="text-[12px] h-4 tabular" style="color: var(--text-secondary);"></div>
+            <div id="extChartBox" class="w-full h-[180px] rounded-xl relative overflow-hidden" style="background-color: var(--bg); border: 1px solid var(--border);">
+              <div class="w-full h-full flex items-center justify-center text-[12.5px]" style="color: var(--text-muted);">Lade Chart…</div>
+            </div>
+            <div id="extChartRanges" class="flex items-center justify-between gap-1">
+              <button type="button" class="tf-btn active" data-ext-range="1T">1T</button>
+              <button type="button" class="tf-btn" data-ext-range="1W">1W</button>
+              <button type="button" class="tf-btn" data-ext-range="1M">1M</button>
+              <button type="button" class="tf-btn" data-ext-range="6M">6M</button>
+              <button type="button" class="tf-btn" data-ext-range="1J">1J</button>
+              <button type="button" class="tf-btn" data-ext-range="5J">5J</button>
+              <button type="button" class="tf-btn" data-ext-range="Max">Max</button>
+            </div>
+          </div>
+          <!-- Im Depot Box (nur wenn vorhanden) -->
+          <div id="extDepotBox" class="surface-card p-3.5 hidden space-y-2" style="background-color: var(--surface-alt);">
+            <div class="text-[12px] font-semibold uppercase tracking-wide" style="color: var(--accent-green);">Im Depot</div>
+            <div id="extDepotGrid" class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] tabular"></div>
+          </div>
+          <!-- Aktuelle Bewertung / Kennzahlen -->
+          <div class="space-y-2">
+            <div class="text-[12.5px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Bewertung &amp; Kennzahlen</div>
+            <div id="extMetricsGrid" class="grid grid-cols-2 gap-2.5 text-[13px] tabular"></div>
+          </div>
+          <!-- Beschreibung / Aufgabe des Assets -->
+          <div class="space-y-2">
+            <div class="text-[12.5px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Aufgabe &amp; Beschreibung</div>
+            <div class="rounded-xl p-3.5 text-[13.5px] leading-relaxed" style="background-color: var(--bg); border: 1px solid var(--border); color: var(--text-secondary);">
+              <p id="extSheetDesc">Lade Beschreibung…</p>
+              <button type="button" id="extSheetDescToggle" class="mt-2 text-[12.5px] font-semibold hidden" style="color: var(--accent-green);">Mehr anzeigen</button>
+              <a id="extSheetWebsite" href="#" target="_blank" rel="noopener noreferrer" class="mt-2 block text-[12.5px] font-medium underline hidden" style="color: var(--text-muted);">Offizielle Website ›</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <!-- Detail Bottom-Sheet -->
     <div id="detailSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
       <div class="sheet-panel">
@@ -1644,8 +1723,8 @@
               <label class="block text-[13.5px] font-medium mb-1" style="color: var(--text-secondary);">Zuständig</label>
               <select id="bookingOwner" class="input-clean">
                 <option value="Gemeinsam">Gemeinsam</option>
-                <option value="Gabriel">Gabriel</option>
-                <option value="Annika">Annika</option>
+                <option value="P1">Partner 1 (G)</option>
+                <option value="P2">Partner 2 (A)</option>
               </select>
             </div>
           </div>
@@ -1758,10 +1837,10 @@
       if (missingBuyInCount > 0) {
         list.push({ title: `${missingBuyInCount} TR-Position ohne Einstand`, sub: "Assets & Vermögen · Kaufhistorie prüfen" });
       }
-      if (mode === "Gesamt" || mode === "Annika") {
-        const annikaKfz = INSURANCES.find((v) => /Partner 2/i.test(v.insured) && /Kfz/i.test(v.name));
-        if (annikaKfz && (!annikaKfz.payment || annikaKfz.payment <= 0)) {
-          list.push({ title: "Kfz-Beitrag Annika (Toyota)", sub: "Versicherungen · Betrag liegt noch im Portal" });
+      if (mode === "Gesamt" || mode === "P2") {
+        const p2Kfz = INSURANCES.find((v) => /Partner 2/i.test(v.insured) && /Kfz/i.test(v.name));
+        if (p2Kfz && (!p2Kfz.payment || p2Kfz.payment <= 0)) {
+          list.push({ title: "Kfz-Beitrag Partner 2 (Toyota)", sub: "Versicherungen · Betrag liegt noch im Portal" });
         }
       }
       return list;
@@ -2233,7 +2312,7 @@
       renderVerlaufChart();
     }
     function switchTab(tab, opts = {}) {
-      const validTabs = ["portfolio", "allokation", "cash", "banken"];
+      const validTabs = ["portfolio", "allokation", "cash", "banken", "suche"];
       if (!validTabs.includes(tab)) tab = "portfolio";
       const prevTab = state.activeTab;
       if (!opts.fromBack && prevTab && prevTab !== tab && validTabs.includes(prevTab)) {
@@ -2252,8 +2331,7 @@
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle("hidden", t !== tab);
       });
-      const _sucheTabEl = document.getElementById("tab-suche");
-      if (_sucheTabEl) _sucheTabEl.classList.add("hidden");
+      // suche tab is managed via validTabs
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === tab);
       });
@@ -2262,6 +2340,14 @@
         requestAnimationFrame(() => {
           renderVerlaufChart();
           setTimeout(() => { if (verlaufChart) verlaufChart.resize(); }, 60);
+        });
+      } else if (tab === "suche") {
+        requestAnimationFrame(() => {
+          if (typeof renderSearchResults === "function") renderSearchResults();
+          if (typeof triggerGlobalSearchDebounced_ === "function") {
+            const inp = document.getElementById("globalSearchInput");
+            if (inp && inp.value.trim().length >= 2) triggerGlobalSearchDebounced_(inp.value.trim(), 0);
+          }
         });
       } else if (tab === "allokation") {
         requestAnimationFrame(() => {
@@ -2285,13 +2371,13 @@
     // PORTFOLIO TAB
     // =========================================================================
     // =========================================================================
-    // 3-WAY OWNER FILTER HELPERS (Gemeinsam / Gabriel / Annika)
+    // 3-WAY OWNER FILTER HELPERS (Gemeinsam / P1 / P2)
     // =========================================================================
     function getNormalizedOwner(a) {
-      const o = String((a && a.owner) || "Gabriel").trim();
-      if (/^annika$/i.test(o)) return "Annika";
-      if (/^gemeinsam$/i.test(o)) return "Gemeinsam";
-      return "Gabriel";
+      const o = String((a && a.owner) || "P1").trim();
+      if (/^(gemeinsam|familie|haushalt|beide|shared|joint)/i.test(o)) return "Gemeinsam";
+      if (/^(p\s*2\b|partner\s*2\b|a$|[aA][a-z]{2,})/i.test(o)) return "P2";
+      return "P1";
     }
     function getVisibleAssets() {
       const mode = state.ownerFilter || "Gesamt";
@@ -2342,8 +2428,12 @@
       });
     }
     function setOwnerFilter(mode) {
-      const valid = ["Gesamt", "Gemeinsam", "Gabriel", "Annika"];
-      state.ownerFilter = valid.includes(mode) ? mode : "Gesamt";
+      const raw = String(mode || "").trim();
+      let norm = "Gesamt";
+      if (/^gemeinsam$/i.test(raw)) norm = "Gemeinsam";
+      else if (/^(p\s*1|partner\s*1|g$|[gG](?!emeinsam|esamt)[a-z]{2,})/i.test(raw)) norm = "P1";
+      else if (/^(p\s*2|partner\s*2|a$|[aA][a-z]{2,})/i.test(raw)) norm = "P2";
+      state.ownerFilter = norm;
       focusedCategory = null;
       saveState();
       renderAll();
@@ -2440,7 +2530,7 @@
     }
     let PENSIONS = { totals: {}, drv: {}, contracts: [] };
     function isPensionVisibleForOwner(mode) {
-      return mode === "Gesamt" || mode === "Gabriel";
+      return mode === "Gesamt" || mode === "P1";
     }
     function hasValidPensions_(p) {
       return !!(p && typeof p === "object" && p.drv && p.drv.name && Array.isArray(p.contracts) && p.contracts.length > 0 && p.totals && typeof p.totals.projectedPlusBavMonthly === "number" && isFinite(p.totals.projectedPlusBavMonthly) && p.totals.projectedPlusBavMonthly > 0);
@@ -3018,7 +3108,10 @@
         // =========================================================================
     function toggleAnalyticsInsight(cardId) {
       const el = document.getElementById(cardId);
-      if (el) el.classList.toggle("open");
+      if (!el) return;
+      const isOpen = el.classList.toggle("open");
+      const hdr = el.querySelector('.acc-header-surface[role="button"]');
+      if (hdr) hdr.setAttribute("aria-expanded", isOpen ? "true" : "false");
     }
     // === Analytics (fc-shell-v49): Klumpenrisiko & Top Gewinner/Verlierer ===
     let _moversViewMode = "day";
@@ -3517,7 +3610,7 @@
       const nwHint = document.getElementById("nwSummaryHint");
       if (nwHint) nwHint.textContent = fmtEur(series.current.netNow);
       if (grossEl) grossEl.textContent = fmtEur(series.current.grossNow);
-      if (debtEl) debtEl.textContent = series.current.debtNow > 0 ? `− ${fmtEur(series.current.debtNow)}` : "0,00 €";
+      if (debtEl) debtEl.textContent = series.current.debtNow > 0 ? `− ${fmtEur(series.current.debtNow)}` : fmtEur(0);
       if (liqEl) liqEl.textContent = fmtEur(series.current.liquidNow);
       if (badgeEl) {
         badgeEl.textContent = series.mode !== "Gesamt"
@@ -3927,6 +4020,9 @@
         const isTrDayCat = TR_DAY_CATS.includes(g.cat);
         const isUnifiedTile = isTrDayCat || g.cat === "Cash" || g.cat === "Immobilien";
         const catDay = isUnifiedTile ? formatDayChangeDisplay_(g.dayPct, g.dayEur, g.returnPct, g.gain) : null;
+        const pensionMonthlyTotal = (showPensionsHere && hasValidPensions_(PENSIONS)) ? (Number(PENSIONS.totals.projectedPlusBavMonthly) || 0) : 0;
+        const showPensionAsHero = showPensionsHere && (Number(g.value) || 0) === 0 && pensionMonthlyTotal > 0;
+        const headerHeroValueHtml = showPensionAsHero ? `${fmtEur(pensionMonthlyTotal)}/M` : fmtEur(g.value);
         const headerSubHtml = isTrDayCat
           ? fmtEur(g.value)
           : g.cat === "Cash"
@@ -3934,7 +4030,9 @@
           : isImmoCard
           ? `${fmtEur(g.value)}${isImmoExcluded ? ' · <span class="opacity-80">Nicht im Gesamt</span>' : ''}`
           : showPensionsHere
-          ? (hasValidPensions_(PENSIONS) ? `${fmtEur(PENSIONS.totals.projectedPlusBavMonthly)}/M Prognose · ab 2049/50` : "Noch keine Rentendaten geladen")
+          ? (showPensionAsHero
+            ? "Prognose · ab 2049/50"
+            : (pensionMonthlyTotal > 0 ? `${fmtEur(pensionMonthlyTotal)}/M Prognose · ab 2049/50` : "Noch keine Rentendaten geladen"))
           : fmtPct(g.pct, false);
         const innerHtml = showPensionsHere
           ? buildPensionPortfolioRowsHtml()
@@ -4027,7 +4125,7 @@
               <div class="flex items-center gap-3 min-w-0">
                 <div class="min-w-0">
                   <div class="text-[17px] font-bold tracking-tight truncate">${escapeHtml(g.cat)}</div>
-                  <div class="text-[14px] mt-0.5 tabular" style="color: var(--text-secondary);">${headerSubHtml}</div>
+                  <div class="text-[14px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">${headerSubHtml}</div>
                 </div>
               </div>
               <div class="flex items-center gap-2.5 shrink-0">
@@ -4037,7 +4135,7 @@
                 </div>
                 ` : `
                 <div class="text-right tabular">
-                  <div class="text-[16.5px] font-bold">${fmtEur(g.value)}</div>
+                  <div class="text-[16.5px] font-bold whitespace-nowrap">${headerHeroValueHtml}</div>
                   <button type="button" class="perf-pill ${retClassEff} mt-1" data-toggle-perf="1" title="Metrik wählen">${retText}</button>
                 </div>
                 `}
@@ -4994,8 +5092,8 @@
       const s = String(raw || "").trim();
       if (!s) return "";
       if (/^(gemeinsam|familie|haushalt|beide|hauskonto)/i.test(s)) return "Gemeinsam";
-      if (/^(gabriel|partner\s*1)/i.test(s)) return "Gabriel";
-      if (/^(annika|partner\s*2)/i.test(s)) return "Annika";
+      if (/^(p\s*1\b|partner\s*1\b|g$|[gG](?!emeinsam|esamt)[a-z]{2,})/i.test(s)) return "P1";
+      if (/^(p\s*2\b|partner\s*2\b|a$|[aA][a-z]{2,})/i.test(s)) return "P2";
       return s;
     }
     function matchesCashOwner_(rawOwner, mode) {
@@ -5028,11 +5126,11 @@
         if (!/^umbuchung$/i.test(String(b.type || "").trim())) return false;
         if (!/(hauskonto|haushaltskonto)/i.test(String(b.category || ""))) return false;
         const own = normalizeOwnerKey_(b.owner);
-        return own === "Gabriel" || own === "Annika";
+        return own === "P1" || own === "P2";
       };
       const allJointTransfers = state.bookings.filter(isInternalJointTransfer_);
       const transferInGemeinsam = allJointTransfers.reduce((s, b) => s + (Number(b.amount) || 0), 0);
-      const transferOutOwner = (mode === "Gabriel" || mode === "Annika")
+      const transferOutOwner = (mode === "P1" || mode === "P2")
         ? allJointTransfers
             .filter((b) => normalizeOwnerKey_(b.owner) === mode)
             .reduce((s, b) => s + (Number(b.amount) || 0), 0)
@@ -5127,7 +5225,7 @@
           if (item) openFixedCostDetail(item);
         });
       });
-      // Versicherungen list (owner-filtered; Familie -> Gemeinsam, Partner 1 -> Gabriel, Partner 2 -> Annika)
+      // Versicherungen list (owner-filtered; Familie -> Gemeinsam, Partner 1 -> P1, Partner 2 -> P2)
       const insMetaEl = document.getElementById("versicherungenMeta");
       if (insMetaEl) insMetaEl.textContent = `${fmtEur(insSum)} / Monat · ${filteredIns.length} ${filteredIns.length === 1 ? "Vertrag" : "Verträge"}`;
       document.getElementById("versicherungenList").innerHTML = filteredIns.length === 0
@@ -7367,8 +7465,10 @@
             ${a.ticker && a.ticker !== "CASH" ? detailRow("WKN / Ticker", a.ticker) : ""}
           </div>
           ${a.note ? `<p class="text-[13.5px] mt-4 leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(a.note)}</p>` : ""}
+          <div id="assetResearchMount" class="mt-4"></div>
         `);
         selectAssetChartRange("1T");
+        if (typeof loadPortfolioAssetResearch_ === "function") loadPortfolioAssetResearch_(a);
         return;
       }
       openDetailSheet(`
@@ -7592,7 +7692,10 @@
     });
     document.querySelectorAll(".accordion-trigger").forEach((trigger) => {
       trigger.addEventListener("click", () => {
-        trigger.closest(".accordion-item").classList.toggle("open");
+        const item = trigger.closest(".accordion-item");
+        if (!item) return;
+        const isOpen = item.classList.toggle("open");
+        trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
       });
     });
     document.getElementById("resetDonutFocusBtn")?.addEventListener("click", (e) => {
@@ -8253,6 +8356,533 @@
     fcEnsureBaseHistory_(state.activeTab);
     window.fcClearAllCaches_ = fcClearAllCaches_;
     window.fcCacheTsKey_ = FC_CACHE_TS_KEY;
+  
+    // =========================================================================
+    // GLOBALE ASSET-SUCHE & DETAIL-SHEET (fc-shell-v57)
+    // =========================================================================
+    let _globalSearchCat = "all";
+    let _globalSearchTimer = null;
+    let _globalSearchSeq = 0;
+    let _globalSearchItems = [];
+    let _extActiveItem = null;
+    let _extActiveRange = "1T";
+    let _extChartSeq = 0;
+    let _extFullDesc = "";
+    let _extDescExpanded = false;
+    function fmtMarketCapShort_(val) {
+      const n = Number(val);
+      if (!isFinite(n) || n <= 0) return "—";
+      if (n >= 1e12) return `${(n / 1e12).toLocaleString("de-DE", { maximumFractionDigits: 2 })} Bio. €`;
+      if (n >= 1e9) return `${(n / 1e9).toLocaleString("de-DE", { maximumFractionDigits: 2 })} Mrd. €`;
+      if (n >= 1e6) return `${(n / 1e6).toLocaleString("de-DE", { maximumFractionDigits: 1 })} Mio. €`;
+      return fmtEur(n);
+    }
+    function matchSearchCategory_(assetClass, filterCat) {
+      if (!filterCat || filterCat === "all") return true;
+      const c = String(assetClass || "").toLowerCase();
+      if (filterCat === "Aktien") return c.includes("aktie") || c.includes("equity");
+      if (filterCat === "ETFs") return c.includes("etf") || c.includes("fond");
+      if (filterCat === "Krypto") return c.includes("krypto") || c.includes("crypto");
+      return true;
+    }
+    function findMatchingDepotAsset_(item) {
+      if (!item || !Array.isArray(ASSETS)) return null;
+      const sym = String(item.symbol || "").trim().toUpperCase();
+      const isin = String(item.isin || "").trim().toUpperCase();
+      const nameL = String(item.name || "").trim().toLowerCase();
+      return ASSETS.find((a) => {
+        const at = String(a.ticker || "").trim().toUpperCase();
+        const an = String(a.name || "").trim().toLowerCase();
+        if (sym && at && (at === sym || at.endsWith(":" + sym) || sym.startsWith(at + "."))) return true;
+        if (isin && an.includes(isin.toLowerCase())) return true;
+        if (nameL && nameL.length >= 4 && an === nameL) return true;
+        return false;
+      }) || null;
+    }
+    function triggerGlobalSearchDebounced_(rawQ, delayMs) {
+      const q = String(rawQ || "").trim();
+      const sec = document.getElementById("searchGlobalSection");
+      const statusEl = document.getElementById("searchGlobalStatus");
+      const listEl = document.getElementById("searchGlobalResults");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      if (clearBtn) clearBtn.classList.toggle("hidden", q.length === 0);
+      if (clearBtn) clearBtn.classList.toggle("flex", q.length > 0);
+      if (_globalSearchTimer) clearTimeout(_globalSearchTimer);
+      if (q.length < 2) {
+        _globalSearchItems = [];
+        if (sec) sec.classList.add("hidden");
+        if (listEl) listEl.innerHTML = "";
+        return;
+      }
+      if (sec) sec.classList.remove("hidden");
+      if (statusEl) statusEl.textContent = "Suche läuft…";
+      if (listEl) {
+        listEl.innerHTML = '<div class="px-4 py-5 text-center text-[13px]" style="color: var(--text-muted);">Suche weltweite Assets…</div>';
+      }
+      const wait = typeof delayMs === "number" ? delayMs : 350;
+      const mySeq = ++_globalSearchSeq;
+      _globalSearchTimer = setTimeout(() => {
+        if (typeof google === "undefined" || !google.script || !google.script.run || typeof google.script.run.searchAssets !== "function") {
+          if (statusEl) statusEl.textContent = "Offline";
+          if (listEl) listEl.innerHTML = '<div class="px-4 py-4 text-[13px]" style="color: var(--text-muted);">Live-Suche benötigt API-Verbindung.</div>';
+          return;
+        }
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (mySeq !== _globalSearchSeq) return;
+            _globalSearchItems = (res && Array.isArray(res.results)) ? res.results : [];
+            renderGlobalSearchResults_();
+          })
+          .withFailureHandler(() => {
+            if (mySeq !== _globalSearchSeq) return;
+            if (statusEl) statusEl.textContent = "Fehler";
+            if (listEl) listEl.innerHTML = '<div class="px-4 py-4 text-[13px]" style="color: var(--text-muted);">Suche aktuell nicht erreichbar.</div>';
+          })
+          .searchAssets(q);
+      }, wait);
+    }
+    function renderGlobalSearchResults_() {
+      const listEl = document.getElementById("searchGlobalResults");
+      const statusEl = document.getElementById("searchGlobalStatus");
+      if (!listEl) return;
+      const filtered = _globalSearchItems.filter((it) => matchSearchCategory_(it.assetClass, _globalSearchCat));
+      if (statusEl) statusEl.textContent = `${filtered.length} Treffer`;
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="px-4 py-4 text-[13px]" style="color: var(--text-muted);">Keine globalen Treffer in dieser Kategorie.</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map((it, idx) => {
+        const depotMatch = findMatchingDepotAsset_(it);
+        const subParts = [it.symbol || it.coinId || "", it.assetClass || "", it.exchange || ""].filter(Boolean);
+        if (it.wkn) subParts.push("WKN " + it.wkn);
+        return `
+          <button type="button" class="surface-row w-full px-4 py-3 flex items-center justify-between gap-3 text-left" data-ext-idx="${idx}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[14.5px] font-semibold truncate">${escapeHtml(it.name || it.symbol)}</span>
+                ${depotMatch ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0" style="background-color: var(--accent-green-soft); color: var(--accent-green);">Im Depot</span>' : ''}
+              </div>
+              <div class="text-[12px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(subParts.join(" · "))}</div>
+            </div>
+            <span class="text-[13px] shrink-0" style="color: var(--text-muted);">›</span>
+          </button>
+        `;
+      }).join("");
+      listEl.querySelectorAll("[data-ext-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = filtered[Number(btn.dataset.extIdx)];
+          if (item) openExternalAssetDetail(item);
+        });
+      });
+    }
+    function openExternalAssetDetail(item) {
+      const sheet = document.getElementById("extAssetSheet");
+      if (!sheet || !item) return;
+      _extActiveItem = Object.assign({}, item);
+      _extActiveRange = "1T";
+      _extDescExpanded = false;
+      _extFullDesc = "";
+      const depotMatch = findMatchingDepotAsset_(item);
+      document.getElementById("extSheetTitle").textContent = item.name || item.symbol || "Asset";
+      document.getElementById("extSheetSubtitle").textContent = [item.symbol, item.assetClass, item.exchange].filter(Boolean).join(" · ") || "—";
+      document.getElementById("extSheetWkn").textContent = item.wkn || "—";
+      document.getElementById("extSheetIsin").textContent = item.isin || "—";
+      document.getElementById("extSheetPrice").textContent = depotMatch ? fmtEur(depotMatch.value / (depotMatch.shares || 1)) : "—";
+      document.getElementById("extSheetDelta").textContent = "Lade Kursdaten…";
+      document.getElementById("extSheetDelta").className = "text-[13px] font-semibold tabular mt-0.5";
+      document.getElementById("extSheetDesc").textContent = "Lade Beschreibung…";
+      document.getElementById("extSheetDescToggle").classList.add("hidden");
+      document.getElementById("extSheetWebsite").classList.add("hidden");
+      document.getElementById("extMetricsGrid").innerHTML = '<div class="col-span-2 text-[12.5px]" style="color: var(--text-muted);">Lade Kennzahlen…</div>';
+      // Depot Box
+      const depotBox = document.getElementById("extDepotBox");
+      const depotGrid = document.getElementById("extDepotGrid");
+      if (depotMatch && depotBox && depotGrid) {
+        depotBox.classList.remove("hidden");
+        const gainVal = (depotMatch.costBasis !== null && depotMatch.costBasis > 0) ? (depotMatch.value - depotMatch.costBasis) : null;
+        depotGrid.innerHTML = `
+          <div><div class="text-[11px]" style="color: var(--text-muted);">Bestand</div><div class="font-semibold">${depotMatch.shares !== null ? fmtShares(depotMatch.shares) + " Stk." : "—"}</div></div>
+          <div class="text-right"><div class="text-[11px]" style="color: var(--text-muted);">Wert</div><div class="font-semibold">${fmtEur(depotMatch.value)}</div></div>
+          <div><div class="text-[11px]" style="color: var(--text-muted);">Einstand</div><div class="font-semibold">${depotMatch.costBasis > 0 ? fmtEur(depotMatch.costBasis) : "—"}</div></div>
+          <div class="text-right"><div class="text-[11px]" style="color: var(--text-muted);">Gewinn</div><div class="font-semibold ${gainVal !== null ? (gainVal >= 0 ? 'gain' : 'loss') : ''}">${gainVal !== null ? fmtEurSigned(gainVal) : "—"}</div></div>
+          ${depotMatch.savingsRate > 0 ? `<div class="col-span-2 pt-1" style="border-top: 1px solid var(--border);"><span style="color: var(--text-muted);">Sparrate:</span> <span class="font-semibold">${fmtEur(depotMatch.savingsRate)}/M</span></div>` : ""}
+        `;
+      } else if (depotBox) {
+        depotBox.classList.add("hidden");
+      }
+      document.querySelectorAll("[data-ext-range]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.extRange === "1T");
+      });
+      sheet.classList.add("open");
+      sheet.setAttribute("aria-hidden", "false");
+      // Load Details & Chart in parallel
+      loadExternalAssetDetails_(item);
+      loadExternalAssetChart_(item, "1T");
+    }
+    function closeExternalAssetDetail() {
+      const sheet = document.getElementById("extAssetSheet");
+      if (!sheet) return;
+      sheet.classList.remove("open");
+      sheet.setAttribute("aria-hidden", "true");
+    }
+    function loadExternalAssetDetails_(item) {
+      if (typeof google === "undefined" || !google.script || !google.script.run || typeof google.script.run.getAssetDetails !== "function") {
+        document.getElementById("extSheetDesc").textContent = "Details benötigen eine aktive Backend-Verbindung.";
+        return;
+      }
+      google.script.run
+        .withSuccessHandler((d) => {
+          if (!d || !_extActiveItem) return;
+          if (d.name) document.getElementById("extSheetTitle").textContent = d.name;
+          document.getElementById("extSheetSubtitle").textContent = [d.symbol || item.symbol, d.assetClass || item.assetClass, d.exchange || item.exchange].filter(Boolean).join(" · ") || "—";
+          if (d.wkn) document.getElementById("extSheetWkn").textContent = d.wkn;
+          if (d.isin) document.getElementById("extSheetIsin").textContent = d.isin;
+          if (d.price !== null && isFinite(Number(d.price))) {
+            document.getElementById("extSheetPrice").textContent = fmtAssetUnitPrice_(Number(d.price));
+          }
+          const deltaEl = document.getElementById("extSheetDelta");
+          if (d.dayChangePct !== null && isFinite(Number(d.dayChangePct))) {
+            const pct = Number(d.dayChangePct);
+            const eur = (d.dayChangeEur !== null && isFinite(Number(d.dayChangeEur))) ? Number(d.dayChangeEur) : null;
+            deltaEl.className = `text-[13px] font-semibold tabular mt-0.5 ${pct >= 0 ? "gain" : "loss"}`;
+            deltaEl.textContent = `${pct >= 0 ? "▲" : "▼"} ${eur !== null ? fmtEurSigned(eur) + " (" : ""}${fmtPct(pct)}${eur !== null ? ")" : ""} heute`;
+          } else {
+            deltaEl.className = "text-[13px] font-semibold tabular mt-0.5";
+            deltaEl.textContent = "—";
+          }
+          const hi = (d.fiftyTwoWeekHigh !== null && isFinite(Number(d.fiftyTwoWeekHigh))) ? fmtAssetUnitPrice_(d.fiftyTwoWeekHigh) : "—";
+          const lo = (d.fiftyTwoWeekLow !== null && isFinite(Number(d.fiftyTwoWeekLow))) ? fmtAssetUnitPrice_(d.fiftyTwoWeekLow) : "—";
+          const mcap = d.marketCap ? fmtMarketCapShort_(d.marketCap) : "—";
+          const pe = (d.peRatio !== null && isFinite(Number(d.peRatio))) ? Number(d.peRatio).toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "—";
+          const dy = (d.dividendYield !== null && isFinite(Number(d.dividendYield))) ? fmtPct(Number(d.dividendYield), false) : "—";
+          const sec = [d.sector, d.industry].filter(Boolean).join(" · ") || "—";
+          const kpiCell = (lbl, val) => `
+            <div class="rounded-xl p-2.5" style="background-color: var(--bg); border: 1px solid var(--border);">
+              <div class="text-[11px]" style="color: var(--text-muted);">${lbl}</div>
+              <div class="text-[13px] font-semibold mt-0.5 truncate">${escapeHtml(String(val))}</div>
+            </div>`;
+          document.getElementById("extMetricsGrid").innerHTML = [
+            kpiCell("Tageschange", (d.dayChangePct !== null && isFinite(Number(d.dayChangePct))) ? fmtPct(Number(d.dayChangePct)) : "—"),
+            kpiCell("52W Hoch / Tief", `${hi} / ${lo}`),
+            kpiCell("Marktkapitalisierung", mcap),
+            kpiCell("KGV", pe),
+            kpiCell("Dividendenrendite", dy),
+            kpiCell("Sektor / Branche", sec)
+          ].join("");
+          _extFullDesc = String(d.description || "").trim();
+          const descEl = document.getElementById("extSheetDesc");
+          const togBtn = document.getElementById("extSheetDescToggle");
+          if (_extFullDesc) {
+            if (_extFullDesc.length > 240) {
+              descEl.textContent = _extFullDesc.slice(0, 240).trim() + "…";
+              togBtn.textContent = "Mehr anzeigen";
+              togBtn.classList.remove("hidden");
+            } else {
+              descEl.textContent = _extFullDesc;
+              togBtn.classList.add("hidden");
+            }
+          } else {
+            descEl.textContent = "Für dieses Asset liegt aktuell keine Beschreibung vor.";
+            togBtn.classList.add("hidden");
+          }
+          const webEl = document.getElementById("extSheetWebsite");
+          if (d.website && /^https?:\/\//i.test(d.website)) {
+            webEl.href = d.website;
+            webEl.classList.remove("hidden");
+          } else {
+            webEl.classList.add("hidden");
+          }
+        })
+        .withFailureHandler(() => {
+          document.getElementById("extSheetDesc").textContent = "Details konnten nicht geladen werden.";
+        })
+        .getAssetDetails(item.symbol || "", item.assetClass || "", item.coinId || "", item.isin || "");
+    }
+    function loadExternalAssetChart_(item, range) {
+      const box = document.getElementById("extChartBox");
+      const scrub = document.getElementById("extChartScrubInfo");
+      if (!box || !item) return;
+      _extActiveRange = range || "1T";
+      if (scrub) scrub.textContent = "";
+      box.innerHTML = '<div class="w-full h-full flex items-center justify-center text-[12.5px]" style="color: var(--text-muted);">Lade Chart…</div>';
+      const mySeq = ++_extChartSeq;
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (mySeq !== _extChartSeq) return;
+          const pts = (res && Array.isArray(res.points)) ? res.points.filter((p) => p && isFinite(Number(p.price))) : [];
+          if (pts.length < 2) {
+            box.innerHTML = '<div class="w-full h-full flex items-center justify-center text-[12.5px]" style="color: var(--text-muted);">Kein Chartverlauf verfügbar.</div>';
+            return;
+          }
+          renderExtChartSvg_(box, scrub, pts, _extActiveRange);
+        })
+        .withFailureHandler(() => {
+          if (mySeq !== _extChartSeq) return;
+          box.innerHTML = '<div class="w-full h-full flex items-center justify-center text-[12.5px]" style="color: var(--text-muted);">Chart konnte nicht geladen werden.</div>';
+        })
+        .getAssetChartHistory({
+          ticker: item.symbol || "",
+          name: item.name || item.symbol || "",
+          category: item.assetClass || "Aktien",
+          coinId: item.coinId || ""
+        }, _extActiveRange);
+    }
+    function renderExtChartSvg_(box, scrub, pts, range) {
+      const W = 360, H = 180, padX = 10, padY = 16;
+      const vals = pts.map((p) => Number(p.price));
+      const minV = Math.min(...vals), maxV = Math.max(...vals);
+      const span = (maxV - minV) || Math.max(1, maxV * 0.02);
+      const xAt = (i) => padX + (i / (pts.length - 1)) * (W - 2 * padX);
+      const yAt = (v) => padY + (1 - (v - minV) / span) * (H - 2 * padY);
+      const up = vals[vals.length - 1] >= vals[0];
+      const stroke = up ? "var(--accent-green, #00c853)" : "var(--accent-red, #ef4444)";
+      const dLine = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(Number(p.price)).toFixed(1)}`).join(" ");
+      const dArea = `${dLine} L${xAt(pts.length - 1).toFixed(1)},${H} L${xAt(0).toFixed(1)},${H} Z`;
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="w-full h-full block touch-none" id="extChartSvg">
+          <path d="${dArea}" fill="${up ? 'rgba(0,200,83,0.12)' : 'rgba(239,68,68,0.12)'}"></path>
+          <path d="${dLine}" fill="none" stroke="${stroke}" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+          <line id="extCrossLine" x1="0" y1="0" x2="0" y2="${H}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3,3" style="display:none;" vector-effect="non-scaling-stroke"></line>
+          <circle id="extCrossDot" cx="0" cy="0" r="4" fill="${stroke}" style="display:none;"></circle>
+        </svg>`;
+      const svg = box.querySelector("#extChartSvg");
+      const line = box.querySelector("#extCrossLine");
+      const dot = box.querySelector("#extCrossDot");
+      const showAt = (clientX) => {
+        const rect = svg.getBoundingClientRect();
+        const rel = Math.max(0, Math.min(1, (clientX - rect.left) / (rect.width || 1)));
+        const idx = Math.round(rel * (pts.length - 1));
+        const p = pts[idx];
+        const cx = xAt(idx), cy = yAt(Number(p.price));
+        line.setAttribute("x1", cx); line.setAttribute("x2", cx); line.style.display = "block";
+        dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.style.display = "block";
+        if (scrub) {
+          const dt = p.ts ? new Date(Number(p.ts)) : null;
+          const lbl = dt && !isNaN(dt.getTime())
+            ? (range === "1T"
+              ? dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr"
+              : dt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: range === "5J" || range === "Max" ? "2-digit" : undefined }))
+            : "";
+          scrub.textContent = `${fmtAssetUnitPrice_(Number(p.price))}${lbl ? " · " + lbl : ""}`;
+        }
+      };
+      const hide = () => { line.style.display = "none"; dot.style.display = "none"; if (scrub) scrub.textContent = ""; };
+      svg.addEventListener("pointermove", (e) => showAt(e.clientX));
+      svg.addEventListener("pointerdown", (e) => showAt(e.clientX));
+      svg.addEventListener("pointerleave", hide);
+      svg.addEventListener("pointerup", hide);
+    }
+    // Wire up Search UI & External Asset Detail Sheet events
+    document.addEventListener("DOMContentLoaded", () => {
+      const inp = document.getElementById("globalSearchInput");
+      const clr = document.getElementById("clearSearchBtn");
+      if (inp) {
+        inp.addEventListener("input", () => triggerGlobalSearchDebounced_(inp.value, 350));
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            triggerGlobalSearchDebounced_(inp.value, 0);
+          }
+        });
+      }
+      if (clr && inp) {
+        clr.addEventListener("click", () => {
+          inp.value = "";
+          if (typeof renderSearchResults === "function") renderSearchResults();
+          triggerGlobalSearchDebounced_("", 0);
+          inp.focus();
+        });
+      }
+      document.querySelectorAll("[data-search-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          _globalSearchCat = btn.dataset.searchCat || "all";
+          document.querySelectorAll("[data-search-cat]").forEach((b) => {
+            const act = b === btn;
+            b.classList.toggle("active", act);
+            b.setAttribute("aria-selected", act ? "true" : "false");
+          });
+          if (typeof renderSearchResults === "function") renderSearchResults();
+          renderGlobalSearchResults_();
+        });
+      });
+      document.getElementById("extSheetCloseBtn")?.addEventListener("click", closeExternalAssetDetail);
+      document.getElementById("extAssetSheet")?.addEventListener("click", (e) => {
+        if (e.target.id === "extAssetSheet") closeExternalAssetDetail();
+      });
+      document.getElementById("extSheetDescToggle")?.addEventListener("click", () => {
+        const descEl = document.getElementById("extSheetDesc");
+        const togBtn = document.getElementById("extSheetDescToggle");
+        _extDescExpanded = !_extDescExpanded;
+        if (_extDescExpanded) {
+          descEl.textContent = _extFullDesc;
+          togBtn.textContent = "Weniger anzeigen";
+        } else {
+          descEl.textContent = _extFullDesc.slice(0, 240).trim() + "…";
+          togBtn.textContent = "Mehr anzeigen";
+        }
+      });
+      document.querySelectorAll("[data-ext-range]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const r = btn.dataset.extRange || "1T";
+          document.querySelectorAll("[data-ext-range]").forEach((b) => b.classList.toggle("active", b === btn));
+          if (_extActiveItem) loadExternalAssetChart_(_extActiveItem, r);
+        });
+      });
+    });
+  
+    // =========================================================================
+    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v58)
+    // =========================================================================
+    const _assetResearchCache = {};
+    let _assetResearchSeq = 0;
+    function isResearchEligibleAsset_(a) {
+      if (!a) return false;
+      const cat = String(a.category || "").toLowerCase();
+      if (/immobil|haus|wald|cash|tagesgeld|giro|altersvorsorge|rente|edelmetall|gold|silber|weiteres/.test(cat)) {
+        return false;
+      }
+      return /aktie|etf|fond|krypto|crypto/.test(cat);
+    }
+    function deriveAssetTickerForResearch_(a) {
+      const raw = String((a && a.ticker) || "").trim();
+      if (!raw || raw === "CASH") return "";
+      if (/^CURRENCY:/i.test(raw)) return raw.replace(/^CURRENCY:/i, "").replace(/EUR$/i, "").trim();
+      // Remove Google Finance exchange prefix like ETR:SAP -> SAP.DE, NASDAQ:AAPL -> AAPL
+      if (raw.includes(":")) {
+        const parts = raw.split(":");
+        const ex = String(parts[0] || "").toUpperCase();
+        const sym = String(parts[1] || "").trim();
+        if (!sym) return "";
+        if (ex === "ETR" || ex === "FRA") return sym.includes(".") ? sym : sym + ".DE";
+        if (ex === "SWX") return sym.includes(".") ? sym : sym + ".SW";
+        if (ex === "VIE") return sym.includes(".") ? sym : sym + ".VI";
+        if (ex === "EPA") return sym.includes(".") ? sym : sym + ".PA";
+        if (ex === "AMS") return sym.includes(".") ? sym : sym + ".AS";
+        return sym;
+      }
+      return raw;
+    }
+    function deriveIsinFromAsset_(a) {
+      const pool = `${(a && a.ticker) || ""} ${(a && a.name) || ""} ${(a && a.note) || ""}`.toUpperCase();
+      const m = pool.match(/\b([A-Z]{2}[0-9A-Z]{9}[0-9])\b/);
+      return m ? m[1] : "";
+    }
+    function deriveWknFromIsinClient_(isin) {
+      const s = String(isin || "").trim().toUpperCase();
+      return /^DE[0-9A-Z]{9}[0-9]$/.test(s) ? s.substring(5, 11) : "";
+    }
+    function renderPortfolioResearchBlock_(mount, d, fallbackIsin) {
+      if (!mount || !d) return;
+      const isin = String(d.isin || fallbackIsin || "").trim();
+      const wkn = String(d.wkn || deriveWknFromIsinClient_(isin) || "").trim();
+      const exch = String(d.exchange || "").trim();
+      const hi = (d.fiftyTwoWeekHigh !== null && d.fiftyTwoWeekHigh !== undefined && isFinite(Number(d.fiftyTwoWeekHigh))) ? fmtAssetUnitPrice_(d.fiftyTwoWeekHigh) : "—";
+      const lo = (d.fiftyTwoWeekLow !== null && d.fiftyTwoWeekLow !== undefined && isFinite(Number(d.fiftyTwoWeekLow))) ? fmtAssetUnitPrice_(d.fiftyTwoWeekLow) : "—";
+      const mcap = d.marketCap ? fmtMarketCapShort_(d.marketCap) : "—";
+      const pe = (d.peRatio !== null && d.peRatio !== undefined && isFinite(Number(d.peRatio))) ? Number(d.peRatio).toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "—";
+      const dy = (d.dividendYield !== null && d.dividendYield !== undefined && isFinite(Number(d.dividendYield))) ? fmtPct(Number(d.dividendYield), false) : "—";
+      const sec = [d.sector, d.industry].filter(Boolean).join(" · ") || "—";
+      const desc = String(d.description || "").trim();
+      const web = (d.website && /^https?:\/\//i.test(d.website)) ? d.website : "";
+      const kpiCell = (lbl, val) => `
+        <div class="rounded-xl p-2.5" style="background-color: var(--bg); border: 1px solid var(--border);">
+          <div class="text-[11px]" style="color: var(--text-muted);">${lbl}</div>
+          <div class="text-[13px] font-semibold mt-0.5 truncate">${escapeHtml(String(val))}</div>
+        </div>`;
+      const hasAnyKpi = (hi !== "—" || lo !== "—" || mcap !== "—" || pe !== "—" || dy !== "—" || sec !== "—");
+      const hasMeta = !!(wkn || isin || exch);
+      if (!hasMeta && !hasAnyKpi && !desc) {
+        mount.innerHTML = "";
+        return;
+      }
+      const shortDesc = desc.length > 240 ? (desc.slice(0, 240).trim() + "…") : desc;
+      mount.innerHTML = `
+        <div class="space-y-3.5 pt-3" style="border-top: 1px solid var(--border);">
+          ${hasMeta ? `
+            <div class="flex items-center flex-wrap gap-x-4 gap-y-1 text-[12px] tabular" style="color: var(--text-secondary);">
+              ${wkn ? `<span>WKN: <strong style="color: var(--text);">${escapeHtml(wkn)}</strong></span>` : ""}
+              ${isin ? `<span>ISIN: <strong style="color: var(--text);">${escapeHtml(isin)}</strong></span>` : ""}
+              ${exch ? `<span>Börse: <strong style="color: var(--text);">${escapeHtml(exch)}</strong></span>` : ""}
+            </div>
+          ` : ""}
+          ${hasAnyKpi ? `
+            <div class="space-y-2">
+              <div class="text-[12px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Bewertung &amp; Kennzahlen</div>
+              <div class="grid grid-cols-2 gap-2.5 text-[13px] tabular">
+                ${kpiCell("52W Hoch / Tief", (hi !== "—" || lo !== "—") ? `${hi} / ${lo}` : "—")}
+                ${kpiCell("Marktkapitalisierung", mcap)}
+                ${kpiCell("KGV", pe)}
+                ${kpiCell("Dividendenrendite", dy)}
+                ${sec !== "—" ? `<div class="col-span-2 rounded-xl p-2.5" style="background-color: var(--bg); border: 1px solid var(--border);"><div class="text-[11px]" style="color: var(--text-muted);">Sektor / Branche</div><div class="text-[13px] font-semibold mt-0.5">${escapeHtml(sec)}</div></div>` : ""}
+              </div>
+            </div>
+          ` : ""}
+          ${desc ? `
+            <div class="space-y-2">
+              <div class="text-[12px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Aufgabe &amp; Beschreibung</div>
+              <div class="rounded-xl p-3.5 text-[13.5px] leading-relaxed" style="background-color: var(--bg); border: 1px solid var(--border); color: var(--text-secondary);">
+                <p id="pfResDescText">${escapeHtml(shortDesc)}</p>
+                ${desc.length > 240 ? `<button type="button" id="pfResDescToggle" class="mt-2 text-[12.5px] font-semibold" style="color: var(--accent-green);">Mehr anzeigen</button>` : ""}
+                ${web ? `<a href="${escapeHtml(web)}" target="_blank" rel="noopener noreferrer" class="mt-2 block text-[12.5px] font-medium underline" style="color: var(--text-muted);">Offizielle Website ›</a>` : ""}
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      if (desc.length > 240) {
+        let expanded = false;
+        const tBtn = mount.querySelector("#pfResDescToggle");
+        const dTxt = mount.querySelector("#pfResDescText");
+        if (tBtn && dTxt) {
+          tBtn.addEventListener("click", () => {
+            expanded = !expanded;
+            dTxt.textContent = expanded ? desc : shortDesc;
+            tBtn.textContent = expanded ? "Weniger anzeigen" : "Mehr anzeigen";
+          });
+        }
+      }
+    }
+    function loadPortfolioAssetResearch_(a) {
+      const mount = document.getElementById("assetResearchMount");
+      if (!mount) return;
+      if (!isResearchEligibleAsset_(a)) {
+        mount.innerHTML = "";
+        return;
+      }
+      const isCrypto = /krypto|crypto/i.test(String(a.category || "")) || /^CURRENCY:/i.test(String(a.ticker || ""));
+      const sym = deriveAssetTickerForResearch_(a);
+      const coinId = isCrypto ? String(a.coinId || "").trim().toLowerCase() : "";
+      const isin = deriveIsinFromAsset_(a);
+      const cacheKey = `${String(a.category || "")}|${sym}|${coinId}|${String(a.name || "")}`.toLowerCase();
+      if (_assetResearchCache[cacheKey]) {
+        renderPortfolioResearchBlock_(mount, _assetResearchCache[cacheKey], isin);
+        return;
+      }
+      if (typeof google === "undefined" || !google.script || !google.script.run || typeof google.script.run.getAssetDetails !== "function") {
+        mount.innerHTML = "";
+        return;
+      }
+      const mySeq = ++_assetResearchSeq;
+      mount.innerHTML = '<div class="pt-3 text-[12px]" style="border-top: 1px solid var(--border); color: var(--text-muted);">Lade Kennzahlen &amp; Beschreibung…</div>';
+      google.script.run
+        .withSuccessHandler((d) => {
+          if (mySeq !== _assetResearchSeq) return;
+          const liveMount = document.getElementById("assetResearchMount");
+          if (!liveMount) return;
+          if (!d || d.ok === false) {
+            liveMount.innerHTML = "";
+            return;
+          }
+          _assetResearchCache[cacheKey] = d;
+          renderPortfolioResearchBlock_(liveMount, d, isin);
+        })
+        .withFailureHandler(() => {
+          if (mySeq !== _assetResearchSeq) return;
+          const liveMount = document.getElementById("assetResearchMount");
+          if (liveMount) liveMount.innerHTML = "";
+        })
+        .getAssetDetails(sym || String(a.name || ""), String(a.category || ""), coinId, isin);
+    }
   </script>
   <div id="pwaSetupOverlay" class="hidden fixed inset-0 z-[200] flex items-center justify-center px-5" style="background-color: var(--bg);">
     <div class="w-full max-w-[360px] space-y-4">
@@ -8352,6 +8982,15 @@
               range: range || '1T'
             }, _ok, _err);
           },
+          searchAssets: function(q) { apiGet('searchAssets', { q: q || '' }, _ok, _err); },
+          getAssetDetails: function(symbol, assetClass, coinId, isin) {
+            apiGet('getAssetDetails', {
+              symbol: symbol || '',
+              assetClass: assetClass || '',
+              coinId: coinId || '',
+              isin: isin || ''
+            }, _ok, _err);
+          },
           refreshLivePrices: function() { apiGet('refresh', {}, _ok, _err); }
         };
         return api;
@@ -8420,4 +9059,4 @@
   </script>
 </body>
 </html>
-"sw.js" wird angezeigt.
+"index.html" wird angezeigt.

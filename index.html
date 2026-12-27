@@ -1289,6 +1289,113 @@
           </div>
         </div>
       </section>
+      <!-- Klumpenrisiko & Konzentration -->
+      <section id="analyticsRiskCard" class="surface-card px-4 py-4 sm:p-5 w-full max-w-full">
+        <div class="flex items-center justify-between gap-2 pb-3">
+          <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Klumpenrisiko &amp; Konzentration</h2>
+          <span id="riskStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0" style="background-color: var(--surface-alt); color: var(--text-secondary);">—</span>
+        </div>
+        <div id="riskCardBody">
+          <div class="w-full h-2 rounded-full overflow-hidden flex" style="background-color: var(--surface-alt);" aria-hidden="true">
+            <div id="riskBarTop1" style="width: 0%; background-color: var(--gain-text, #10b981);"></div>
+            <div id="riskBarTop3" style="width: 0%; background-color: #60a5fa;"></div>
+            <div id="riskBarTop5" style="width: 0%; background-color: #94a3b8;"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 mt-3.5">
+            <div class="min-w-0">
+              <div class="text-[11px]" style="color: var(--text-muted);">Größte Pos.</div>
+              <div id="riskTop1Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
+              <div id="riskTop1Name" class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">—</div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[11px]" style="color: var(--text-muted);">Top 3 Anteil</div>
+              <div id="riskTop3Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
+              <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">vom Depot</div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[11px]" style="color: var(--text-muted);">Top 5 Anteil</div>
+              <div id="riskTop5Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
+              <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">vom Depot</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Top Gewinner & Verlierer (Tag | Max) -->
+      <section id="analyticsMoversCard" class="surface-card px-4 py-4 sm:p-5 w-full max-w-full">
+        <div class="flex items-center justify-between gap-2 pb-3">
+          <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Top Gewinner &amp; Verlierer</h2>
+          <div class="inline-flex items-center p-0.5 rounded-full shrink-0" role="tablist" aria-label="Zeitraum Top Gewinner und Verlierer" style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+            <button type="button" id="moversModeDayBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer" role="tab" aria-selected="true" onclick="setMoversViewMode('day')" style="background-color: var(--text); color: var(--surface);">Tag</button>
+            <button type="button" id="moversModeMaxBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer" role="tab" aria-selected="false" onclick="setMoversViewMode('max')" style="background-color: transparent; color: var(--text-secondary);">Max</button>
+          </div>
+        </div>
+        <div id="moversCardBody" class="space-y-3"></div>
+      </section>
+      <!-- Währungs- & Expositions-Mix -->
+      <section id="analyticsCurrencyCard" class="surface-card px-4 py-4 sm:p-5 w-full max-w-full">
+        <div class="flex items-center justify-between gap-2 pb-3">
+          <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Währungs- &amp; Expositions-Mix</h2>
+          <span id="currencyNonEurBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 tabular" style="background-color: var(--surface-alt); color: var(--text-secondary);">—</span>
+        </div>
+        <div id="currencyBar" class="w-full h-2.5 rounded-full overflow-hidden flex" style="background-color: var(--surface-alt);" aria-label="Währungs- und Expositions-Balken"></div>
+        <div id="currencyLegend" class="grid grid-cols-2 gap-x-4 gap-y-2 mt-3.5"></div>
+        <div id="currencyFooter" class="text-[11.5px] mt-3 pt-2.5" style="color: var(--text-muted); border-top: 1px solid var(--border);">—</div>
+      </section>
+      <!-- Sparrate vs. Kursgewinn -->
+      <section id="analyticsSavingsGainCard" class="surface-card px-4 py-4 sm:p-5 w-full max-w-full">
+        <div class="flex items-center justify-between gap-2 pb-3">
+          <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Sparrate vs. Kursgewinn</h2>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-3.5">
+          <div class="min-w-0">
+            <div class="text-[11px]" style="color: var(--text-muted);">Monatl. Sparrate</div>
+            <div id="sgMonthlyRate" class="text-[18px] font-bold tabular leading-tight mt-0.5">—</div>
+          </div>
+          <div class="min-w-0 text-right">
+            <div class="text-[11px]" style="color: var(--text-muted);">Kursgewinn gesamt</div>
+            <div id="sgTotalGain" class="text-[18px] font-bold tabular leading-tight mt-0.5">—</div>
+          </div>
+        </div>
+        <div id="sgCompareBar" class="w-full h-2.5 rounded-full overflow-hidden flex" style="background-color: var(--surface-alt);" aria-label="Verhältnis Einzahlungen zu Kursgewinn"></div>
+        <div class="flex items-center justify-between gap-2 mt-2 text-[11.5px] tabular">
+          <span id="sgPaidLabel" style="color: var(--text-secondary);">—</span>
+          <span id="sgMarketLabel" style="color: var(--text-secondary);">—</span>
+        </div>
+        <div id="sgFooter" class="text-[11.5px] mt-3 pt-2.5 tabular" style="color: var(--text-muted); border-top: 1px solid var(--border);">—</div>
+      </section>
+      <!-- Nettovermögen-Entwicklung -->
+      <section id="analyticsNetWorthCard" class="surface-card px-4 py-4 sm:p-5 w-full max-w-full">
+        <div class="flex items-center justify-between gap-2 pb-1">
+          <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Nettovermögen-Entwicklung</h2>
+          <span id="nwMaxBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 tabular" style="background-color: var(--surface-alt); color: var(--text-secondary);">Max —</span>
+        </div>
+        <div class="mb-1">
+          <div id="nwLiveValue" class="text-[28px] sm:text-[30px] leading-[1.1] font-bold tabular">—</div>
+          <div id="nwLiveDelta" class="text-[13px] font-semibold tabular mt-0.5">—</div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 my-2.5 text-[11px] tabular">
+          <div class="min-w-0">
+            <div style="color: var(--text-muted);">Brutto</div>
+            <div id="nwGrossVal" class="font-semibold truncate mt-0.5">—</div>
+          </div>
+          <div class="min-w-0">
+            <div style="color: var(--text-muted);">Restschuld</div>
+            <div id="nwDebtVal" class="font-semibold truncate mt-0.5">—</div>
+          </div>
+          <div class="min-w-0 text-right">
+            <div style="color: var(--text-muted);">Liquide</div>
+            <div id="nwLiquidVal" class="font-semibold truncate mt-0.5">—</div>
+          </div>
+        </div>
+        <div class="asset-chart-wrap" id="nwChartBox"></div>
+        <div id="nwChartBadge" class="text-[11px] mt-1" style="color: var(--text-muted);">gestrichelt: Liquides Vermögen (Depot + Cash)</div>
+        <div class="asset-tf-row mt-2" role="tablist" aria-label="Zeitraum Nettovermögen">
+          <button type="button" class="asset-tf-btn" data-nw-tf="1M" onclick="selectNetWorthRange('1M')">1M</button>
+          <button type="button" class="asset-tf-btn" data-nw-tf="6M" onclick="selectNetWorthRange('6M')">6M</button>
+          <button type="button" class="asset-tf-btn" data-nw-tf="1J" onclick="selectNetWorthRange('1J')">1J</button>
+          <button type="button" class="asset-tf-btn active" data-nw-tf="Max" onclick="selectNetWorthRange('Max')">Max</button>
+        </div>
+      </section>
       <!-- Second Interactive Exploding SVG Doughnut Chart: Einnahmen & Ausgaben -->
       <section id="cashflowDonutCard" class="surface-card px-2 py-4 sm:p-5 w-full max-w-full overflow-visible">
         <div class="flex items-center justify-between gap-2 px-2 pb-2">
@@ -1433,12 +1540,12 @@
           </svg>
           <span>Portfolio</span>
         </button>
-        <button class="nav-btn" data-tab="allokation" aria-label="Dashboard">
+        <button class="nav-btn" data-tab="allokation" aria-label="Analytics">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
             <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
           </svg>
-          <span>Dashboard</span>
+          <span>Analytics</span>
         </button>
         <button class="nav-btn" data-tab="cash">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2095,7 +2202,7 @@
       if (themeLabel) themeLabel.textContent = state.theme === "dark" ? "Hellmodus" : "Dunkelmodus";
       saveState();
       renderAllocationBar();
-      if (typeof renderCashflowDonut_ === 'function') renderCashflowDonut_();
+      if (typeof renderAnalyticsRiskCard_ === 'function') renderAnalyticsRiskCard_(); if (typeof renderAnalyticsMoversCard_ === 'function') renderAnalyticsMoversCard_(); if (typeof renderAnalyticsCurrencyCard_ === 'function') renderAnalyticsCurrencyCard_(); if (typeof renderAnalyticsSavingsGainCard_ === 'function') renderAnalyticsSavingsGainCard_(); if (typeof renderAnalyticsNetWorthCard_ === 'function') renderAnalyticsNetWorthCard_(); if (typeof renderCashflowDonut_ === 'function') renderCashflowDonut_();
       renderPortfolioChart();
       renderVerlaufChart();
     }
@@ -2133,7 +2240,7 @@
       } else if (tab === "allokation") {
         requestAnimationFrame(() => {
           renderAllocationBar();
-          if (typeof renderCashflowDonut_ === 'function') renderCashflowDonut_();
+          if (typeof renderAnalyticsRiskCard_ === 'function') renderAnalyticsRiskCard_(); if (typeof renderAnalyticsMoversCard_ === 'function') renderAnalyticsMoversCard_(); if (typeof renderAnalyticsCurrencyCard_ === 'function') renderAnalyticsCurrencyCard_(); if (typeof renderAnalyticsSavingsGainCard_ === 'function') renderAnalyticsSavingsGainCard_(); if (typeof renderAnalyticsNetWorthCard_ === 'function') renderAnalyticsNetWorthCard_(); if (typeof renderCashflowDonut_ === 'function') renderCashflowDonut_();
           setTimeout(() => { if (allocationChart && typeof allocationChart.resize === 'function') allocationChart.resize(); }, 60);
         });
       } else if (tab === "portfolio") {
@@ -2883,6 +2990,587 @@
       applyDonutFocusUI_();
     }
         // =========================================================================
+    // === Analytics (fc-shell-v49): Klumpenrisiko & Top Gewinner/Verlierer ===
+    let _moversViewMode = "day";
+    function computeConcentrationStats_(visibleAssets, includeImmo) {
+      const filtered = (visibleAssets || [])
+        .filter((a) => includeImmo || !isRealEstateOrForest(a))
+        .map((a) => ({
+          name: String(a.name || a.ticker || "Position").trim(),
+          value: Math.max(0, Number(getEffectiveAssetValue(a)) || 0)
+        }))
+        .filter((x) => x.value > 0)
+        .sort((a, b) => b.value - a.value);
+      const total = filtered.reduce((s, x) => s + x.value, 0);
+      if (total <= 0 || filtered.length === 0) {
+        return { count: 0, total: 0, top1Name: "—", top1Pct: 0, top3Pct: 0, top5Pct: 0, status: "Keine Daten", tone: "neutral" };
+      }
+      const sumSlice = (n) => filtered.slice(0, n).reduce((s, x) => s + x.value, 0);
+      const top1Pct = (filtered[0].value / total) * 100;
+      const top3Pct = (sumSlice(3) / total) * 100;
+      const top5Pct = (sumSlice(5) / total) * 100;
+      let status = "Ausgewogen", tone = "gain";
+      if (top1Pct > 15 || top5Pct > 50) { status = "Erhöht"; tone = "loss"; }
+      else if (top1Pct > 10 || top5Pct > 35) { status = "Mittel"; tone = "neutral"; }
+      return {
+        count: filtered.length,
+        total,
+        top1Name: filtered[0].name,
+        top1Pct,
+        top3Pct,
+        top5Pct,
+        status,
+        tone
+      };
+    }
+    function renderAnalyticsRiskCard_() {
+      const badge = document.getElementById("riskStatusBadge");
+      const top1PctEl = document.getElementById("riskTop1Pct");
+      const top1NameEl = document.getElementById("riskTop1Name");
+      const top3PctEl = document.getElementById("riskTop3Pct");
+      const top5PctEl = document.getElementById("riskTop5Pct");
+      const bar1 = document.getElementById("riskBarTop1");
+      const bar3 = document.getElementById("riskBarTop3");
+      const bar5 = document.getElementById("riskBarTop5");
+      if (!badge || !top1PctEl) return;
+      const stats = computeConcentrationStats_(getVisibleAssets(), state.includeRealEstate === true);
+      badge.textContent = stats.status;
+      if (stats.tone === "gain") {
+        badge.style.color = "var(--gain-text, #10b981)";
+        badge.style.backgroundColor = "rgba(16, 185, 129, 0.14)";
+      } else if (stats.tone === "loss") {
+        badge.style.color = "var(--loss-text, #ef4444)";
+        badge.style.backgroundColor = "rgba(239, 68, 68, 0.14)";
+      } else {
+        badge.style.color = "var(--text-secondary)";
+        badge.style.backgroundColor = "var(--surface-alt)";
+      }
+      top1PctEl.textContent = stats.count > 0 ? fmtPct(stats.top1Pct, false) : "—";
+      if (top1NameEl) top1NameEl.textContent = stats.top1Name;
+      if (top3PctEl) top3PctEl.textContent = stats.count > 0 ? fmtPct(stats.top3Pct, false) : "—";
+      if (top5PctEl) top5PctEl.textContent = stats.count > 0 ? fmtPct(stats.top5Pct, false) : "—";
+      if (bar1) bar1.style.width = `${Math.min(100, stats.top1Pct).toFixed(1)}%`;
+      if (bar3) bar3.style.width = `${Math.min(100, Math.max(0, stats.top3Pct - stats.top1Pct)).toFixed(1)}%`;
+      if (bar5) bar5.style.width = `${Math.min(100, Math.max(0, stats.top5Pct - stats.top3Pct)).toFixed(1)}%`;
+    }
+    function computeTopMovers_(visibleAssets, mode) {
+      const m = mode === "max" ? "max" : "day";
+      const excluded = new Set(["Cash", "Immobilien", "Altersvorsorge"]);
+      const candidates = (visibleAssets || [])
+        .filter((a) => !excluded.has(normalizeDisplayCategory(a.category)))
+        .map((a) => {
+          const val = Number(getEffectiveAssetValue(a)) || 0;
+          if (val <= 0) return null;
+          if (m === "day") {
+            const dc = getAssetDayChange_(a);
+            if (dc.pct === null || !isFinite(dc.pct)) return null;
+            return { asset: a, name: String(a.name || a.ticker || "Position").trim(), pct: dc.pct, eur: dc.eur };
+          } else {
+            const cb = Number(a.costBasis) || 0;
+            if (cb <= 0) return null;
+            const eur = val - cb;
+            const pct = (eur / cb) * 100;
+            if (!isFinite(pct)) return null;
+            return { asset: a, name: String(a.name || a.ticker || "Position").trim(), pct, eur };
+          }
+        })
+        .filter(Boolean);
+      if (m === "day" && candidates.length > 0 && candidates.every((c) => Math.abs(c.pct) < 0.005)) {
+        return { mode: m, emptyReason: "Keine Kursbewegung am heutigen Tag (z. B. Wochenende oder Feiertag).", winners: [], losers: [] };
+      }
+      if (candidates.length === 0) {
+        return { mode: m, emptyReason: m === "day" ? "Keine Tagesdaten verfügbar." : "Keine Einstandswerte für diese Auswahl vorhanden.", winners: [], losers: [] };
+      }
+      const winners = candidates.filter((c) => c.pct > 0.005).sort((a, b) => b.pct - a.pct).slice(0, 3);
+      const losers = candidates.filter((c) => c.pct < -0.005).sort((a, b) => a.pct - b.pct).slice(0, 3);
+      return { mode: m, emptyReason: "", winners, losers };
+    }
+    function updateMoversModeToggleUI_() {
+      const btnD = document.getElementById("moversModeDayBtn");
+      const btnM = document.getElementById("moversModeMaxBtn");
+      const isMax = _moversViewMode === "max";
+      if (btnD) {
+        btnD.setAttribute("aria-selected", isMax ? "false" : "true");
+        btnD.style.backgroundColor = isMax ? "transparent" : "var(--text)";
+        btnD.style.color = isMax ? "var(--text-secondary)" : "var(--surface)";
+      }
+      if (btnM) {
+        btnM.setAttribute("aria-selected", isMax ? "true" : "false");
+        btnM.style.backgroundColor = isMax ? "var(--text)" : "transparent";
+        btnM.style.color = isMax ? "var(--surface)" : "var(--text-secondary)";
+      }
+    }
+    function setMoversViewMode(mode) {
+      const next = mode === "max" ? "max" : "day";
+      if (_moversViewMode === next) return;
+      _moversViewMode = next;
+      updateMoversModeToggleUI_();
+      renderAnalyticsMoversCard_();
+    }
+    function renderAnalyticsMoversCard_() {
+      const body = document.getElementById("moversCardBody");
+      if (!body) return;
+      updateMoversModeToggleUI_();
+      const data = computeTopMovers_(getVisibleAssets(), _moversViewMode);
+      if (data.emptyReason || (data.winners.length === 0 && data.losers.length === 0)) {
+        body.innerHTML = `<div class="py-4 px-2 text-center text-[13px]" style="color: var(--text-muted);">${escapeHtml(data.emptyReason || "Keine relevanten Bewegungen vorhanden.")}</div>`;
+        return;
+      }
+      const renderRow = (item, isWin) => {
+        const cls = isWin ? "gain" : "loss";
+        const tri = isWin ? "▲" : "▼";
+        const eurStr = (item.eur !== null && isFinite(item.eur)) ? fmtEurSigned(item.eur) : "";
+        const aid = escapeHtml(String((item.asset && item.asset.id) || ""));
+        return `
+          <div role="button" tabindex="0" class="surface-row w-full py-2 px-1 flex items-center justify-between gap-2 text-left cursor-pointer" data-mover-asset-id="${aid}">
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-semibold truncate">${escapeHtml(item.name)}</div>
+            </div>
+            <div class="text-right shrink-0 tabular">
+              <div class="text-[13px] font-bold ${cls}">${tri} ${fmtPct(item.pct)}</div>
+              ${eurStr ? `<div class="text-[11px]" style="color: var(--text-muted);">${eurStr}</div>` : ""}
+            </div>
+          </div>`;
+      };
+      const winHtml = data.winners.length > 0
+        ? `<div><div class="text-[11px] font-semibold uppercase tracking-wider mb-1 px-1" style="color: var(--gain-text, #10b981);">Top Gewinner</div>${data.winners.map((w) => renderRow(w, true)).join("")}</div>`
+        : "";
+      const losHtml = data.losers.length > 0
+        ? `<div><div class="text-[11px] font-semibold uppercase tracking-wider mb-1 px-1" style="color: var(--loss-text, #ef4444);">Top Verlierer</div>${data.losers.map((l) => renderRow(l, false)).join("")}</div>`
+        : "";
+      body.innerHTML = `${winHtml}${winHtml && losHtml ? '<div style="height: 1px; background-color: var(--border); margin: 4px 0;"></div>' : ""}${losHtml}`;
+      body.querySelectorAll("[data-mover-asset-id]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const aid = el.getAttribute("data-mover-asset-id");
+          const found = getVisibleAssets().find((a) => String(a.id || "") === aid);
+          if (found) openAssetDetail(found);
+        });
+      });
+    }
+    // === Analytics (fc-shell-v50): Währungs-Mix & Sparrate vs. Kursgewinn ===
+    function classifyExposureBucket_(a) {
+      const cat = normalizeDisplayCategory(a && a.category);
+      if (cat === "Krypto") return "crypto";
+      if (cat === "Edelmetalle") return "metals";
+      if (cat === "Cash") return "eur";
+      const name = String((a && a.name) || "");
+      const ticker = String((a && (a.ticker || a.symbol)) || "").trim().toUpperCase();
+      const cur = String((a && a.currency) || "").trim().toUpperCase();
+      const hay = `${name} ${ticker}`;
+      if (/msci\s*world|acwi|all[-\s]?world|ftse\s*all|global\s*portfolio|world\s*small\s*cap|emerging\s*market|welt/i.test(hay)) {
+        return "global";
+      }
+      if (cur === "USD" || /^US[A-Z0-9]{10}$/i.test(ticker)) {
+        return "usd";
+      }
+      if (/^(DE|FR|NL|IT|ES|AT|BE|FI|IE|LU|PT|GR|EU)[A-Z0-9]{10}$/i.test(ticker) || /\.(DE|F|SG|MU|BE|DU|HA|HM|AS|PA|MI|VI|MC|BR)$/i.test(ticker)) {
+        return "eur";
+      }
+      if (/nasdaq|s&p\s*500|sp\s*500|usa|us[-\s]?tech|apple|microsoft|nvidia|amazon|alphabet|google|meta\b|tesla|palantir|berkshire|visa\b|mastercard|broadcom|netflix|oracle|amd\b|intel|jpmorgan|johnson|pfizer|coca|pepsi|costco|walmart|disney|salesforce|adobe|ibm\b|cisco|boeing|uber|airbnb|coinbase|rocket\s*lab|robinhood|sofi|mercadolibre|paypal|shopify|spotify|crowdstrike|snowflake/i.test(hay)) {
+        return "usd";
+      }
+      return "eur";
+    }
+    function computeCurrencyMixStats_(visibleAssets, includeImmo) {
+      const meta = {
+        eur: { key: "eur", label: "EUR / Europa", color: "#60a5fa" },
+        global: { key: "global", label: "Global / Multi", color: "#e5e7eb" },
+        usd: { key: "usd", label: "USD / USA", color: "#f87171" },
+        crypto: { key: "crypto", label: "Krypto", color: "#10b981" },
+        metals: { key: "metals", label: "Edelmetalle", color: "#d4af37" }
+      };
+      const sums = { eur: 0, global: 0, usd: 0, crypto: 0, metals: 0 };
+      let total = 0;
+      (visibleAssets || []).forEach((a) => {
+        if (!includeImmo && isRealEstateOrForest(a)) return;
+        const val = Math.max(0, Number(getEffectiveAssetValue(a)) || 0);
+        if (val <= 0) return;
+        const b = classifyExposureBucket_(a);
+        sums[b] += val;
+        total += val;
+      });
+      if (total <= 0) {
+        return { total: 0, nonEurPct: 0, items: [] };
+      }
+      const order = ["eur", "global", "usd", "crypto", "metals"];
+      const items = order
+        .map((k) => ({ key: k, label: meta[k].label, color: meta[k].color, value: sums[k], pct: (sums[k] / total) * 100 }))
+        .filter((x) => x.value > 0);
+      const eurPct = (sums.eur / total) * 100;
+      return {
+        total,
+        nonEurPct: Math.max(0, 100 - eurPct),
+        items
+      };
+    }
+    function renderAnalyticsCurrencyCard_() {
+      const bar = document.getElementById("currencyBar");
+      const legend = document.getElementById("currencyLegend");
+      const badge = document.getElementById("currencyNonEurBadge");
+      const footer = document.getElementById("currencyFooter");
+      if (!bar || !legend) return;
+      const stats = computeCurrencyMixStats_(getVisibleAssets(), state.includeRealEstate === true);
+      if (stats.total <= 0 || stats.items.length === 0) {
+        bar.innerHTML = "";
+        legend.innerHTML = "";
+        if (badge) badge.textContent = "—";
+        if (footer) footer.textContent = "Keine Positionsdaten verfügbar.";
+        return;
+      }
+      if (badge) badge.textContent = `${fmtPct(stats.nonEurPct, false)} Nicht-EUR`;
+      bar.innerHTML = stats.items.map((x) =>
+        `<div style="width: ${x.pct.toFixed(2)}%; background-color: ${x.color};" title="${escapeHtml(x.label)}: ${fmtPct(x.pct, false)}"></div>`
+      ).join("");
+      legend.innerHTML = stats.items.map((x) => `
+        <div class="flex items-center justify-between gap-2 min-w-0 text-[12px]">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${x.color};"></span>
+            <span class="truncate" style="color: var(--text-secondary);">${escapeHtml(x.label)}</span>
+          </div>
+          <div class="text-right shrink-0 tabular">
+            <span class="font-semibold" style="color: var(--text);">${fmtPct(x.pct, false)}</span>
+            <span class="text-[11px] ml-1" style="color: var(--text-muted);">${fmtEur(x.value)}</span>
+          </div>
+        </div>`).join("");
+      if (footer) {
+        footer.textContent = `Kombinierter Nicht-EUR-Anteil (inkl. Global, Krypto & Edelmetalle): ${fmtPct(stats.nonEurPct, false)}`;
+      }
+    }
+    function computeSavingsVsGainStats_(visibleAssets) {
+      const excluded = new Set(["Cash", "Immobilien", "Altersvorsorge"]);
+      let totalCost = 0;
+      let totalValue = 0;
+      let monthlySavings = 0;
+      (visibleAssets || []).forEach((a) => {
+        const sr = Number(a && a.savingsRate) || 0;
+        if (sr > 0) monthlySavings += sr;
+        const cat = normalizeDisplayCategory(a && a.category);
+        if (excluded.has(cat)) return;
+        const cb = Number(a && a.costBasis) || 0;
+        const val = Math.max(0, Number(getEffectiveAssetValue(a)) || 0);
+        if (cb > 0) {
+          totalCost += cb;
+          totalValue += val;
+        }
+      });
+      const totalGain = totalValue - totalCost;
+      const gainPctOfCost = totalCost > 0 ? (totalGain / totalCost) * 100 : 0;
+      let paidSharePct = 0;
+      let marketSharePct = 0;
+      if (totalCost > 0 && totalValue > 0) {
+        if (totalGain >= 0) {
+          paidSharePct = (totalCost / totalValue) * 100;
+          marketSharePct = (totalGain / totalValue) * 100;
+        } else {
+          paidSharePct = 100;
+          marketSharePct = 0;
+        }
+      }
+      return {
+        totalCost,
+        totalValue,
+        totalGain,
+        gainPctOfCost,
+        paidSharePct,
+        marketSharePct,
+        monthlySavings,
+        annualSavings: monthlySavings * 12
+      };
+    }
+    function renderAnalyticsSavingsGainCard_() {
+      const rateEl = document.getElementById("sgMonthlyRate");
+      const gainEl = document.getElementById("sgTotalGain");
+      const bar = document.getElementById("sgCompareBar");
+      const paidLbl = document.getElementById("sgPaidLabel");
+      const mktLbl = document.getElementById("sgMarketLabel");
+      const footer = document.getElementById("sgFooter");
+      if (!rateEl || !gainEl || !bar) return;
+      const s = computeSavingsVsGainStats_(getVisibleAssets());
+      rateEl.textContent = `${fmtEur(s.monthlySavings)}/M`;
+      gainEl.textContent = s.totalCost > 0 ? fmtEurSigned(s.totalGain) : "—";
+      gainEl.classList.toggle("gain", s.totalCost > 0 && s.totalGain > 0);
+      gainEl.classList.toggle("loss", s.totalCost > 0 && s.totalGain < 0);
+      if (s.totalCost <= 0) {
+        bar.innerHTML = "";
+        if (paidLbl) paidLbl.textContent = "Keine Einstandswerte";
+        if (mktLbl) mktLbl.textContent = "";
+      } else if (s.totalGain >= 0) {
+        bar.innerHTML = `
+          <div style="width: ${s.paidSharePct.toFixed(2)}%; background-color: #64748b;" title="Eingezahlt: ${fmtPct(s.paidSharePct, false)}"></div>
+          <div style="width: ${s.marketSharePct.toFixed(2)}%; background-color: var(--gain-text, #10b981);" title="Kursgewinn: ${fmtPct(s.marketSharePct, false)}"></div>`;
+        if (paidLbl) paidLbl.textContent = `Eingezahlt ${fmtPct(s.paidSharePct, false)} (${fmtEur(s.totalCost)})`;
+        if (mktLbl) mktLbl.textContent = `Gewinn ${fmtPct(s.marketSharePct, false)} (${fmtEurSigned(s.totalGain)})`;
+      } else {
+        bar.innerHTML = `<div style="width: 100%; background-color: var(--loss-text, #ef4444);" title="Buchverlust: ${fmtPct(s.gainPctOfCost, false)}"></div>`;
+        if (paidLbl) paidLbl.textContent = `Eingezahlt ${fmtEur(s.totalCost)}`;
+        if (mktLbl) mktLbl.textContent = `Buchverlust ${fmtPct(s.gainPctOfCost)} (${fmtEurSigned(s.totalGain)})`;
+      }
+      if (footer) {
+        footer.textContent = s.monthlySavings > 0
+          ? `Geschätzte Jahreseinzahlung bei aktueller Sparrate: ${fmtEur(s.annualSavings)}/Jahr`
+          : "Aktuell keine aktiven Sparraten in dieser Auswahl.";
+      }
+    }
+    // === Analytics (fc-shell-v51): Nettovermögen-Entwicklung ===
+    let _nwActiveRange = "Max";
+    function getNetWorthScopeTotals_(visibleAssets, liabilities, mode) {
+      const m = mode || "Gesamt";
+      let liquidNow = 0;
+      let immoNow = 0;
+      (visibleAssets || []).forEach((a) => {
+        const val = Math.max(0, Number(getEffectiveAssetValue(a)) || 0);
+        if (isRealEstateOrForest(a)) immoNow += val;
+        else liquidNow += val;
+      });
+      let debtNow = 0;
+      if (m === "Gesamt" || m === "Gemeinsam") {
+        (liabilities || []).forEach((l) => {
+          const bal = Math.max(0, Number(l && l.balance) || 0);
+          if (m === "Gesamt" || String((l && l.debtor) || "Gemeinsam").trim() === "Gemeinsam") {
+            debtNow += bal;
+          }
+        });
+      }
+      const grossNow = liquidNow + immoNow;
+      const netNow = grossNow - debtNow;
+      return { liquidNow, immoNow, debtNow, grossNow, netNow };
+    }
+    function buildNetWorthSeries_(range, visibleAssets, liabilities, mode) {
+      const r = range || "Max";
+      const m = mode || "Gesamt";
+      const cur = getNetWorthScopeTotals_(visibleAssets, liabilities, m);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      let supplemented = false;
+      const byDate = new Map();
+      const pushSnap = (s) => {
+        if (!s || !s.date) return;
+        const d = String(s.date).trim();
+        if (!d) return;
+        const rawTotal = Number(s.total) || 0;
+        const rawDebt = Number(s.liabilities) || 0;
+        const rawNet = Number(s.net);
+        const immoSnap = (s.categories && typeof s.categories.immobilien === "number") ? s.categories.immobilien : null;
+        if (m === "Gesamt") {
+          let liquid = 0;
+          if (s.categories && typeof s.categories === "object") {
+            const c = s.categories;
+            const sumCats = (Number(c.aktien) || 0) + (Number(c.etfs) || 0) + (Number(c.krypto) || 0) + (Number(c.edelmetalle) || 0) + (Number(c.cash) || 0);
+            if (sumCats > 0) liquid = sumCats;
+          }
+          if (!(liquid > 0) && rawTotal > 0) {
+            liquid = Math.max(0, rawTotal - (immoSnap || 0));
+          }
+          let net = isFinite(rawNet) && rawNet !== 0 ? rawNet : (rawTotal - rawDebt);
+          let debt = rawDebt > 0 ? rawDebt : 0;
+          if (immoSnap === null && cur.immoNow > 0 && rawTotal > 0 && rawTotal < cur.immoNow) {
+            liquid = rawTotal;
+            net = rawTotal + cur.immoNow - cur.debtNow;
+            debt = cur.debtNow;
+            supplemented = true;
+          } else if (!(immoSnap > 0) && cur.immoNow > 0 && rawTotal > 0 && rawTotal < cur.immoNow) {
+            liquid = rawTotal;
+            net = rawTotal + cur.immoNow - cur.debtNow;
+            debt = cur.debtNow;
+            supplemented = true;
+          }
+          if (net > 0 || liquid > 0) {
+            byDate.set(d, { date: d, net, liquid: liquid > 0 ? liquid : Math.max(0, net - cur.immoNow + debt), debt });
+          }
+        }
+      };
+      if (m === "Gesamt") {
+        if (r === "Max" && Array.isArray(state.snapshots)) state.snapshots.forEach(pushSnap);
+        if (Array.isArray(state.dailySnapshots)) state.dailySnapshots.forEach(pushSnap);
+      }
+      let pts = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+      if (pts.length === 0 || pts[pts.length - 1].date < todayIso) {
+        pts.push({ date: todayIso, net: cur.netNow, liquid: cur.liquidNow, debt: cur.debtNow });
+      } else {
+        pts[pts.length - 1] = { date: todayIso, net: cur.netNow, liquid: cur.liquidNow, debt: cur.debtNow };
+      }
+      if (r !== "Max" && pts.length > 1) {
+        const days = { "1M": 31, "6M": 183, "1J": 366 }[r] || 365;
+        const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+        const filtered = pts.filter((p) => p.date >= cutoff);
+        if (filtered.length >= 2) pts = filtered;
+      }
+      if (pts.length === 1) {
+        pts = [
+          { date: "Start", net: cur.netNow, liquid: cur.liquidNow, debt: cur.debtNow, label: "Start" },
+          { date: todayIso, net: cur.netNow, liquid: cur.liquidNow, debt: cur.debtNow, label: "Heute" }
+        ];
+      } else {
+        pts = pts.map((p) => {
+          const parts = p.date.split("-");
+          const label = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0].slice(2)}` : (parts.length === 2 ? `${parts[1]}.${parts[0].slice(2)}` : p.date);
+          return Object.assign({}, p, { label });
+        });
+      }
+      const maxNet = Math.max(...pts.map((p) => p.net));
+      const maxPt = pts.find((p) => p.net === maxNet) || pts[pts.length - 1];
+      const startNet = pts[0].net;
+      const deltaAbs = cur.netNow - startNet;
+      const deltaPct = startNet > 0 ? (deltaAbs / startNet) * 100 : 0;
+      return {
+        range: r,
+        mode: m,
+        points: pts,
+        current: cur,
+        startNet,
+        deltaAbs,
+        deltaPct,
+        maxNet,
+        maxLabel: maxPt.label,
+        supplemented,
+        fewPoints: pts.length <= 3
+      };
+    }
+    function buildNetWorthSvgMarkup_(series) {
+      const pts = series.points || [];
+      const W = 360, H = 176, padL = 6, padR = 64, padT = 18, padB = 22;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const allY = pts.map((p) => p.net).concat(pts.map((p) => p.liquid));
+      let minY = Math.min(...allY), maxY = Math.max(...allY);
+      const padSpan = Math.max(1000, (maxY - minY) * 0.1);
+      minY = Math.max(0, minY - padSpan);
+      maxY += padSpan;
+      const span = Math.max(1, maxY - minY);
+      const xAt = (i) => padL + (i / Math.max(1, pts.length - 1)) * plotW;
+      const yAt = (v) => padT + (1 - (v - minY) / span) * plotH;
+      const netLine = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.net).toFixed(1)}`).join(" ");
+      const netArea = `${netLine} L${xAt(pts.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} L${xAt(0).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      const liqLine = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.liquid).toFixed(1)}`).join(" ");
+      const isUp = series.deltaAbs >= 0;
+      const color = isUp ? "var(--gain-text, #10b981)" : "var(--loss-text, #ef4444)";
+      const softFill = isUp ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)";
+      const fmtAxis = (v) => isPrivacyMode ? "••••" : (v >= 1000 ? `${Math.round(v / 1000)} T€` : `${Math.round(v)} €`);
+      const tickIndices = pts.length <= 4 ? pts.map((_, i) => i) : [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+      const uniqTicks = Array.from(new Set(tickIndices));
+      const xLabels = uniqTicks.map((i) => {
+        const anchor = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
+        return `<text x="${xAt(i).toFixed(1)}" y="${H - 4}" text-anchor="${anchor}" font-size="9.5" fill="var(--text-muted)">${escapeHtml(pts[i].label)}</text>`;
+      }).join("");
+      const lastX = xAt(pts.length - 1);
+      return `
+        <svg class="asset-chart-svg" id="nwDetailChartSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Nettovermögen-Entwicklung">
+          <defs>
+            <linearGradient id="nwAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${softFill}" />
+              <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+            </linearGradient>
+          </defs>
+          <path d="${netArea}" fill="url(#nwAreaGrad)" />
+          <path d="${netLine}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+          <path d="${liqLine}" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" stroke-linejoin="round" stroke-linecap="round" />
+          <circle cx="${lastX.toFixed(1)}" cy="${yAt(pts[pts.length - 1].net).toFixed(1)}" r="7" fill="${color}" fill-opacity="0.22" />
+          <circle cx="${lastX.toFixed(1)}" cy="${yAt(pts[pts.length - 1].net).toFixed(1)}" r="3.5" fill="${color}" />
+          <circle cx="${lastX.toFixed(1)}" cy="${yAt(pts[pts.length - 1].liquid).toFixed(1)}" r="2.8" fill="#94a3b8" />
+          <text x="${W - 2}" y="${(padT + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(fmtAxis(maxY))}</text>
+          <text x="${W - 2}" y="${(padT + plotH).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(fmtAxis(minY))}</text>
+          ${xLabels}
+          <line id="nwCrossLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 3" opacity="0" />
+          <circle id="nwCrossDot" cx="0" cy="0" r="4.5" fill="${color}" opacity="0" />
+          <circle id="nwCrossLiqDot" cx="0" cy="0" r="3.2" fill="#94a3b8" opacity="0" />
+          <text id="nwCrossTopTime" x="0" y="11" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-secondary)" opacity="0"></text>
+        </svg>`;
+    }
+    function bindNetWorthCrosshair_(series) {
+      const svg = document.getElementById("nwDetailChartSvg");
+      if (!svg || !series || !Array.isArray(series.points) || series.points.length < 2) return;
+      const pts = series.points;
+      const W = 360, H = 176, padL = 6, padR = 64, padT = 18, padB = 22;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const allY = pts.map((p) => p.net).concat(pts.map((p) => p.liquid));
+      let minY = Math.min(...allY), maxY = Math.max(...allY);
+      const padSpan = Math.max(1000, (maxY - minY) * 0.1);
+      minY = Math.max(0, minY - padSpan); maxY += padSpan;
+      const span = Math.max(1, maxY - minY);
+      const xAt = (i) => padL + (i / Math.max(1, pts.length - 1)) * plotW;
+      const yAt = (v) => padT + (1 - (v - minY) / span) * plotH;
+      const crossLine = document.getElementById("nwCrossLine");
+      const crossDot = document.getElementById("nwCrossDot");
+      const crossLiqDot = document.getElementById("nwCrossLiqDot");
+      const topTime = document.getElementById("nwCrossTopTime");
+      const valEl = document.getElementById("nwLiveValue");
+      const deltaEl = document.getElementById("nwLiveDelta");
+      const restVal = fmtEur(series.current.netNow);
+      const restDelta = `${series.deltaAbs >= 0 ? "▲" : "▼"} ${fmtEurSigned(series.deltaAbs)} (${fmtPct(series.deltaPct)}) seit ${pts[0].label}`;
+      const reset = () => {
+        if (crossLine) crossLine.setAttribute("opacity", "0");
+        if (crossDot) crossDot.setAttribute("opacity", "0");
+        if (crossLiqDot) crossLiqDot.setAttribute("opacity", "0");
+        if (topTime) topTime.setAttribute("opacity", "0");
+        if (valEl) valEl.textContent = restVal;
+        if (deltaEl) {
+          deltaEl.className = `text-[13px] font-semibold tabular mt-0.5 ${series.deltaAbs >= 0 ? "gain" : "loss"}`;
+          deltaEl.textContent = restDelta;
+        }
+      };
+      const updateAtX = (clientX) => {
+        const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : { left: 0, width: W };
+        const relX = Math.max(padL, Math.min(padL + plotW, ((clientX - rect.left) / Math.max(1, rect.width || W)) * W));
+        const idx = Math.max(0, Math.min(pts.length - 1, Math.round(((relX - padL) / plotW) * (pts.length - 1))));
+        const p = pts[idx];
+        const px = xAt(idx);
+        if (crossLine) { crossLine.setAttribute("x1", px.toFixed(1)); crossLine.setAttribute("x2", px.toFixed(1)); crossLine.setAttribute("opacity", "0.65"); }
+        if (crossDot) { crossDot.setAttribute("cx", px.toFixed(1)); crossDot.setAttribute("cy", yAt(p.net).toFixed(1)); crossDot.setAttribute("opacity", "1"); }
+        if (crossLiqDot) { crossLiqDot.setAttribute("cx", px.toFixed(1)); crossLiqDot.setAttribute("cy", yAt(p.liquid).toFixed(1)); crossLiqDot.setAttribute("opacity", "1"); }
+        if (topTime) { topTime.setAttribute("x", Math.max(32, Math.min(W - padR - 20, px)).toFixed(1)); topTime.textContent = p.label; topTime.setAttribute("opacity", "1"); }
+        if (valEl) valEl.textContent = fmtEur(p.net);
+        if (deltaEl) {
+          deltaEl.className = "text-[12.5px] font-semibold tabular mt-0.5";
+          deltaEl.style.color = "var(--text-secondary)";
+          deltaEl.textContent = `Liquide ${fmtEur(p.liquid)}${p.debt > 0 ? ` · Schuld ${fmtEur(p.debt)}` : ""}`;
+        }
+      };
+      svg.onpointermove = (e) => updateAtX(e.clientX);
+      svg.onpointerdown = (e) => updateAtX(e.clientX);
+      svg.onpointerleave = reset;
+      svg.onpointercancel = reset;
+      svg.ontouchmove = (e) => { if (e.touches && e.touches[0]) updateAtX(e.touches[0].clientX); };
+      svg.ontouchend = reset;
+    }
+    function selectNetWorthRange(range) {
+      _nwActiveRange = range || "Max";
+      renderAnalyticsNetWorthCard_();
+    }
+    function renderAnalyticsNetWorthCard_() {
+      const box = document.getElementById("nwChartBox");
+      const valEl = document.getElementById("nwLiveValue");
+      const deltaEl = document.getElementById("nwLiveDelta");
+      const maxBadge = document.getElementById("nwMaxBadge");
+      const grossEl = document.getElementById("nwGrossVal");
+      const debtEl = document.getElementById("nwDebtVal");
+      const liqEl = document.getElementById("nwLiquidVal");
+      const badgeEl = document.getElementById("nwChartBadge");
+      if (!box || !valEl) return;
+      const mode = state.ownerFilter || "Gesamt";
+      const series = buildNetWorthSeries_(_nwActiveRange, getVisibleAssets(), LIABILITIES, mode);
+      valEl.textContent = fmtEur(series.current.netNow);
+      if (deltaEl) {
+        deltaEl.style.color = "";
+        deltaEl.className = `text-[13px] font-semibold tabular mt-0.5 ${series.deltaAbs >= 0 ? "gain" : "loss"}`;
+        deltaEl.textContent = `${series.deltaAbs >= 0 ? "▲" : "▼"} ${fmtEurSigned(series.deltaAbs)} (${fmtPct(series.deltaPct)}) seit ${series.points[0].label}`;
+      }
+      if (maxBadge) maxBadge.textContent = `Max ${fmtEur(series.maxNet)}`;
+      if (grossEl) grossEl.textContent = fmtEur(series.current.grossNow);
+      if (debtEl) debtEl.textContent = series.current.debtNow > 0 ? `− ${fmtEur(series.current.debtNow)}` : "0,00 €";
+      if (liqEl) liqEl.textContent = fmtEur(series.current.liquidNow);
+      if (badgeEl) {
+        badgeEl.textContent = series.mode !== "Gesamt"
+          ? "Scope-Ansicht: historischer Verlauf nur für Gesamt-Snapshots · gestrichelt: Liquides Vermögen"
+          : (series.supplemented
+            ? "Frühe Snapshots um Immobilien/Restschuld ergänzt · gestrichelt: Liquides Vermögen"
+            : (series.fewPoints
+              ? "Aufbauend aus täglichen Snapshots · gestrichelt: Liquides Vermögen (Depot + Cash)"
+              : "Basis: tägliche Snapshots · gestrichelt: Liquides Vermögen (Depot + Cash)"));
+      }
+      document.querySelectorAll("[data-nw-tf]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-nw-tf") === _nwActiveRange);
+      });
+      box.innerHTML = buildNetWorthSvgMarkup_(series);
+      bindNetWorthCrosshair_(series);
+    }
     // ZWEITES DASHBOARD-KUCHENDIAGRAMM: EINNAHMEN & AUSGABEN (380x380, R=126, r=90)
     // =========================================================================
     const CF_INCOME_SHADES = ["#10b981", "#059669", "#34d399", "#047857", "#6ee7b7", "#065f46"];
@@ -6832,6 +7520,11 @@
       renderPortfolioHeader();
       syncSortSelects_();
       renderAllocationBar();
+      renderAnalyticsRiskCard_();
+      renderAnalyticsMoversCard_();
+      renderAnalyticsCurrencyCard_();
+      renderAnalyticsSavingsGainCard_();
+      renderAnalyticsNetWorthCard_();
       renderCashflowDonut_();
       renderCategoryPills();
       renderPositionsList();

@@ -1617,25 +1617,27 @@
     </nav>
     <!-- Globales Such-Detail Bottom-Sheet (fc-shell-v57) -->
     <div id="extAssetSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
-      <div class="sheet-panel max-h-[92vh] overflow-y-auto">
-        <div class="px-5 pt-4 pb-2 flex items-start justify-between gap-3 sticky top-0 z-10" style="background-color: var(--surface); border-bottom: 1px solid var(--border);">
-          <div class="flex items-center gap-2.5 min-w-0">
+      <div class="sheet-panel max-h-[92vh] overflow-y-auto" style="overscroll-behavior-y: contain;">
+        <div class="sticky top-0 z-10" style="background-color: var(--surface); border-bottom: 1px solid var(--border);">
+          <div class="sheet-drag-zone pt-2 pb-1 flex items-center justify-center" data-sheet-handle aria-hidden="true">
+            <div class="sheet-handle"></div>
+          </div>
+          <div class="px-5 pt-1.5 pb-2.5 flex items-center gap-2.5 min-w-0">
             <div id="extSheetIcon" class="shrink-0"></div>
             <div class="min-w-0">
-            <div id="extSheetTitle" class="text-[19px] font-bold leading-tight truncate">—</div>
-            <div id="extSheetSubtitle" class="text-[12.5px] mt-0.5 truncate" style="color: var(--text-secondary);">—</div>
+              <div id="extSheetTitle" class="text-[19px] font-bold leading-tight truncate">—</div>
+              <div id="extSheetSubtitle" class="text-[12.5px] mt-0.5 truncate" style="color: var(--text-secondary);">—</div>
             </div>
           </div>
-          <button type="button" id="extSheetCloseBtn" aria-label="Schließen" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[18px]" style="background-color: var(--surface-alt); color: var(--text-secondary);">×</button>
         </div>
         <div class="px-5 py-4 space-y-4">
           <!-- Kurs & WKN/ISIN -->
-          <div class="flex items-end justify-between gap-3 flex-wrap">
-            <div>
+          <div class="flex items-end justify-between gap-2 flex-wrap">
+            <div class="min-w-0">
               <div id="extSheetPrice" class="text-[28px] font-bold tabular leading-tight">—</div>
-              <div id="extSheetDelta" class="text-[13px] font-semibold tabular mt-0.5">—</div>
+              <div id="extSheetDelta" class="text-[12.5px] font-semibold tabular mt-0.5 leading-tight whitespace-nowrap">—</div>
             </div>
-            <div class="text-right text-[11.5px] tabular space-y-0.5" style="color: var(--text-secondary);">
+            <div class="text-right text-[11.5px] tabular space-y-0.5 shrink-0" style="color: var(--text-secondary);">
               <div>WKN: <span id="extSheetWkn" class="font-semibold" style="color: var(--text);">—</span></div>
               <div>ISIN: <span id="extSheetIsin" class="font-semibold" style="color: var(--text);">—</span></div>
             </div>
@@ -4684,20 +4686,26 @@
         const fmtHmCarry = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`;
         const startLbl = win.startMin === 0 ? "00:00" : fmtHmCarry(win.startMin);
         if (lastKey && todayKey && lastKey !== todayKey) {
-          const carryRatio = Math.max(0, Math.min(1, (targetMin - win.startMin) / (win.endMin - win.startMin)));
-          const dayStartTs = nowMs - Math.max(0, (nowMin !== null ? nowMin - win.startMin : 0)) * 60000;
-          if (targetMin <= win.startMin) {
-            pts = [
-              { ts: dayStartTs, label: startLbl, price: lastPt.price, isFlatCarry: true },
-              { ts: dayStartTs + 60000, label: startLbl, price: lastPt.price, isFlatCarry: true }
-            ];
-            xCoords = [padL, padL];
-          } else {
-            pts = [
-              { ts: dayStartTs, label: startLbl, price: lastPt.price, isFlatCarry: true },
-              { ts: nowMs, label: fmtHmCarry(targetMin), price: lastPt.price, isFlatCarry: true }
-            ];
-            xCoords = [padL, padL + carryRatio * plotW];
+          const nowDowStr = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", weekday: "short" }).format(new Date(nowMs));
+          const isWeekendNow = (nowDowStr === "Sat" || nowDowStr === "Sun");
+          const pVals = pts.map((p) => Number(p.price)).filter((v) => isFinite(v));
+          const hasRealMovement = pVals.length >= 2 && (Math.max(...pVals) - Math.min(...pVals) > 1e-6);
+          if (isWeekendNow || !hasRealMovement) {
+            const carryRatio = Math.max(0, Math.min(1, (targetMin - win.startMin) / (win.endMin - win.startMin)));
+            const dayStartTs = nowMs - Math.max(0, (nowMin !== null ? nowMin - win.startMin : 0)) * 60000;
+            if (targetMin <= win.startMin) {
+              pts = [
+                { ts: dayStartTs, label: startLbl, price: lastPt.price, isFlatCarry: true },
+                { ts: dayStartTs + 60000, label: startLbl, price: lastPt.price, isFlatCarry: true }
+              ];
+              xCoords = [padL, padL];
+            } else {
+              pts = [
+                { ts: dayStartTs, label: startLbl, price: lastPt.price, isFlatCarry: true },
+                { ts: nowMs, label: fmtHmCarry(targetMin), price: lastPt.price, isFlatCarry: true }
+              ];
+              xCoords = [padL, padL + carryRatio * plotW];
+            }
           }
         } else if (lastKey && todayKey && lastKey === todayKey && nowMs > lastPt.ts) {
           const lastMin = getBerlinMinuteOfDay_(lastPt.ts);
@@ -8808,6 +8816,53 @@
     let _extActiveItem = null;
     let _extActiveRange = "1T";
     let _extChartSeq = 0;
+    let _extTodayDelta = null;
+    const EXT_RANGE_LABELS_ = {
+      "1T": "heute",
+      "1W": "1 Woche",
+      "1M": "1 Monat",
+      "6M": "6 Monate",
+      "1J": "1 Jahr",
+      "5J": "5 Jahre",
+      "Max": "gesamt"
+    };
+    function formatExtRangeDelta_(pts, range, todayDelta) {
+      const r = String(range || "1T");
+      const label = EXT_RANGE_LABELS_[r] || r;
+      if (r === "1T" && todayDelta && isFinite(Number(todayDelta.pct))) {
+        const pct = Number(todayDelta.pct);
+        const eur = (todayDelta.eur !== null && todayDelta.eur !== undefined && isFinite(Number(todayDelta.eur))) ? Number(todayDelta.eur) : null;
+        return {
+          cls: pct >= 0 ? "gain" : "loss",
+          text: `${pct >= 0 ? "▲" : "▼"} ${eur !== null ? fmtEurSigned(eur) + " (" : ""}${fmtPct(pct)}${eur !== null ? ")" : ""} ${label}`
+        };
+      }
+      const arr = Array.isArray(pts) ? pts.filter((p) => p && isFinite(Number(p.price))) : [];
+      if (arr.length < 2) return null;
+      const first = Number(arr[0].price);
+      const last = Number(arr[arr.length - 1].price);
+      if (!isFinite(first) || !isFinite(last)) return null;
+      const delta = last - first;
+      const pct = first > 0 ? (delta / first) * 100 : 0;
+      const isUp = delta >= 0;
+      return {
+        cls: isUp ? "gain" : "loss",
+        text: `${isUp ? "▲" : "▼"} ${fmtEurSigned(delta)} (${fmtPct(pct)}) ${label}`
+      };
+    }
+    function updateExtSheetDelta_(pts, range) {
+      const deltaEl = document.getElementById("extSheetDelta");
+      if (!deltaEl) return;
+      deltaEl.style.color = "";
+      const info = formatExtRangeDelta_(pts, range, _extTodayDelta);
+      if (info) {
+        deltaEl.className = `text-[12.5px] font-semibold tabular mt-0.5 leading-tight whitespace-nowrap ${info.cls}`;
+        deltaEl.textContent = info.text;
+      } else {
+        deltaEl.className = "text-[12.5px] font-semibold tabular mt-0.5 leading-tight whitespace-nowrap";
+        deltaEl.textContent = "—";
+      }
+    }
     let _extFullDesc = "";
     let _extDescExpanded = false;
     function fmtMarketCapShort_(val) {
@@ -8937,6 +8992,7 @@
       if (!sheet || !item) return;
       _extActiveItem = Object.assign({}, item);
       _extActiveRange = "1T";
+      _extTodayDelta = null;
       _extDescExpanded = false;
       _extFullDesc = "";
       const depotMatch = findMatchingDepotAsset_(item);
@@ -8948,7 +9004,7 @@
       document.getElementById("extSheetIsin").textContent = item.isin || "—";
       document.getElementById("extSheetPrice").textContent = depotMatch ? fmtEur(depotMatch.value / (depotMatch.shares || 1)) : "—";
       document.getElementById("extSheetDelta").textContent = "Lade Kursdaten…";
-      document.getElementById("extSheetDelta").className = "text-[13px] font-semibold tabular mt-0.5";
+      document.getElementById("extSheetDelta").className = "text-[12.5px] font-semibold tabular mt-0.5 leading-tight whitespace-nowrap";
       document.getElementById("extSheetDesc").textContent = "Lade Beschreibung…";
       document.getElementById("extSheetDescToggle").classList.add("hidden");
       document.getElementById("extSheetWebsite").classList.add("hidden");
@@ -8972,6 +9028,9 @@
       document.querySelectorAll("[data-ext-range]").forEach((b) => {
         b.classList.toggle("active", b.dataset.extRange === "1T");
       });
+      resetSheetDragState_(sheet);
+      const extPanel = sheet.querySelector(".sheet-panel");
+      if (extPanel) extPanel.scrollTop = 0;
       sheet.classList.add("open");
       sheet.setAttribute("aria-hidden", "false");
       // Load Details & Chart in parallel
@@ -8981,6 +9040,7 @@
     function closeExternalAssetDetail() {
       const sheet = document.getElementById("extAssetSheet");
       if (!sheet) return;
+      resetSheetDragState_(sheet);
       sheet.classList.remove("open");
       sheet.setAttribute("aria-hidden", "true");
     }
@@ -8999,15 +9059,15 @@
           if (d.price !== null && isFinite(Number(d.price))) {
             document.getElementById("extSheetPrice").textContent = fmtAssetUnitPrice_(Number(d.price));
           }
-          const deltaEl = document.getElementById("extSheetDelta");
           if (d.dayChangePct !== null && isFinite(Number(d.dayChangePct))) {
             const pct = Number(d.dayChangePct);
             const eur = (d.dayChangeEur !== null && isFinite(Number(d.dayChangeEur))) ? Number(d.dayChangeEur) : null;
-            deltaEl.className = `text-[13px] font-semibold tabular mt-0.5 ${pct >= 0 ? "gain" : "loss"}`;
-            deltaEl.textContent = `${pct >= 0 ? "▲" : "▼"} ${eur !== null ? fmtEurSigned(eur) + " (" : ""}${fmtPct(pct)}${eur !== null ? ")" : ""} heute`;
+            _extTodayDelta = { pct: pct, eur: eur };
           } else {
-            deltaEl.className = "text-[13px] font-semibold tabular mt-0.5";
-            deltaEl.textContent = "—";
+            _extTodayDelta = null;
+          }
+          if (_extActiveRange === "1T") {
+            updateExtSheetDelta_(null, "1T");
           }
           const hi = (d.fiftyTwoWeekHigh !== null && isFinite(Number(d.fiftyTwoWeekHigh))) ? fmtAssetUnitPrice_(d.fiftyTwoWeekHigh) : "—";
           const lo = (d.fiftyTwoWeekLow !== null && isFinite(Number(d.fiftyTwoWeekLow))) ? fmtAssetUnitPrice_(d.fiftyTwoWeekLow) : "—";
@@ -9063,20 +9123,35 @@
       if (!box || !item) return;
       _extActiveRange = range || "1T";
       if (scrub) scrub.textContent = "";
+      const deltaEl = document.getElementById("extSheetDelta");
+      if (deltaEl) {
+        if (_extActiveRange === "1T" && _extTodayDelta) {
+          updateExtSheetDelta_(null, "1T");
+        } else {
+          deltaEl.className = "text-[12.5px] font-semibold tabular mt-0.5 leading-tight whitespace-nowrap";
+          deltaEl.style.color = "var(--text-muted)";
+          deltaEl.textContent = _extActiveRange === "1T" ? "Lade Kursdaten…" : "Lade Zeitraum…";
+        }
+      }
       box.innerHTML = '<div class="w-full h-full flex items-center justify-center text-[12.5px]" style="color: var(--text-muted);">Lade Chart…</div>';
       const mySeq = ++_extChartSeq;
       google.script.run
         .withSuccessHandler((res) => {
           if (mySeq !== _extChartSeq) return;
+          if (deltaEl) deltaEl.style.color = "";
           const pts = (res && Array.isArray(res.points)) ? res.points.filter((p) => p && isFinite(Number(p.price))) : [];
           if (pts.length < 2) {
             box.innerHTML = '<div class="w-full h-full flex items-center justify-center text-[12.5px]" style="color: var(--text-muted);">Kein Chartverlauf verfügbar.</div>';
+            updateExtSheetDelta_(null, _extActiveRange);
             return;
           }
+          updateExtSheetDelta_(pts, _extActiveRange);
           renderExtChartSvg_(box, scrub, pts, _extActiveRange);
         })
         .withFailureHandler(() => {
           if (mySeq !== _extChartSeq) return;
+          if (deltaEl) deltaEl.style.color = "";
+          updateExtSheetDelta_(null, _extActiveRange);
           box.innerHTML = '<div class="w-full h-full flex items-center justify-center text-[12.5px]" style="color: var(--text-muted);">Chart konnte nicht geladen werden.</div>';
         })
         .getAssetChartHistory({
@@ -9164,10 +9239,12 @@
           renderGlobalSearchResults_();
         });
       });
-      document.getElementById("extSheetCloseBtn")?.addEventListener("click", closeExternalAssetDetail);
       document.getElementById("extAssetSheet")?.addEventListener("click", (e) => {
         if (e.target.id === "extAssetSheet") closeExternalAssetDetail();
       });
+      if (typeof attachSheetSwipeToClose === "function") {
+        attachSheetSwipeToClose("extAssetSheet", closeExternalAssetDetail);
+      }
       document.getElementById("extSheetDescToggle")?.addEventListener("click", () => {
         const descEl = document.getElementById("extSheetDesc");
         const togBtn = document.getElementById("extSheetDescToggle");
@@ -9190,7 +9267,7 @@
     });
   
     // =========================================================================
-    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v64)
+    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v67)
     // =========================================================================
     const _assetResearchCache = {};
     let _assetResearchSeq = 0;

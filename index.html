@@ -620,7 +620,7 @@
     }
     .toast {
       position: fixed;
-      top: 16px;
+      top: calc(env(safe-area-inset-top, 0px) + 60px);
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
       background-color: var(--pill-active-bg);
@@ -1119,7 +1119,7 @@
     html, body { touch-action: pan-y; }
     #ptrIndicator {
       position: fixed;
-      top: 0;
+      top: calc(env(safe-area-inset-top, 0px) + 8px);
       left: 50%;
       z-index: 150;
       width: 38px;
@@ -1128,23 +1128,25 @@
       background-color: var(--surface-elevated, var(--surface));
       border: 1px solid var(--border);
       color: var(--text);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
       opacity: 0;
-      transform: translate(-50%, -56px);
+      transform: translate(-50%, -72px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
       transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
     }
+    #ptrIndicator #ptrArrow { flex-shrink: 0; display: block; }
     #ptrIndicator.ptr-dragging { transition: none; }
     #ptrIndicator.ptr-refreshing svg { animation: ptrSpin 0.8s linear infinite; }
     @keyframes ptrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <div id="ptrIndicator" aria-hidden="true">
-    <svg id="ptrArrow" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+  <div id="ptrIndicator" role="status" aria-live="polite" aria-label="Aktualisiere Kurse">
+    <svg id="ptrArrow" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+    <span class="sr-only">Aktualisiere Kurse</span>
   </div>
   <div class="app-shell">
     <!-- Toast -->
@@ -1266,13 +1268,15 @@
       <div id="dashboardChartsStack" class="space-y-4 w-full max-w-full">
       <!-- Large Interactive Exploding SVG Doughnut Chart -->
       <section class="surface-card px-2 py-4 sm:p-5 w-full max-w-full overflow-visible">
-        <div class="flex items-center justify-between gap-2 px-2 pb-2">
-          <h2 id="allocationCardTitle" class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Allokation Assets</h2>
+        <div class="flex items-center justify-between gap-1.5 px-2 pb-1.5">
+          <h2 id="allocationCardTitle" class="text-[15px] font-semibold tracking-tight leading-snug shrink-0" style="color: var(--text);">Allokation</h2>
           <div class="inline-flex items-center p-0.5 rounded-full shrink-0" role="tablist" aria-label="Allokations-Ansicht" style="background-color: var(--surface-alt); border: 1px solid var(--border);">
-            <button type="button" id="allocModeAssetsBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer" role="tab" aria-selected="true" onclick="setAllocationViewMode('assets')" style="background-color: var(--text); color: var(--surface);">Assets</button>
-            <button type="button" id="allocModePositionsBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer" role="tab" aria-selected="false" onclick="setAllocationViewMode('positions')" style="background-color: transparent; color: var(--text-secondary);">Positionen</button>
+            <button type="button" id="allocModeAssetsBtn" class="px-2 py-1 rounded-full text-[10.5px] leading-none whitespace-nowrap font-semibold transition-all cursor-pointer" role="tab" aria-selected="true" onclick="setAllocationViewMode('assets')" style="background-color: var(--text); color: var(--surface);">Assets</button>
+            <button type="button" id="allocModePositionsBtn" class="px-2 py-1 rounded-full text-[10.5px] leading-none whitespace-nowrap font-semibold transition-all cursor-pointer" role="tab" aria-selected="false" onclick="setAllocationViewMode('positions')" style="background-color: transparent; color: var(--text-secondary);">Positionen</button>
+            <button type="button" id="allocModeSectorsBtn" class="px-2 py-1 rounded-full text-[10.5px] leading-none whitespace-nowrap font-semibold transition-all cursor-pointer" role="tab" aria-selected="false" onclick="setAllocationViewMode('sectors')" style="background-color: transparent; color: var(--text-secondary);">Sektoren</button>
           </div>
         </div>
+        <div id="allocSectorHint" class="hidden px-2 pb-1 text-[11px] text-right" style="color: var(--text-muted);">Sektoren werden geladen…</div>
         <div id="donutStage" class="relative w-full max-w-[390px] aspect-square mx-auto overflow-visible">
           <svg id="allocationSvg" viewBox="0 0 380 380" class="block w-full h-full overflow-visible" role="img" aria-label="Asset-Verteilung"></svg>
           <div id="donutCallout" class="donut-callout" aria-live="polite">
@@ -1282,9 +1286,9 @@
           </div>
           <div class="donut-center">
             <div id="donutCenterHit" class="cursor-pointer select-none px-2 py-1" style="pointer-events: auto;" title="Tippen für Gesamtansicht">
-              <div id="donutCenterLabel" class="text-[12.5px] font-semibold uppercase tracking-wider truncate max-w-[160px] mx-auto" style="color: var(--text-muted);">Gesamt</div>
+              <div id="donutCenterLabel" class="text-[12px] font-semibold uppercase tracking-wider truncate max-w-[160px] mx-auto" style="color: var(--text-muted);">Gesamt</div>
               <div id="donutCenterValue" class="text-[24px] sm:text-[26px] font-bold tabular mt-0.5 leading-tight">178.377 €</div>
-              <div id="donutCenterPct" class="text-[13.5px] font-medium tabular mt-0.5" style="color: var(--text-secondary);">100,0 %</div>
+              <div id="donutCenterPct" class="text-[13px] font-medium tabular mt-0.5" style="color: var(--text-secondary);">100,0 %</div>
             </div>
           </div>
         </div>
@@ -1293,8 +1297,8 @@
       <section id="analyticsMoversCard" class="surface-card accordion-item w-full max-w-full">
         <div role="button" tabindex="0" aria-expanded="false" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsMoversCard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAnalyticsInsight('analyticsMoversCard');}">
           <div class="min-w-0">
-            <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Top Gewinner &amp; Verlierer</h2>
-            <div id="moversSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">Top 5 / Bottom 5</div>
+            <h2 class="text-[15px] font-semibold tracking-tight leading-snug truncate" style="color: var(--text);">Top Gewinner &amp; Verlierer</h2>
+            <div id="moversSummaryHint" class="text-[12px] leading-snug mt-0.5 tabular truncate" style="color: var(--text-secondary);">Top 5 / Bottom 5</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <div class="inline-flex items-center p-0.5 rounded-full shrink-0" role="tablist" aria-label="Zeitraum Top Gewinner und Verlierer" style="background-color: var(--surface-alt); border: 1px solid var(--border);" onclick="event.stopPropagation()">
@@ -1312,8 +1316,8 @@
       <section id="analyticsRiskCard" class="surface-card accordion-item w-full max-w-full">
         <div role="button" tabindex="0" aria-expanded="false" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsRiskCard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAnalyticsInsight('analyticsRiskCard');}">
           <div class="min-w-0">
-            <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Klumpenrisiko &amp; Konzentration</h2>
-            <div id="riskSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
+            <h2 class="text-[15px] font-semibold tracking-tight leading-snug truncate" style="color: var(--text);">Klumpenrisiko &amp; Konzentration</h2>
+            <div id="riskSummaryHint" class="text-[12px] leading-snug mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span id="riskStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0" style="background-color: var(--surface-alt); color: var(--text-secondary);">—</span>
@@ -1329,17 +1333,17 @@
             </div>
             <div class="grid grid-cols-3 gap-2.5 mt-3.5">
               <div class="min-w-0">
-                <div class="text-[11px]" style="color: var(--text-muted);">Größte Pos.</div>
+                <div class="text-[11.5px]" style="color: var(--text-muted);">Größte Pos.</div>
                 <div id="riskTop1Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
                 <div id="riskTop1Name" class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">—</div>
               </div>
               <div class="min-w-0">
-                <div class="text-[11px]" style="color: var(--text-muted);">Top 3 Anteil</div>
+                <div class="text-[11.5px]" style="color: var(--text-muted);">Top 3 Anteil</div>
                 <div id="riskTop3Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
                 <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">vom Depot</div>
               </div>
               <div class="min-w-0">
-                <div class="text-[11px]" style="color: var(--text-muted);">Top 5 Anteil</div>
+                <div class="text-[11.5px]" style="color: var(--text-muted);">Top 5 Anteil</div>
                 <div id="riskTop5Pct" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
                 <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary);">vom Depot</div>
               </div>
@@ -1351,8 +1355,8 @@
       <section id="analyticsSavingsGainCard" class="surface-card accordion-item w-full max-w-full">
         <div role="button" tabindex="0" aria-expanded="false" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsSavingsGainCard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAnalyticsInsight('analyticsSavingsGainCard');}">
           <div class="min-w-0">
-            <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Sparrate vs. Kursgewinn</h2>
-            <div id="sgSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
+            <h2 class="text-[15px] font-semibold tracking-tight leading-snug truncate" style="color: var(--text);">Sparrate vs. Kursgewinn</h2>
+            <div id="sgSummaryHint" class="text-[12px] leading-snug mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span id="sgHeaderBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 tabular" style="background-color: var(--surface-alt); color: var(--text-secondary);">—</span>
@@ -1363,12 +1367,12 @@
           <div class="px-4 pb-4 pt-1">
             <div class="grid grid-cols-2 gap-3 mb-3.5">
               <div class="min-w-0">
-                <div class="text-[11px]" style="color: var(--text-muted);">Monatl. Sparrate</div>
-                <div id="sgMonthlyRate" class="text-[18px] font-bold tabular leading-tight mt-0.5">—</div>
+                <div class="text-[11.5px]" style="color: var(--text-muted);">Monatl. Sparrate</div>
+                <div id="sgMonthlyRate" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
               </div>
               <div class="min-w-0 text-right">
-                <div class="text-[11px]" style="color: var(--text-muted);">Kursgewinn gesamt</div>
-                <div id="sgTotalGain" class="text-[18px] font-bold tabular leading-tight mt-0.5">—</div>
+                <div class="text-[11.5px]" style="color: var(--text-muted);">Kursgewinn gesamt</div>
+                <div id="sgTotalGain" class="text-[17px] font-bold tabular leading-tight mt-0.5">—</div>
               </div>
             </div>
             <div id="sgCompareBar" class="w-full h-2.5 rounded-full overflow-hidden flex" style="background-color: var(--surface-alt);" aria-label="Verhältnis Einzahlungen zu Kursgewinn"></div>
@@ -1376,7 +1380,7 @@
               <span id="sgPaidLabel" style="color: var(--text-secondary);">—</span>
               <span id="sgMarketLabel" style="color: var(--text-secondary);">—</span>
             </div>
-            <div id="sgFooter" class="text-[11.5px] mt-3 pt-2.5 tabular" style="color: var(--text-muted); border-top: 1px solid var(--border);">—</div>
+            <div id="sgFooter" class="text-[12px] leading-snug mt-3 pt-2.5 tabular" style="color: var(--text-muted); border-top: 1px solid var(--border);">—</div>
           </div>
         </div>
       </section>
@@ -1384,8 +1388,8 @@
       <section id="analyticsNetWorthCard" class="surface-card accordion-item w-full max-w-full">
         <div role="button" tabindex="0" aria-expanded="false" class="acc-header-surface w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer" onclick="toggleAnalyticsInsight('analyticsNetWorthCard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAnalyticsInsight('analyticsNetWorthCard');}">
           <div class="min-w-0">
-            <h2 class="text-[15px] font-semibold tracking-tight truncate" style="color: var(--text);">Nettovermögen-Entwicklung</h2>
-            <div id="nwSummaryHint" class="text-[11.5px] mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
+            <h2 class="text-[15px] font-semibold tracking-tight leading-snug truncate" style="color: var(--text);">Nettovermögen-Entwicklung</h2>
+            <div id="nwSummaryHint" class="text-[12px] leading-snug mt-0.5 tabular truncate" style="color: var(--text-secondary);">—</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span id="nwMaxBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 tabular" style="background-color: var(--surface-alt); color: var(--text-secondary);">Max —</span>
@@ -1395,8 +1399,8 @@
         <div class="accordion-content">
           <div class="px-4 pb-4 pt-1">
             <div class="mb-1">
-              <div id="nwLiveValue" class="text-[28px] sm:text-[30px] leading-[1.1] font-bold tabular">—</div>
-              <div id="nwLiveDelta" class="text-[13px] font-semibold tabular mt-0.5">—</div>
+              <div id="nwLiveValue" class="text-[26px] sm:text-[28px] leading-[1.1] font-bold tabular">—</div>
+              <div id="nwLiveDelta" class="text-[12.5px] font-semibold tabular mt-0.5">—</div>
             </div>
             <div class="grid grid-cols-3 gap-2 my-2.5 text-[11px] tabular">
               <div class="min-w-0">
@@ -1413,7 +1417,7 @@
               </div>
             </div>
             <div class="asset-chart-wrap" id="nwChartBox"></div>
-            <div id="nwChartBadge" class="text-[11px] mt-1" style="color: var(--text-muted);">gestrichelt: Liquides Vermögen (Depot + Cash)</div>
+            <div id="nwChartBadge" class="text-[11.5px] mt-1" style="color: var(--text-muted);">gestrichelt: Liquides Vermögen (Depot + Cash)</div>
             <div class="asset-tf-row mt-2" role="tablist" aria-label="Zeitraum Nettovermögen">
               <button type="button" class="asset-tf-btn" data-nw-tf="1M" onclick="selectNetWorthRange('1M')">1M</button>
               <button type="button" class="asset-tf-btn" data-nw-tf="6M" onclick="selectNetWorthRange('6M')">6M</button>
@@ -1426,8 +1430,8 @@
       <!-- Second Interactive Exploding SVG Doughnut Chart: Einnahmen & Ausgaben -->
       <section id="cashflowDonutCard" class="surface-card px-2 py-4 sm:p-5 w-full max-w-full overflow-visible">
         <div class="flex items-center justify-between gap-2 px-2 pb-2">
-          <h2 class="text-[15px] font-semibold tracking-tight" style="color: var(--text);">Einnahmen &amp; Ausgaben</h2>
-          <span id="cashflowDonutSub" class="text-[12px] tabular truncate" style="color: var(--text-secondary);"></span>
+          <h2 class="text-[15px] font-semibold tracking-tight leading-snug" style="color: var(--text);">Einnahmen &amp; Ausgaben</h2>
+          <span id="cashflowDonutSub" class="text-[12px] leading-snug tabular truncate" style="color: var(--text-secondary);"></span>
         </div>
         <div id="cashflowDonutEmpty" class="hidden py-10 px-4 text-center text-[13.5px]" style="color: var(--text-muted);">
           Keine Einnahmen oder Ausgaben für diese Ansicht vorhanden.
@@ -1441,9 +1445,9 @@
           </div>
           <div class="donut-center">
             <div id="cashflowCenterHit" class="cursor-pointer select-none px-2 py-1" style="pointer-events: auto;" title="Tippen zum Zurücksetzen">
-              <div id="cashflowCenterLabel" class="text-[12.5px] font-semibold uppercase tracking-wider truncate max-w-[160px] mx-auto" style="color: var(--text-muted);">Überschuss</div>
+              <div id="cashflowCenterLabel" class="text-[12px] font-semibold uppercase tracking-wider truncate max-w-[160px] mx-auto" style="color: var(--text-muted);">Überschuss</div>
               <div id="cashflowCenterValue" class="text-[24px] sm:text-[26px] font-bold tabular mt-0.5 leading-tight">—</div>
-              <div id="cashflowCenterPct" class="text-[13.5px] font-medium tabular mt-0.5" style="color: var(--text-secondary);">—</div>
+              <div id="cashflowCenterPct" class="text-[13px] font-medium tabular mt-0.5" style="color: var(--text-secondary);">—</div>
             </div>
           </div>
         </div>
@@ -1451,22 +1455,21 @@
       </div>
     </main>
     <!-- TAB 3: CASH -->
-    <main id="tab-cash" class="px-4 sm:px-5 pt-4 space-y-6 w-full max-w-full overflow-x-hidden hidden">
+    <main id="tab-cash" class="px-4 sm:px-5 pt-4 space-y-3 w-full max-w-full overflow-x-hidden hidden">
       <!-- Hero Cash -->
-      <section class="flex flex-wrap items-end justify-between gap-3">
+      <section class="flex flex-wrap items-end justify-between gap-3 pb-1">
         <div class="min-w-0">
           <p class="text-[13px] font-semibold tracking-wide uppercase mb-1" style="color: var(--text-muted);">Verfügbares Cash</p>
           <div id="cashHeroValue" class="text-[32px] sm:text-[36px] leading-[1.08] font-bold tracking-tight tabular break-words">0,00 €</div>
-          <div class="mt-2 flex items-center gap-2">
-            <div id="cashBankBadges" class="flex -space-x-1.5"></div>
-            <p class="text-[13.5px]" style="color: var(--text-secondary);">Sparkasse · Giro · Trade Republic</p>
+          <div class="mt-2 flex items-center">
+            <div id="cashBankBadges" class="flex -space-x-1.5" role="img" aria-label="Sparkasse, Giro, Trade Republic" title="Sparkasse, Giro, Trade Republic"></div>
           </div>
         </div>
       </section>
       <!-- Top KPIs: Sparrate & Überschuss -->
-      <section class="grid grid-cols-2 gap-2.5 w-full max-w-full" id="cashTopKpis"></section>
+      <section class="grid grid-cols-2 gap-3 w-full max-w-full" id="cashTopKpis"></section>
       <!-- Compact Monthly Summary Tiles -->
-      <section class="grid grid-cols-2 gap-2.5" id="cashSummaryTiles"></section>
+      <section class="grid grid-cols-2 gap-3" id="cashSummaryTiles"></section>
       <!-- Active Savings Plans Card -->
       <section class="surface-card accordion-item" id="acc-sparplaene">
         <button type="button" aria-expanded="false" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left gap-3">
@@ -1481,7 +1484,7 @@
         </div>
       </section>
       <!-- Collapsible Sections -->
-      <section class="space-y-2.5">
+      <section class="space-y-3">
         <!-- Fixkosten & Abos -->
         <div class="surface-card accordion-item" id="acc-fixkosten">
           <button type="button" class="accordion-trigger w-full px-4 py-3.5 flex items-center justify-between text-left">
@@ -1544,22 +1547,26 @@
           <input id="globalSearchInput" type="search" placeholder="Aktie, ETF, Krypto, WKN oder ISIN suchen…" class="input-clean pl-10 pr-10" autocomplete="off" enterkeyhint="search" />
           <button id="clearSearchBtn" type="button" aria-label="Suche löschen" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hidden items-center justify-center text-[15px] font-bold" style="color: var(--text-muted); background-color: var(--surface-alt);">×</button>
         </div>
-        <div id="searchFilterChips" class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Asset-Kategorie filtern">
+        <div id="searchFilterChips" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Asset-Kategorie filtern">
           <button type="button" class="pill-btn active shrink-0" data-search-cat="all" role="tab" aria-selected="true">Alle</button>
           <button type="button" class="pill-btn shrink-0" data-search-cat="Aktien" role="tab" aria-selected="false">Aktien</button>
           <button type="button" class="pill-btn shrink-0" data-search-cat="ETFs" role="tab" aria-selected="false">ETFs</button>
           <button type="button" class="pill-btn shrink-0" data-search-cat="Krypto" role="tab" aria-selected="false">Krypto</button>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span id="searchMeta" class="text-[12.5px] font-medium" style="color: var(--text-secondary);">Im Depot</span>
-          <select id="searchSortSelect" class="sort-select" aria-label="Suchergebnisse sortieren">
-            <option value="value">Wert</option>
-            <option value="daytrend">Tagestrend</option>
-            <option value="performance">Performance</option>
-          </select>
-        </div>
       </section>
-      <section id="searchResults" class="clean-divider"></section>
+      <section id="searchHistorySection" class="space-y-2">
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="text-[12.5px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Zuletzt gesucht</span>
+          <button id="clearSearchHistoryBtn" type="button" class="hidden text-[12px] font-medium cursor-pointer" style="color: var(--text-secondary);">Leeren</button>
+        </div>
+        <div id="searchHistoryList" class="clean-divider"></div>
+      </section>
+      <section id="searchLocalSection" class="space-y-1.5 hidden">
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="text-[12.5px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Im Depot</span>
+        </div>
+        <div id="searchResults" class="clean-divider"></div>
+      </section>
       <section id="searchGlobalSection" class="space-y-2 hidden">
         <div class="flex items-center justify-between gap-2 pt-1">
           <span class="text-[12.5px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Globale Treffer</span>
@@ -2084,8 +2091,9 @@
       hyperliquid: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#042F2E"/><path d="M11 20c0-3.2 2.4-5.6 5.2-5.6 2.1 0 3.2 1.2 4.3 2.5 1 1.2 1.7 2.1 3.3 2.1 2.2 0 3.6-1.4 3.6-3.2 0-1.6 1.2-2.6 2.4-2.6 1.4 0 2.2 1.2 2.2 3.1 0 5.3-3.6 9.3-8.2 9.3-2.5 0-3.9-1.4-5.1-2.8-1-1.2-1.8-2-3.2-2-1.7 0-2.9 1.1-2.9 2.6 0 1-.8 1.8-1.6 1.8V20z" fill="#97FCE4"/></svg>`,
       traderepublic: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#000000"/><circle cx="20" cy="20" r="18.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.2"/><text x="20" y="24.2" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" letter-spacing="-0.4" font-family="Inter,sans-serif">TR</text></svg>`,
       forest: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#2E7D32"/><path d="M20 9l-8 11h5l-4 7h14l-4-7h5L20 9z" fill="#FFFFFF"/><rect x="18.6" y="27" width="2.8" height="4.5" rx="0.8" fill="#E8F5E9"/></svg>`,
-      barmenia_gothaer: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#003366"/><path d="M12 24.5c2.2-6 7.5-9.5 14-9.5" fill="none" stroke="#00A6B6" stroke-width="2.4" stroke-linecap="round"/><text x="20" y="24.5" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800" letter-spacing="0.3" font-family="Inter,sans-serif">BG</text></svg>`,
-      ruv: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#003E7E"/><rect x="8" y="27.5" width="24" height="2.6" rx="1.3" fill="#FFD200"/><text x="20" y="23.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="900" letter-spacing="0.2" font-family="Inter,sans-serif">R+V</text></svg>`
+      drv: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#005EA8"/><circle cx="20" cy="20" r="15.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.4"/><text x="20" y="23.8" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800" letter-spacing="0.5" font-family="Inter,sans-serif">DRV</text></svg>`,
+      barmenia_gothaer: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#006B54"/><path d="M12.5 25c2.2-5.8 7.5-9.2 14.5-9.2" fill="none" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round"/><text x="20" y="24.5" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800" letter-spacing="0.3" font-family="Inter,sans-serif">BG</text></svg>`,
+      ruv: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#003B7E"/><rect x="8" y="27.5" width="24" height="2.6" rx="1.3" fill="#FFD100"/><text x="20" y="23.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="900" letter-spacing="0.2" font-family="Inter,sans-serif">R+V</text></svg>`
     };
     const POSITION_ICON_RULES = [
       { test: (p) => /bitcoin|\bbtc\b/i.test(`${p.name} ${p.ticker} ${p.symbol}`), key: "btc" },
@@ -2104,9 +2112,10 @@
       { test: (p) => /gold|\bxau\b/i.test(`${p.name} ${p.ticker}`), key: "gold" },
       { test: (p) => /silber|silver|\bsileur\b/i.test(`${p.name} ${p.ticker}`), key: "silver" },
       { test: (p) => /sparkasse/i.test(`${p.name} ${p.depot}`), key: "sparkasse" },
-      { test: (p) => /barmeniagothaer|barmenia|gothaer/i.test(`${p.name} ${p.depot}`), key: "barmenia_gothaer" },
-      { test: (p) => /r\+v/i.test(`${p.name} ${p.depot}`), key: "ruv" },
-      { test: (p) => /altersvorsorge/i.test(`${p.name} ${p.depot}`), key: "pension" },
+      { test: (p) => /drv\b|deutsche\s+rentenversicherung/i.test(`${p.name || ""} ${p.depot || ""} ${p.provider || ""}`), key: "drv" },
+      { test: (p) => /barmeniagothaer|barmenia|gothaer/i.test(`${p.name || ""} ${p.depot || ""} ${p.provider || ""}`), key: "barmenia_gothaer" },
+      { test: (p) => /r\+v/i.test(`${p.name || ""} ${p.depot || ""} ${p.provider || ""}`), key: "ruv" },
+      { test: (p) => /altersvorsorge/i.test(`${p.name || ""} ${p.depot || ""}`), key: "pension" },
       { test: (p) => p.category === "Cash", key: "bank" },
       { test: (p) => p.category === "Wald / Sachwerte" || /waldgenossenschaft|sachwerte/i.test(p.name || ""), key: "forest" },
       { test: (p) => p.category === "Immobilien", key: "realestate" },
@@ -2545,7 +2554,11 @@
       }
       const drv = PENSIONS.drv;
       const tot = PENSIONS.totals || {};
-      const iconHtml = `<div class="logo-badge shrink-0" style="width:30px;height:30px;">${POSITION_ICON_SVGS.pension || POSITION_ICON_SVGS.bank}</div>`;
+      const resolvePensionIconHtml = (pos) => {
+        const icon = resolvePositionIcon(pos);
+        const svg = icon.svg || POSITION_ICON_SVGS.pension || POSITION_ICON_SVGS.bank;
+        return `<div class="logo-badge shrink-0" style="width:30px;height:30px;">${svg}</div>`;
+      };
       const contractRows = (PENSIONS.contracts || []).map((c) => {
         const metaParts = [c.employer || c.provider, c.status, `ab ${c.startDate}`];
         if (c.annualContrib && c.annualContrib > 0) metaParts.push(`${fmtEur(c.annualContrib)}/J`);
@@ -2559,7 +2572,7 @@
         return `
           <div class="surface-row w-full py-2 px-1 flex items-center justify-between gap-2.5 text-left">
             <div class="flex items-center gap-2.5 min-w-0">
-              ${iconHtml}
+              ${resolvePensionIconHtml({ name: c.name, provider: c.provider, depot: c.provider || "", category: "Altersvorsorge" })}
               <div class="min-w-0">
                 <div class="text-[14px] font-medium truncate">${escapeHtml(c.name)}</div>
                 <div class="text-[11px] truncate mt-0.5" style="color: var(--text-muted);">${escapeHtml(metaParts.join(" · "))}${extraLine}</div>
@@ -2574,7 +2587,7 @@
       const drvRow = `
         <div class="surface-row w-full py-2 px-1 flex items-center justify-between gap-2.5 text-left">
           <div class="flex items-center gap-2.5 min-w-0">
-            ${iconHtml}
+            ${resolvePensionIconHtml({ name: drv.name, provider: drv.provider || "DRV Bund", depot: drv.name, category: "Altersvorsorge" })}
             <div class="min-w-0">
               <div class="text-[14px] font-medium truncate">${escapeHtml(drv.name)}</div>
               <div class="text-[11px] truncate mt-0.5" style="color: var(--text-muted);">aktuell ${fmtEur(drv.currentMonthly)}/M · ab ${escapeHtml(drv.startDate)} · Stand ${escapeHtml(drv.docDate)}</div>
@@ -3007,25 +3020,205 @@
       }
       return { items, total: filtered.reduce((s, x) => s + x.value, 0), count: filtered.length };
     }
+    const SECTOR_COLORS_DARK = {
+      "Breit gestreut (ETFs)": "#38bdf8",
+      "Technologie": "#6366f1",
+      "Finanzen": "#f59e0b",
+      "Gesundheit": "#10b981",
+      "Industrie": "#8b5cf6",
+      "Zyklischer Konsum": "#f97316",
+      "Basiskonsum": "#84cc16",
+      "Kommunikation": "#ec4899",
+      "Energie": "#ef4444",
+      "Versorger": "#06b6d4",
+      "Rohstoffe": "#a16207",
+      "Immobilien": "#14b8a6",
+      "Krypto": "#f59e0b",
+      "Edelmetalle": "#eab308",
+      "Cash / Liquidität": "#64748b",
+      "Altersvorsorge": "#94a3b8",
+      "Sonstige Aktien": "#78716c"
+    };
+    const SECTOR_COLORS_LIGHT = {
+      "Breit gestreut (ETFs)": "#0284c7",
+      "Technologie": "#4f46e5",
+      "Finanzen": "#d97706",
+      "Gesundheit": "#059669",
+      "Industrie": "#7c3aed",
+      "Zyklischer Konsum": "#ea580c",
+      "Basiskonsum": "#65a30d",
+      "Kommunikation": "#db2777",
+      "Energie": "#dc2626",
+      "Versorger": "#0891b2",
+      "Rohstoffe": "#854d0e",
+      "Immobilien": "#0d9488",
+      "Krypto": "#d97706",
+      "Edelmetalle": "#ca8a04",
+      "Cash / Liquidität": "#475569",
+      "Altersvorsorge": "#64748b",
+      "Sonstige Aktien": "#57534e"
+    };
+    const SECTOR_FALLBACK_PALETTE = ["#38bdf8", "#a78bfa", "#34d399", "#fbbf24", "#fb7185", "#2dd4bf", "#818cf8", "#f472b6"];
+    const _sectorFetchAttempted = new Set();
+    let _sectorFetchQueue = [];
+    let _sectorFetchRunning = false;
+    function getAssetResearchCacheKey_(a) {
+      const isCrypto = /krypto|crypto/i.test(String(a.category || "")) || /^CURRENCY:/i.test(String(a.ticker || ""));
+      const sym = typeof deriveAssetTickerForResearch_ === "function" ? deriveAssetTickerForResearch_(a) : String(a.ticker || "");
+      const coinId = isCrypto ? String(a.coinId || "").trim().toLowerCase() : "";
+      return `${String(a.category || "")}|${sym}|${coinId}|${String(a.name || "")}`.toLowerCase();
+    }
+    function resolveAssetSector_(a) {
+      const direct = String((a && a.sector) || "").trim();
+      if (direct) return direct;
+      const cache = typeof _assetResearchCache !== "undefined" ? _assetResearchCache : null;
+      if (cache) {
+        const key = getAssetResearchCacheKey_(a);
+        const cached = cache[key];
+        if (cached && String(cached.sector || "").trim()) {
+          return String(cached.sector).trim();
+        }
+      }
+      const cat = normalizeDisplayCategory(a && a.category);
+      if (cat === "Krypto") return "Krypto";
+      if (cat === "Edelmetalle") return "Edelmetalle";
+      if (cat === "Cash") return "Cash / Liquidität";
+      if (cat === "Immobilien") return "Immobilien";
+      if (cat === "Altersvorsorge") return "Altersvorsorge";
+      if (cat === "ETFs & Fonds") return "Breit gestreut (ETFs)";
+      if (cat === "Aktien") return "Sonstige Aktien";
+      return cat || "Sonstige";
+    }
+    function buildSectorDonutItems_(visibleAssets, includeImmo, theme) {
+      const filtered = (visibleAssets || [])
+        .filter((a) => includeImmo || !isRealEstateOrForest(a))
+        .map((a) => ({
+          asset: a,
+          sector: resolveAssetSector_(a),
+          value: Math.max(0, Number(getEffectiveAssetValue(a)) || 0)
+        }))
+        .filter((x) => x.value > 0);
+      const map = new Map();
+      filtered.forEach((x) => {
+        const prev = map.get(x.sector) || { sector: x.sector, value: 0, count: 0 };
+        prev.value += x.value;
+        prev.count += 1;
+        map.set(x.sector, prev);
+      });
+      const paletteMap = theme === "light" ? SECTOR_COLORS_LIGHT : SECTOR_COLORS_DARK;
+      const groups = Array.from(map.values()).sort((a, b) => b.value - a.value);
+      const total = groups.reduce((s, g) => s + g.value, 0) || 1;
+      let fbIdx = 0;
+      const items = groups.map((g) => {
+        let color = paletteMap[g.sector];
+        if (!color) {
+          color = SECTOR_FALLBACK_PALETTE[fbIdx % SECTOR_FALLBACK_PALETTE.length];
+          fbIdx += 1;
+        }
+        return {
+          cat: `sec:${g.sector}`,
+          displayName: g.sector,
+          subLabel: g.count === 1 ? "1 Pos." : `${g.count} Pos.`,
+          value: g.value,
+          pct: (g.value / total) * 100,
+          color,
+          count: g.count
+        };
+      });
+      return { items, total: filtered.reduce((s, x) => s + x.value, 0), count: filtered.length };
+    }
+    function setSectorHintVisible_(show) {
+      const hintEl = document.getElementById("allocSectorHint");
+      if (!hintEl) return;
+      if (show) hintEl.classList.remove("hidden");
+      else hintEl.classList.add("hidden");
+    }
+    function queueMissingSectorFetches_(visibleAssets) {
+      if (typeof google === "undefined" || !google.script || !google.script.run || typeof google.script.run.getAssetDetails !== "function") {
+        setSectorHintVisible_(false);
+        return;
+      }
+      const cache = typeof _assetResearchCache !== "undefined" ? _assetResearchCache : null;
+      if (!cache) return;
+      const seen = new Set();
+      const missing = [];
+      (visibleAssets || []).forEach((a) => {
+        if (!a || normalizeDisplayCategory(a.category) !== "Aktien") return;
+        if (String(a.sector || "").trim()) return;
+        const val = Number(getEffectiveAssetValue(a)) || 0;
+        if (val <= 0) return;
+        const key = getAssetResearchCacheKey_(a);
+        if (seen.has(key) || _sectorFetchAttempted.has(key) || (cache[key] && String(cache[key].sector || "").trim())) return;
+        seen.add(key);
+        missing.push({ asset: a, key });
+      });
+      if (missing.length > 0) {
+        missing.slice(0, 12).forEach((m) => {
+          _sectorFetchAttempted.add(m.key);
+          _sectorFetchQueue.push(m);
+        });
+      }
+      if (_sectorFetchQueue.length > 0 && !_sectorFetchRunning) {
+        processSectorFetchQueue_();
+      } else {
+        setSectorHintVisible_(_sectorFetchRunning);
+      }
+    }
+    function processSectorFetchQueue_() {
+      if (_sectorFetchQueue.length === 0) {
+        _sectorFetchRunning = false;
+        setSectorHintVisible_(false);
+        return;
+      }
+      _sectorFetchRunning = true;
+      setSectorHintVisible_(true);
+      const next = _sectorFetchQueue.shift();
+      const a = next.asset;
+      const sym = typeof deriveAssetTickerForResearch_ === "function" ? deriveAssetTickerForResearch_(a) : String(a.ticker || "");
+      const isin = typeof deriveIsinFromAsset_ === "function" ? deriveIsinFromAsset_(a) : "";
+      const finishOne = () => {
+        if (_allocViewMode === "sectors") {
+          _allocSvgSig = "";
+          renderAllocationBar();
+        }
+        setTimeout(processSectorFetchQueue_, 350);
+      };
+      try {
+        google.script.run
+          .withSuccessHandler((d) => {
+            if (d && d.ok !== false && typeof _assetResearchCache !== "undefined") {
+              _assetResearchCache[next.key] = d;
+            }
+            finishOne();
+          })
+          .withFailureHandler(() => {
+            finishOne();
+          })
+          .getAssetDetails(sym || String(a.name || ""), String(a.category || ""), "", isin);
+      } catch (_e) {
+        finishOne();
+      }
+    }
     function updateAllocationModeToggleUI_() {
       const titleEl = document.getElementById("allocationCardTitle");
       const btnA = document.getElementById("allocModeAssetsBtn");
       const btnP = document.getElementById("allocModePositionsBtn");
-      const isPos = _allocViewMode === "positions";
-      if (titleEl) titleEl.textContent = isPos ? "Allokation Positionen" : "Allokation Assets";
-      if (btnA) {
-        btnA.setAttribute("aria-selected", isPos ? "false" : "true");
-        btnA.style.backgroundColor = isPos ? "transparent" : "var(--text)";
-        btnA.style.color = isPos ? "var(--text-secondary)" : "var(--surface)";
-      }
-      if (btnP) {
-        btnP.setAttribute("aria-selected", isPos ? "true" : "false");
-        btnP.style.backgroundColor = isPos ? "var(--text)" : "transparent";
-        btnP.style.color = isPos ? "var(--surface)" : "var(--text-secondary)";
-      }
+      const btnS = document.getElementById("allocModeSectorsBtn");
+      const mode = _allocViewMode;
+      if (titleEl) titleEl.textContent = "Allokation";
+      const applyBtn = (el, active) => {
+        if (!el) return;
+        el.setAttribute("aria-selected", active ? "true" : "false");
+        el.style.backgroundColor = active ? "var(--text)" : "transparent";
+        el.style.color = active ? "var(--surface)" : "var(--text-secondary)";
+      };
+      applyBtn(btnA, mode === "assets");
+      applyBtn(btnP, mode === "positions");
+      applyBtn(btnS, mode === "sectors");
+      if (mode !== "sectors") setSectorHintVisible_(false);
     }
     function setAllocationViewMode(mode) {
-      const next = mode === "positions" ? "positions" : "assets";
+      const next = mode === "positions" ? "positions" : (mode === "sectors" ? "sectors" : "assets");
       if (_allocViewMode === next) return;
       _allocViewMode = next;
       focusedCategory = null;
@@ -3046,15 +3239,21 @@
       updateAllocationModeToggleUI_();
       const shades = state.theme === "light" ? CATEGORY_SHADES_LIGHT : CATEGORY_SHADES_DARK;
       const includeImmo = state.includeRealEstate === true;
+      const visibleAssets = getVisibleAssets();
       const aggs = getCategoryAggregates().filter((g) => includeImmo || g.cat !== "Immobilien");
       const totalAssets = getLiveTotals().assets;
-      const isPosMode = _allocViewMode === "positions";
+      const mode = _allocViewMode;
       let sliceSource = [];
       let centerTotal = totalAssets;
-      if (isPosMode) {
-        const posData = buildPositionDonutItems_(getVisibleAssets(), includeImmo, shades);
+      if (mode === "positions") {
+        const posData = buildPositionDonutItems_(visibleAssets, includeImmo, shades);
         sliceSource = posData.items;
         centerTotal = posData.total > 0 ? posData.total : totalAssets;
+      } else if (mode === "sectors") {
+        const secData = buildSectorDonutItems_(visibleAssets, includeImmo, state.theme);
+        sliceSource = secData.items;
+        centerTotal = secData.total > 0 ? secData.total : totalAssets;
+        queueMissingSectorFetches_(visibleAssets);
       } else {
         sliceSource = aggs.filter((g) => g.value > 0).map((g) => ({
           cat: g.cat,
@@ -3070,7 +3269,11 @@
       _allocTotalAssets = centerTotal;
       _allocShades = shades;
       const summaryEl = document.getElementById("selectedCategorySummary");
-      if (summaryEl) summaryEl.textContent = `${sliceSource.length} Anlageklassen · ${includeImmo ? getVisibleAssets().length : getVisibleAssets().filter((a) => !isRealEstateOrForest(a)).length} Positionen`;
+      if (summaryEl) {
+        const posCount = includeImmo ? visibleAssets.length : visibleAssets.filter((a) => !isRealEstateOrForest(a)).length;
+        const unitLabel = mode === "sectors" ? "Sektoren" : (mode === "positions" ? "Segmente" : "Anlageklassen");
+        summaryEl.textContent = `${sliceSource.length} ${unitLabel} · ${posCount} Positionen`;
+      }
       const borderCol = getCssVar("--surface") || "#111111";
       const sig = `${_allocViewMode}::${curOwner}::${state.theme}::` + sliceSource.map((g) => `${g.cat}:${g.value.toFixed(2)}`).join("|");
       if (_allocSvgSig !== sig || !svg.children.length) {
@@ -6085,12 +6288,180 @@
       INSURANCES.forEach((v) => items.push({ kind: "Versicherung", title: v.name, sub: `${v.provider} · ${v.insured}`, value: v.monthly > 0 ? `${fmtEur(v.monthly)}/M` : "–", cls: "neutral", open: () => openInsuranceDetail(v), q: `${v.name} ${v.provider} ${v.insured} ${v.note}`.toLowerCase() }));
       return items;
     }
+    const SEARCH_HISTORY_KEY = "fc_search_history_v1";
+    const SEARCH_HISTORY_MAX = 10;
+    function loadSearchHistory_() {
+      try {
+        const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((x) => x && (x.name || x.title)).slice(0, SEARCH_HISTORY_MAX) : [];
+      } catch (_e) {
+        return [];
+      }
+    }
+    function saveSearchHistory_(list) {
+      try {
+        const clean = Array.isArray(list) ? list.slice(0, SEARCH_HISTORY_MAX) : [];
+        localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(clean));
+      } catch (_e) {}
+    }
+    function searchHistoryKey_(entry) {
+      if (!entry) return "";
+      if (entry.type === "ext") {
+        const id = entry.coinId || entry.symbol || entry.isin || entry.wkn || entry.name || "";
+        return "ext|" + String(id).trim().toLowerCase();
+      }
+      const id = entry.id || entry.symbol || entry.isin || entry.wkn || entry.title || entry.name || "";
+      return "local|" + String(entry.kind || "asset").trim().toLowerCase() + "|" + String(id).trim().toLowerCase();
+    }
+    function recordSearchHistory_(rawEntry) {
+      if (!rawEntry) return;
+      const title = String(rawEntry.name || rawEntry.title || rawEntry.symbol || "").trim();
+      if (!title) return;
+      const clean = {
+        type: rawEntry.type === "ext" ? "ext" : "local",
+        id: rawEntry.id ? String(rawEntry.id) : "",
+        kind: rawEntry.kind ? String(rawEntry.kind) : "",
+        name: title,
+        symbol: rawEntry.symbol ? String(rawEntry.symbol).trim() : "",
+        wkn: rawEntry.wkn ? String(rawEntry.wkn).trim() : "",
+        isin: rawEntry.isin ? String(rawEntry.isin).trim() : "",
+        assetClass: rawEntry.assetClass ? String(rawEntry.assetClass).trim() : "",
+        exchange: rawEntry.exchange ? String(rawEntry.exchange).trim() : "",
+        coinId: rawEntry.coinId ? String(rawEntry.coinId).trim() : "",
+        category: rawEntry.category ? String(rawEntry.category).trim() : "",
+        logoHint: rawEntry.logoHint ? String(rawEntry.logoHint).trim() : "",
+        ts: Date.now()
+      };
+      const key = searchHistoryKey_(clean);
+      const list = loadSearchHistory_().filter((x) => searchHistoryKey_(x) !== key);
+      list.unshift(clean);
+      saveSearchHistory_(list);
+      const inp = document.getElementById("globalSearchInput");
+      if (!inp || !(inp.value || "").trim()) renderSearchHistory_();
+    }
+    function clearSearchHistory_() {
+      try { localStorage.removeItem(SEARCH_HISTORY_KEY); } catch (_e) {}
+      renderSearchHistory_();
+    }
+    function buildLocalHistoryEntry_(m) {
+      const a = m && m.asset ? m.asset : null;
+      return {
+        type: "local",
+        id: a ? (a.id || a.ticker || a.name) : (m.title || ""),
+        kind: m.kind || (a ? a.category : ""),
+        name: (a && a.name) || m.title || "",
+        symbol: a && a.ticker ? String(a.ticker) : "",
+        wkn: a && a.wkn ? String(a.wkn) : "",
+        isin: a && a.isin ? String(a.isin) : "",
+        category: a ? normalizeDisplayCategory(a.category) : (m.kind || ""),
+        logoHint: a ? String(a.logo || a.ticker || "") : ""
+      };
+    }
+    function openSearchHistoryEntry_(entry) {
+      if (!entry) return;
+      recordSearchHistory_(entry);
+      if (entry.type === "ext") {
+        openExternalAssetDetail({
+          name: entry.name,
+          symbol: entry.symbol || "",
+          wkn: entry.wkn || "",
+          isin: entry.isin || "",
+          assetClass: entry.assetClass || "",
+          exchange: entry.exchange || "",
+          coinId: entry.coinId || ""
+        });
+        return;
+      }
+      const index = buildSearchIndex();
+      const targetId = String(entry.id || "").trim().toLowerCase();
+      const targetName = String(entry.name || "").trim().toLowerCase();
+      const found = index.find((m) => {
+        if (m.asset && targetId && String(m.asset.id || "").trim().toLowerCase() === targetId) return true;
+        if (m.asset && targetName && String(m.asset.name || "").trim().toLowerCase() === targetName) return true;
+        if (!m.asset && String(m.title || "").trim().toLowerCase() === targetName) return true;
+        return false;
+      });
+      if (found && typeof found.open === "function") {
+        found.open();
+      } else if (entry.symbol || entry.isin || entry.wkn) {
+        openExternalAssetDetail({
+          name: entry.name,
+          symbol: entry.symbol || "",
+          wkn: entry.wkn || "",
+          isin: entry.isin || "",
+          assetClass: entry.category || entry.assetClass || "",
+          exchange: entry.exchange || "",
+          coinId: entry.coinId || ""
+        });
+      } else {
+        showToast("Eintrag nicht mehr vorhanden.");
+      }
+    }
+    function renderSearchHistory_() {
+      const listEl = document.getElementById("searchHistoryList");
+      const clearBtn = document.getElementById("clearSearchHistoryBtn");
+      if (!listEl) return;
+      const items = loadSearchHistory_();
+      if (clearBtn) {
+        clearBtn.classList.toggle("hidden", items.length === 0);
+        clearBtn.onclick = clearSearchHistory_;
+      }
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="py-6 text-[13.5px]" style="color: var(--text-muted);">Noch keine Suchanfragen.</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map((it, idx) => {
+        const subParts = it.type === "ext"
+          ? [it.symbol || it.coinId, it.assetClass, it.exchange, it.wkn ? `WKN ${it.wkn}` : ""].filter(Boolean)
+          : [it.category || it.kind, it.symbol, it.wkn ? `WKN ${it.wkn}` : ""].filter(Boolean);
+        const badgeText = it.type === "ext" ? "WEB" : (it.category || it.kind || "DEP").slice(0, 6).toUpperCase();
+        return `
+          <button type="button" class="surface-row w-full py-3 px-1 flex items-center justify-between gap-3 text-left cursor-pointer" data-history-idx="${idx}">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-1 rounded shrink-0" style="background-color: var(--surface-elevated); color: var(--text-secondary);">${escapeHtml(badgeText)}</span>
+              <div class="min-w-0">
+                <div class="text-[15.5px] font-semibold leading-snug truncate">${escapeHtml(it.name)}</div>
+                <div class="text-[12.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(subParts.join(" · ") || "—")}</div>
+              </div>
+            </div>
+            <span class="text-[13px] shrink-0" style="color: var(--text-muted);">›</span>
+          </button>
+        `;
+      }).join("");
+      listEl.querySelectorAll("[data-history-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const entry = items[Number(btn.dataset.historyIdx)];
+          if (entry) openSearchHistoryEntry_(entry);
+        });
+      });
+    }
     function renderSearchResults() {
       const input = document.getElementById("globalSearchInput");
       if (!input) return;
       const query = (input.value || "").trim().toLowerCase();
+      const clearBtn = document.getElementById("clearSearchBtn");
+      if (clearBtn) {
+        clearBtn.classList.toggle("hidden", !query);
+        clearBtn.classList.toggle("flex", Boolean(query));
+      }
+      const chips = document.getElementById("searchFilterChips");
+      if (chips) chips.classList.toggle("hidden", !query);
+      const historySec = document.getElementById("searchHistorySection");
+      const localSec = document.getElementById("searchLocalSection");
+      const wrap = document.getElementById("searchResults");
+      if (!query) {
+        if (localSec) localSec.classList.add("hidden");
+        if (wrap) wrap.innerHTML = "";
+        if (historySec) historySec.classList.remove("hidden");
+        renderSearchHistory_();
+        return;
+      }
+      if (historySec) historySec.classList.add("hidden");
+      if (localSec) localSec.classList.remove("hidden");
       const index = buildSearchIndex();
-      const matches = query ? index.filter((item) => item.q.includes(query)) : index.slice(0, 18);
+      const matches = index.filter((item) => item.q.includes(query));
       const activeSort = state.positionSort || "value";
       if (activeSort !== "value") {
         matches.sort((a, b) => {
@@ -6100,13 +6471,9 @@
           return 0;
         });
       }
-      document.getElementById("clearSearchBtn").classList.toggle("hidden", !query);
-      document.getElementById("searchMeta").textContent = query
-        ? `${matches.length} Treffer`
-        : `${matches.length} von ${index.length}`;
-      const wrap = document.getElementById("searchResults");
+      if (!wrap) return;
       if (matches.length === 0) {
-        wrap.innerHTML = `<div class="py-12 text-center text-[15.5px]" style="color: var(--text-muted);">Keine Treffer</div>`;
+        wrap.innerHTML = `<div class="py-8 text-center text-[14px]" style="color: var(--text-muted);">Keine Depot-Treffer</div>`;
         return;
       }
       wrap.innerHTML = matches.map((m, i) => `
@@ -6128,7 +6495,12 @@
         pill.addEventListener("click", togglePerfMode);
       });
       wrap.querySelectorAll("[data-search-idx]").forEach((btn) => {
-        btn.addEventListener("click", () => matches[Number(btn.dataset.searchIdx)].open());
+        btn.addEventListener("click", () => {
+          const item = matches[Number(btn.dataset.searchIdx)];
+          if (!item) return;
+          recordSearchHistory_(buildLocalHistoryEntry_(item));
+          item.open();
+        });
       });
     }
     // =========================================================================
@@ -8188,7 +8560,7 @@
       }
       renderAll();
     }
-    function loadLiveData(isManual) {
+    function loadLiveData(isManual, opts) {
       if (typeof google === "undefined" || !google.script || !google.script.run) {
         if (isManual) showToast("Keine API-Verbindung – bitte neu laden");
         return;
@@ -8196,7 +8568,7 @@
       if (isFetchingDashboard && !isManual) return;
       isFetchingDashboard = true;
       if (isManual) {
-        showToast("Aktualisiere Kurse…");
+        if (!(opts && opts.silentToast)) showToast("Aktualisiere Kurse…");
         google.script.run
           .withSuccessHandler(() => {
             google.script.run
@@ -8252,18 +8624,18 @@
           ind.classList.remove("ptr-dragging");
           ind.classList.add("ptr-refreshing");
           ind.style.opacity = "1";
-          ind.style.transform = "translate(-50%, 16px)";
+          ind.style.transform = "translate(-50%, 4px)";
           arrow.innerHTML = '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>';
           arrow.style.transform = "";
           return;
         }
         ind.classList.remove("ptr-refreshing");
         const clamped = Math.max(0, Math.min(MAX_PULL, dist));
-        const y = -56 + (clamped / THRESHOLD) * 72;
+        const y = -64 + (clamped / THRESHOLD) * 68;
         const op = Math.min(1, clamped / 42);
         const rot = Math.min(180, (clamped / THRESHOLD) * 180);
         ind.style.opacity = op.toFixed(2);
-        ind.style.transform = `translate(-50%, ${Math.min(24, y).toFixed(1)}px)`;
+        ind.style.transform = `translate(-50%, ${Math.min(12, y).toFixed(1)}px)`;
         arrow.innerHTML = '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>';
         arrow.style.transform = `rotate(${rot.toFixed(0)}deg)`;
       }
@@ -8276,7 +8648,7 @@
         pullDist = 0;
         ind.classList.remove("ptr-dragging", "ptr-refreshing");
         ind.style.opacity = "0";
-        ind.style.transform = "translate(-50%, -56px)";
+        ind.style.transform = "translate(-50%, -72px)";
         arrow.innerHTML = '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>';
         arrow.style.transform = "";
       }
@@ -8330,7 +8702,7 @@
         if (!shouldRefresh) { hide_(); return; }
         refreshing = true;
         setVisual_(THRESHOLD, true);
-        if (typeof loadLiveData === "function") loadLiveData(true);
+        if (typeof loadLiveData === "function") loadLiveData(true, { silentToast: true });
         // Sobald Refresh beendet ist (max. 12s Safety), Indikator weich ausblenden
         const poll = () => {
           if (!isFetchingDashboard) { hide_(); return; }
@@ -8471,7 +8843,19 @@
       listEl.querySelectorAll("[data-ext-idx]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = filtered[Number(btn.dataset.extIdx)];
-          if (item) openExternalAssetDetail(item);
+          if (item) {
+            recordSearchHistory_({
+              type: "ext",
+              name: item.name || item.symbol || "",
+              symbol: item.symbol || "",
+              wkn: item.wkn || "",
+              isin: item.isin || "",
+              assetClass: item.assetClass || "",
+              exchange: item.exchange || "",
+              coinId: item.coinId || ""
+            });
+            openExternalAssetDetail(item);
+          }
         });
       });
     }
@@ -8731,7 +9115,7 @@
     });
   
     // =========================================================================
-    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v58)
+    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v63)
     // =========================================================================
     const _assetResearchCache = {};
     let _assetResearchSeq = 0;

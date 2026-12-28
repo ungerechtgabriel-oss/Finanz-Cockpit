@@ -1619,9 +1619,12 @@
     <div id="extAssetSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
       <div class="sheet-panel max-h-[92vh] overflow-y-auto">
         <div class="px-5 pt-4 pb-2 flex items-start justify-between gap-3 sticky top-0 z-10" style="background-color: var(--surface); border-bottom: 1px solid var(--border);">
-          <div class="min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="extSheetIcon" class="shrink-0"></div>
+            <div class="min-w-0">
             <div id="extSheetTitle" class="text-[19px] font-bold leading-tight truncate">—</div>
             <div id="extSheetSubtitle" class="text-[12.5px] mt-0.5 truncate" style="color: var(--text-secondary);">—</div>
+            </div>
           </div>
           <button type="button" id="extSheetCloseBtn" aria-label="Schließen" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[18px]" style="background-color: var(--surface-alt); color: var(--text-secondary);">×</button>
         </div>
@@ -2051,6 +2054,8 @@
       pension: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#3F3F46"/><path d="M20 9l9 3.6v6.5c0 5.4-3.7 10.2-9 11.9-5.3-1.7-9-6.5-9-11.9v-6.5L20 9z" fill="none" stroke="#E4E4E7" stroke-width="2" stroke-linejoin="round"/><path d="M16.5 20.5l2.5 2.5 4.8-5" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
       realestate: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#27272A"/><path d="M10.5 20L20 11.5l9.5 8.5M13.5 18v10h13V18" fill="none" stroke="#E4E4E7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
       art: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#27272A"/><rect x="12" y="12" width="16" height="16" rx="2.5" fill="none" stroke="#E4E4E7" stroke-width="2"/><path d="M12.5 24l4.5-4.5 3.5 3.5 3-3 4 4" fill="none" stroke="#A1A1AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      apple: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#1C1C1E"/><path d="M24.2 12.6c1-.9 1.6-2.1 1.5-3.4-1.2.1-2.5.8-3.3 1.7-.7.8-1.4 2.1-1.2 3.3 1.3.1 2.4-.7 3-1.6zM26.9 21.4c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.8-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-2.9-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.8 1.1 9 .7 1.1 1.6 2.3 2.8 2.2 1.1 0 1.6-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.8-1.2 1.2-2.4 1.2-2.5 0 0-2.3-.9-2.3-3.5z" fill="#FFFFFF"/></svg>`,
+      tesla: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#E31937"/><path d="M10.5 14.2c3-1.2 6.2-1.7 9.5-1.7s6.5.5 9.5 1.7l-.9 1.9c-2.6-.9-5.3-1.4-8.1-1.4h-1c-2.8 0-5.5.5-8.1 1.4l-.9-1.9zm3.6 3.1c1.8-.5 3.6-.8 5.9-.8s4.1.3 5.9.8l-.8 1.6c-1.4-.4-2.5-.6-3.7-.6l-1.4 10.7-1.4-10.7c-1.2 0-2.3.2-3.7.6l-.8-1.6z" fill="#FFFFFF"/></svg>`,
       meta: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#0668E1"/><path d="M11 23c0-4 2.5-7 5-7 2 0 3.2 1.6 4 3.4.8-1.8 2-3.4 4-3.4 2.5 0 5 3 5 7 0 2.1-1.3 3.5-3 3.5-1.9 0-3.2-1.8-4.5-4.1l-.5-.9c-.9 2-2.2 5-5 5-2.1 0-5-1.2-5-3.5z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
       amazon: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#131921"/><text x="20" y="23" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800" font-family="Inter,sans-serif">a</text><path d="M12 26.5c4.5 3 11.5 3 16 0" fill="none" stroke="#FF9900" stroke-width="2.2" stroke-linecap="round"/></svg>`,
       microsoft: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="20" fill="#18181B"/><rect x="12" y="12" width="7.2" height="7.2" fill="#F25022"/><rect x="20.8" y="12" width="7.2" height="7.2" fill="#7FBA00"/><rect x="12" y="20.8" width="7.2" height="7.2" fill="#00A4EF"/><rect x="20.8" y="20.8" width="7.2" height="7.2" fill="#FFB900"/></svg>`,
@@ -2113,6 +2118,8 @@
       { test: (p) => /silber|silver|\bsileur\b/i.test(`${p.name} ${p.ticker}`), key: "silver" },
       { test: (p) => /sparkasse/i.test(`${p.name} ${p.depot}`), key: "sparkasse" },
       { test: (p) => /drv\b|deutsche\s+rentenversicherung/i.test(`${p.name || ""} ${p.depot || ""} ${p.provider || ""}`), key: "drv" },
+      { test: (p) => /\baapl\b|\bapple\b|US0378331005/i.test(`${p.name || ""} ${p.ticker || ""} ${p.symbol || ""} ${p.isin || ""}`), key: "apple" },
+      { test: (p) => /\btsla\b|\btesla\b|US88160R1014/i.test(`${p.name || ""} ${p.ticker || ""} ${p.symbol || ""} ${p.isin || ""}`), key: "tesla" },
       { test: (p) => /barmeniagothaer|barmenia|gothaer/i.test(`${p.name || ""} ${p.depot || ""} ${p.provider || ""}`), key: "barmenia_gothaer" },
       { test: (p) => /r\+v/i.test(`${p.name || ""} ${p.depot || ""} ${p.provider || ""}`), key: "ruv" },
       { test: (p) => /altersvorsorge/i.test(`${p.name || ""} ${p.depot || ""}`), key: "pension" },
@@ -2148,7 +2155,7 @@
         return `<div class="logo-badge${sizeClass}"><img src="${safeUrl}" referrerpolicy="no-referrer" alt="${escapeHtml(position.name || "")}" onerror="this.remove();this.nextElementSibling.style.display='block';" /><span style="display:none;width:100%;height:100%;">${icon.svg || fallbackText}</span>${subDot}</div>`;
       }
       const DARK_LOGO_KEYS = {
-        netflix: 1, palantir: 1, nike: 1, spacex: 1, darkhorse: 1,
+        apple: 1, netflix: 1, palantir: 1, nike: 1, spacex: 1, darkhorse: 1,
         crowdstrike: 1, droneshield: 1, nvidia: 1, amazon: 1, microsoft: 1,
         amd: 1, terawulf: 1, nebius: 1, ishares_acwi: 1, ishares_sc: 1,
         bit_tech: 1, nasdaq100: 1, traderepublic: 1, sol: 1, gold: 1,
@@ -6288,6 +6295,68 @@
       INSURANCES.forEach((v) => items.push({ kind: "Versicherung", title: v.name, sub: `${v.provider} · ${v.insured}`, value: v.monthly > 0 ? `${fmtEur(v.monthly)}/M` : "–", cls: "neutral", open: () => openInsuranceDetail(v), q: `${v.name} ${v.provider} ${v.insured} ${v.note}`.toLowerCase() }));
       return items;
     }
+    const SEARCH_BADGE_ACCENTS_ = ["#334155", "#1e3a5f", "#1e4620", "#4a2c5f", "#5c3317", "#1f4e5f", "#3f3f46", "#312e81"];
+    function deriveSearchMonogram_(item) {
+      const sym = String((item && (item.symbol || item.ticker)) || "").replace(/^[A-Z]+:/, "").replace(/\.[A-Z]+$/i, "").trim();
+      if (sym && /^[A-Z0-9]+$/i.test(sym)) return sym.slice(0, 2).toUpperCase();
+      const name = String((item && (item.name || item.title)) || "?").trim();
+      const words = name.split(/\s+/).filter(Boolean);
+      if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+      return name.slice(0, 2).toUpperCase() || "?";
+    }
+    function pickSearchBadgeColor_(seed) {
+      const s = String(seed || "x");
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i);
+      return SEARCH_BADGE_ACCENTS_[Math.abs(h) % SEARCH_BADGE_ACCENTS_.length];
+    }
+    function deriveExternalLogoUrl_(item) {
+      if (!item) return "";
+      const direct = String(item.logoUrl || item.logo || item.thumb || item.image || "").trim();
+      if (/^https:\/\//i.test(direct)) return direct;
+      const isCrypto = /krypto|crypto/i.test(String(item.assetClass || item.category || "")) || Boolean(item.coinId);
+      if (isCrypto) return "";
+      const isin = String(item.isin || "").trim().toUpperCase();
+      if (/^[A-Z]{2}[A-Z0-9]{10}$/.test(isin)) {
+        return `https://assets.parqet.com/logos/isin/${encodeURIComponent(isin)}?format=png`;
+      }
+      const rawSym = String(item.symbol || item.ticker || "").replace(/^[A-Z]+:/i, "").replace(/\.[A-Z0-9]{1,4}$/i, "").trim().toUpperCase();
+      if (/^[A-Z0-9-]{1,8}$/.test(rawSym)) {
+        return `https://assets.parqet.com/logos/symbol/${encodeURIComponent(rawSym)}?format=png`;
+      }
+      return "";
+    }
+    function renderSearchAssetBadge_(item, sizePx) {
+      const sz = sizePx || 32;
+      const posObj = {
+        name: (item && (item.name || item.title)) || "",
+        symbol: (item && (item.symbol || item.ticker)) || "",
+        ticker: (item && (item.symbol || item.ticker)) || "",
+        isin: (item && item.isin) || "",
+        category: (item && (item.category || item.assetClass || item.kind)) || "",
+        depot: (item && item.exchange) || "",
+        logoUrl: (item && (item.logoUrl || item.logo || item.thumb || item.image)) || ""
+      };
+      const icon = resolvePositionIcon(posObj);
+      const boxStyle = `width:${sz}px;height:${sz}px;min-width:${sz}px;border-radius:9999px;overflow:hidden;border:1px solid var(--border);background-color:var(--surface-alt);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;`;
+      const monoText = escapeHtml(deriveSearchMonogram_(item));
+      const monoBg = pickSearchBadgeColor_(posObj.symbol || posObj.name);
+      const monoFont = Math.max(10, Math.round(sz * 0.34));
+      const monoHtml = `<span style="width:100%;height:100%;display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;background-color:${monoBg};color:#FFFFFF;font-size:${monoFont}px;font-weight:700;letter-spacing:0.3px;">${monoText}</span>`;
+      // Stufe 1: offline Inline-SVG
+      if (icon && icon.svg) {
+        return `<div class="logo-badge shrink-0" style="width:${sz}px;height:${sz}px;min-width:${sz}px;">${icon.svg}</div>`;
+      }
+      // Stufe 2: dynamische Logo-URL (CoinGecko / Parqet) mit sauberem onerror-Monogramm (Stufe 3)
+      const url = deriveExternalLogoUrl_(item);
+      if (url) {
+        const safeUrl = escapeHtml(url);
+        const safeAlt = escapeHtml(posObj.name || posObj.symbol || "Asset");
+        return `<div style="${boxStyle}"><img src="${safeUrl}" alt="${safeAlt}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;display:block;" onerror="this.remove();if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';" /><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;border-radius:9999px;background-color:${monoBg};color:#FFFFFF;font-size:${monoFont}px;font-weight:700;letter-spacing:0.3px;">${monoText}</span></div>`;
+      }
+      // Stufe 3: direktes Monogramm-Badge
+      return `<div style="${boxStyle}">${monoHtml}</div>`;
+    }
     const SEARCH_HISTORY_KEY = "fc_search_history_v1";
     const SEARCH_HISTORY_MAX = 10;
     function loadSearchHistory_() {
@@ -6332,6 +6401,7 @@
         coinId: rawEntry.coinId ? String(rawEntry.coinId).trim() : "",
         category: rawEntry.category ? String(rawEntry.category).trim() : "",
         logoHint: rawEntry.logoHint ? String(rawEntry.logoHint).trim() : "",
+        logoUrl: (rawEntry.logoUrl && /^https:\/\//i.test(String(rawEntry.logoUrl))) ? String(rawEntry.logoUrl).trim() : "",
         ts: Date.now()
       };
       const key = searchHistoryKey_(clean);
@@ -6416,11 +6486,10 @@
         const subParts = it.type === "ext"
           ? [it.symbol || it.coinId, it.assetClass, it.exchange, it.wkn ? `WKN ${it.wkn}` : ""].filter(Boolean)
           : [it.category || it.kind, it.symbol, it.wkn ? `WKN ${it.wkn}` : ""].filter(Boolean);
-        const badgeText = it.type === "ext" ? "WEB" : (it.category || it.kind || "DEP").slice(0, 6).toUpperCase();
         return `
           <button type="button" class="surface-row w-full py-3 px-1 flex items-center justify-between gap-3 text-left cursor-pointer" data-history-idx="${idx}">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <span class="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-1 rounded shrink-0" style="background-color: var(--surface-elevated); color: var(--text-secondary);">${escapeHtml(badgeText)}</span>
+              ${renderSearchAssetBadge_(it, 32)}
               <div class="min-w-0">
                 <div class="text-[15.5px] font-semibold leading-snug truncate">${escapeHtml(it.name)}</div>
                 <div class="text-[12.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(subParts.join(" · ") || "—")}</div>
@@ -8829,12 +8898,15 @@
         if (it.wkn) subParts.push("WKN " + it.wkn);
         return `
           <button type="button" class="surface-row w-full px-4 py-3 flex items-center justify-between gap-3 text-left" data-ext-idx="${idx}">
-            <div class="min-w-0">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${renderSearchAssetBadge_(it, 32)}
+              <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <span class="text-[14.5px] font-semibold truncate">${escapeHtml(it.name || it.symbol)}</span>
                 ${depotMatch ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0" style="background-color: var(--accent-green-soft); color: var(--accent-green);">Im Depot</span>' : ''}
               </div>
               <div class="text-[12px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(subParts.join(" · "))}</div>
+              </div>
             </div>
             <span class="text-[13px] shrink-0" style="color: var(--text-muted);">›</span>
           </button>
@@ -8852,7 +8924,8 @@
               isin: item.isin || "",
               assetClass: item.assetClass || "",
               exchange: item.exchange || "",
-              coinId: item.coinId || ""
+              coinId: item.coinId || "",
+              logoUrl: item.logoUrl || item.logo || item.thumb || item.image || ""
             });
             openExternalAssetDetail(item);
           }
@@ -8867,6 +8940,8 @@
       _extDescExpanded = false;
       _extFullDesc = "";
       const depotMatch = findMatchingDepotAsset_(item);
+      const extIconEl = document.getElementById("extSheetIcon");
+      if (extIconEl) extIconEl.innerHTML = renderSearchAssetBadge_(item, 36);
       document.getElementById("extSheetTitle").textContent = item.name || item.symbol || "Asset";
       document.getElementById("extSheetSubtitle").textContent = [item.symbol, item.assetClass, item.exchange].filter(Boolean).join(" · ") || "—";
       document.getElementById("extSheetWkn").textContent = item.wkn || "—";
@@ -9115,7 +9190,7 @@
     });
   
     // =========================================================================
-    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v63)
+    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v64)
     // =========================================================================
     const _assetResearchCache = {};
     let _assetResearchSeq = 0;

@@ -1276,7 +1276,13 @@
             <button type="button" id="allocModeSectorsBtn" class="px-2 py-1 rounded-full text-[10.5px] leading-none whitespace-nowrap font-semibold transition-all cursor-pointer" role="tab" aria-selected="false" onclick="setAllocationViewMode('sectors')" style="background-color: transparent; color: var(--text-secondary);">Sektoren</button>
           </div>
         </div>
-        <div id="allocSectorHint" class="hidden px-2 pb-1 text-[11px] text-right" style="color: var(--text-muted);">Sektoren werden geladen…</div>
+        <div id="allocSectorControls" class="hidden px-2 pb-1 flex items-center justify-between gap-2">
+          <div class="inline-flex items-center p-0.5 rounded-full" style="background-color: var(--surface-alt); border: 1px solid var(--border);" role="tablist" aria-label="ETF-Sektorendarstellung">
+            <button type="button" id="secModeLookthroughBtn" class="px-2.5 py-0.5 rounded-full text-[10.5px] leading-none whitespace-nowrap font-semibold transition-all cursor-pointer" role="tab" aria-selected="true" onclick="setSectorLookthroughMode('lookthrough')" style="background-color: var(--text); color: var(--surface);">Durchschau</button>
+            <button type="button" id="secModeDirectBtn" class="px-2.5 py-0.5 rounded-full text-[10.5px] leading-none whitespace-nowrap font-semibold transition-all cursor-pointer" role="tab" aria-selected="false" onclick="setSectorLookthroughMode('direct')" style="background-color: transparent; color: var(--text-secondary);">Direkt</button>
+          </div>
+          <div id="allocSectorHint" class="hidden text-[11px] text-right truncate" style="color: var(--text-muted);">Sektoren werden geladen…</div>
+        </div>
         <div id="donutStage" class="relative w-full max-w-[390px] aspect-square mx-auto overflow-visible">
           <svg id="allocationSvg" viewBox="0 0 380 380" class="block w-full h-full overflow-visible" role="img" aria-label="Asset-Verteilung"></svg>
           <div id="donutCallout" class="donut-callout" aria-live="polite">
@@ -1645,7 +1651,7 @@
           <!-- Chart (1T bis Max) -->
           <div class="space-y-2">
             <div id="extChartScrubInfo" class="text-[12px] h-4 tabular" style="color: var(--text-secondary);"></div>
-            <div id="extChartBox" class="w-full h-[180px] rounded-xl relative overflow-hidden" style="background-color: var(--bg); border: 1px solid var(--border);">
+            <div id="extChartBox" data-no-sheet-swipe="true" class="w-full h-[196px] rounded-xl relative overflow-hidden" style="background-color: var(--bg); border: 1px solid var(--border);">
               <div class="w-full h-full flex items-center justify-center text-[12.5px]" style="color: var(--text-muted);">Lade Chart…</div>
             </div>
             <div id="extChartRanges" class="flex items-center justify-between gap-1">
@@ -3098,21 +3104,161 @@
       if (cat === "Aktien") return "Sonstige Aktien";
       return cat || "Sonstige";
     }
+    let _sectorLookthroughMode = "lookthrough";
+    const SECTOR_CANONICAL_MAP_ = {
+      "finanzdienstleistungen": "Finanzen",
+      "financial services": "Finanzen",
+      "gesundheitswesen": "Gesundheit",
+      "healthcare": "Gesundheit",
+      "basiskonsumgüter": "Basiskonsum",
+      "consumer defensive": "Basiskonsum",
+      "technology": "Technologie",
+      "consumer cyclical": "Zyklischer Konsum",
+      "communication services": "Kommunikation",
+      "industrials": "Industrie",
+      "energy": "Energie",
+      "utilities": "Versorger",
+      "real estate": "Immobilien",
+      "basic materials": "Rohstoffe"
+    };
+    function normalizeSectorDisplayName_(s) {
+      const raw = String(s || "").trim();
+      if (!raw) return "Sonstige";
+      return SECTOR_CANONICAL_MAP_[raw.toLowerCase()] || raw;
+    }
+    const ETF_SECTOR_FALLBACK_PROFILES_FE_ = {
+      acwi: {
+        "Technologie": 0.25, "Finanzen": 0.16, "Industrie": 0.11, "Gesundheit": 0.11,
+        "Zyklischer Konsum": 0.10, "Kommunikation": 0.08, "Basiskonsum": 0.06,
+        "Energie": 0.04, "Rohstoffe": 0.04, "Versorger": 0.03, "Immobilien": 0.02
+      },
+      msci_world: {
+        "Technologie": 0.25, "Finanzen": 0.15, "Gesundheit": 0.12, "Industrie": 0.11,
+        "Zyklischer Konsum": 0.10, "Kommunikation": 0.08, "Basiskonsum": 0.06,
+        "Energie": 0.04, "Rohstoffe": 0.04, "Versorger": 0.03, "Immobilien": 0.02
+      },
+      small_cap: {
+        "Industrie": 0.20, "Finanzen": 0.15, "Zyklischer Konsum": 0.13, "Technologie": 0.12,
+        "Gesundheit": 0.10, "Immobilien": 0.08, "Rohstoffe": 0.07, "Energie": 0.05,
+        "Basiskonsum": 0.04, "Kommunikation": 0.03, "Versorger": 0.03
+      },
+      nasdaq100: {
+        "Technologie": 0.51, "Kommunikation": 0.16, "Zyklischer Konsum": 0.13,
+        "Gesundheit": 0.06, "Basiskonsum": 0.06, "Industrie": 0.05,
+        "Versorger": 0.015, "Energie": 0.005, "Rohstoffe": 0.005, "Finanzen": 0.005
+      },
+      global_tech: {
+        "Technologie": 0.72, "Kommunikation": 0.12, "Zyklischer Konsum": 0.08,
+        "Finanzen": 0.04, "Industrie": 0.04
+      },
+      global_champions: {
+        "Technologie": 0.30, "Finanzen": 0.16, "Gesundheit": 0.14, "Zyklischer Konsum": 0.12,
+        "Industrie": 0.10, "Kommunikation": 0.09, "Basiskonsum": 0.06, "Energie": 0.03
+      },
+      sp500: {
+        "Technologie": 0.32, "Finanzen": 0.13, "Gesundheit": 0.12, "Zyklischer Konsum": 0.10,
+        "Kommunikation": 0.09, "Industrie": 0.08, "Basiskonsum": 0.06, "Energie": 0.04,
+        "Versorger": 0.02, "Immobilien": 0.02, "Rohstoffe": 0.02
+      },
+      em: {
+        "Technologie": 0.23, "Finanzen": 0.22, "Zyklischer Konsum": 0.13, "Kommunikation": 0.09,
+        "Industrie": 0.07, "Rohstoffe": 0.07, "Energie": 0.05, "Basiskonsum": 0.05,
+        "Gesundheit": 0.04, "Versorger": 0.03, "Immobilien": 0.02
+      },
+      europe: {
+        "Finanzen": 0.19, "Industrie": 0.17, "Gesundheit": 0.15, "Basiskonsum": 0.11,
+        "Zyklischer Konsum": 0.10, "Technologie": 0.08, "Rohstoffe": 0.06, "Energie": 0.05,
+        "Versorger": 0.04, "Kommunikation": 0.04, "Immobilien": 0.01
+      }
+    };
+    function resolveEtfSectorWeights_(a) {
+      if (!a) return null;
+      const cat = normalizeDisplayCategory(a.category);
+      if (!/etf|fond/i.test(String(cat || "") + " " + String(a.category || ""))) return null;
+      const rawWeights = (a.sectorWeights && typeof a.sectorWeights === "object") ? a.sectorWeights : null;
+      let src = null;
+      if (rawWeights && Object.keys(rawWeights).length > 0) {
+        src = rawWeights;
+      } else {
+        const hay = (String(a.ticker || "") + " " + String(a.name || "")).toLowerCase();
+        if (/sxrv|nasdaq|qqq/.test(hay)) src = ETF_SECTOR_FALLBACK_PROFILES_FE_.nasdaq100;
+        else if (/bit global technology|de000a2n8127|tech leader/.test(hay)) src = ETF_SECTOR_FALLBACK_PROFILES_FE_.global_tech;
+        else if (/iusn|small cap/.test(hay)) src = ETF_SECTOR_FALLBACK_PROFILES_FE_.small_cap;
+        else if (/globalchampions|de000dk0ecu8/.test(hay)) src = ETF_SECTOR_FALLBACK_PROFILES_FE_.global_champions;
+        else if (/s&p ?500|sp500|cspx|vuaa|spy/.test(hay)) src = ETF_SECTOR_FALLBACK_PROFILES_FE_.sp500;
+        else if (/emerging|eimi|vfea/.test(hay)) src = ETF_SECTOR_FALLBACK_PROFILES_FE_.em;
+        else if (/stoxx|dax|euro/.test(hay)) src = ETF_SECTOR_FALLBACK_PROFILES_FE_.europe;
+        else if (/msci world/.test(hay)) src = ETF_SECTOR_FALLBACK_PROFILES_FE_.msci_world;
+        else src = ETF_SECTOR_FALLBACK_PROFILES_FE_.acwi;
+      }
+      const out = {};
+      let sum = 0;
+      Object.keys(src).forEach((k) => {
+        const v = Number(src[k]);
+        if (isFinite(v) && v > 0) {
+          const dk = normalizeSectorDisplayName_(k);
+          out[dk] = (out[dk] || 0) + v;
+          sum += v;
+        }
+      });
+      if (sum <= 0) return null;
+      Object.keys(out).forEach((k) => { out[k] = out[k] / sum; });
+      return out;
+    }
+    function updateSectorLookthroughUI_() {
+      const ctrl = document.getElementById("allocSectorControls");
+      if (ctrl) ctrl.classList.toggle("hidden", _allocViewMode !== "sectors");
+      const ltBtn = document.getElementById("secModeLookthroughBtn");
+      const drBtn = document.getElementById("secModeDirectBtn");
+      const isLt = _sectorLookthroughMode !== "direct";
+      if (ltBtn) {
+        ltBtn.setAttribute("aria-selected", isLt ? "true" : "false");
+        ltBtn.style.backgroundColor = isLt ? "var(--text)" : "transparent";
+        ltBtn.style.color = isLt ? "var(--surface)" : "var(--text-secondary)";
+      }
+      if (drBtn) {
+        drBtn.setAttribute("aria-selected", !isLt ? "true" : "false");
+        drBtn.style.backgroundColor = !isLt ? "var(--text)" : "transparent";
+        drBtn.style.color = !isLt ? "var(--surface)" : "var(--text-secondary)";
+      }
+    }
+    function setSectorLookthroughMode(mode) {
+      _sectorLookthroughMode = mode === "direct" ? "direct" : "lookthrough";
+      focusedCategory = null;
+      _allocSvgSig = "";
+      updateSectorLookthroughUI_();
+      renderAllocationBar();
+    }
     function buildSectorDonutItems_(visibleAssets, includeImmo, theme) {
+      const useLookthrough = _sectorLookthroughMode !== "direct";
       const filtered = (visibleAssets || [])
         .filter((a) => includeImmo || !isRealEstateOrForest(a))
         .map((a) => ({
           asset: a,
-          sector: resolveAssetSector_(a),
+          sector: normalizeSectorDisplayName_(resolveAssetSector_(a)),
           value: Math.max(0, Number(getEffectiveAssetValue(a)) || 0)
         }))
         .filter((x) => x.value > 0);
       const map = new Map();
+      const addSlice = (sec, val, isEtfShare) => {
+        const prev = map.get(sec) || { sector: sec, value: 0, directCount: 0, etfCount: 0 };
+        prev.value += val;
+        if (isEtfShare) prev.etfCount += 1;
+        else prev.directCount += 1;
+        map.set(sec, prev);
+      };
       filtered.forEach((x) => {
-        const prev = map.get(x.sector) || { sector: x.sector, value: 0, count: 0 };
-        prev.value += x.value;
-        prev.count += 1;
-        map.set(x.sector, prev);
+        if (useLookthrough) {
+          const weights = resolveEtfSectorWeights_(x.asset);
+          if (weights) {
+            Object.keys(weights).forEach((sec) => {
+              const part = x.value * weights[sec];
+              if (part > 0) addSlice(sec, part, true);
+            });
+            return;
+          }
+        }
+        addSlice(x.sector, x.value, false);
       });
       const paletteMap = theme === "light" ? SECTOR_COLORS_LIGHT : SECTOR_COLORS_DARK;
       const groups = Array.from(map.values()).sort((a, b) => b.value - a.value);
@@ -3124,14 +3270,22 @@
           color = SECTOR_FALLBACK_PALETTE[fbIdx % SECTOR_FALLBACK_PALETTE.length];
           fbIdx += 1;
         }
+        let subLabel = "";
+        if (g.directCount > 0 && g.etfCount > 0) {
+          subLabel = `${g.directCount} Direkt + ${g.etfCount} ETF-Ant.`;
+        } else if (g.etfCount > 0) {
+          subLabel = g.etfCount === 1 ? "1 ETF-Ant." : `${g.etfCount} ETF-Ant.`;
+        } else {
+          subLabel = g.directCount === 1 ? "1 Pos." : `${g.directCount} Pos.`;
+        }
         return {
           cat: `sec:${g.sector}`,
           displayName: g.sector,
-          subLabel: g.count === 1 ? "1 Pos." : `${g.count} Pos.`,
+          subLabel,
           value: g.value,
           pct: (g.value / total) * 100,
           color,
-          count: g.count
+          count: g.directCount + g.etfCount
         };
       });
       return { items, total: filtered.reduce((s, x) => s + x.value, 0), count: filtered.length };
@@ -3233,6 +3387,7 @@
       focusedCategory = null;
       _allocSvgSig = "";
       updateAllocationModeToggleUI_();
+      if (typeof updateSectorLookthroughUI_ === "function") updateSectorLookthroughUI_();
       renderAllocationBar();
     }
     function renderAllocationBar() {
@@ -5355,7 +5510,7 @@
     function renderCashProviderAvatar_(provider) {
       const p = String(provider || "").trim();
       const low = p.toLowerCase();
-      if (typeof getBankLogoHtml === "function" && /trade republic|sparkasse|bitpanda|scalable|ing|dkb|comdirect|deka|drv|barmenia|gothaer|r\+v|ruv/.test(low)) {
+      if (typeof getBankLogoHtml === "function" && /\b(trade republic|sparkasse|bitpanda|scalable|ing|dkb|comdirect|deka|drv|barmenia|gothaer|r\+v|ruv)\b/.test(low)) {
         return getBankLogoHtml(p, true);
       }
       // Versicherungen
@@ -5599,82 +5754,68 @@
           });
         });
       }
-      // Fixkosten list (owner-filtered)
+      // Fixkosten list (owner-filtered, flat rows sorted alphabetically by provider then name)
       const fixMetaEl = document.getElementById("fixkostenMeta");
       if (fixMetaEl) fixMetaEl.textContent = `${fmtEur(fixSum)} / Monat · ${filteredFix.length} ${filteredFix.length === 1 ? "Eintrag" : "Einträge"}`;
-      const fixGroups = groupCashItemsByProvider_(filteredFix, (f) => f.provider || extractCashProvider_(f.name), (f) => f.monthly);
-      document.getElementById("fixkostenList").innerHTML = fixGroups.length === 0
+      const sortedFix = filteredFix.slice().sort((a, b) => {
+        const pa = String(a.provider || extractCashProvider_(a.name) || "Sonstige").trim();
+        const pb = String(b.provider || extractCashProvider_(b.name) || "Sonstige").trim();
+        const cmp = pa.localeCompare(pb, "de", { sensitivity: "base" });
+        return cmp !== 0 ? cmp : String(a.name || "").localeCompare(String(b.name || ""), "de", { sensitivity: "base" });
+      });
+      document.getElementById("fixkostenList").innerHTML = sortedFix.length === 0
         ? `<div class="py-3 px-2 text-[14px]" style="color: var(--text-secondary);">Keine Fixkosten für ${escapeHtml(mode)}</div>`
-        : `<div class="pt-2 px-1 space-y-2.5">` + fixGroups.map((grp) => `
-          <div class="rounded-xl overflow-hidden" style="background-color: var(--surface-elevated); border: 1px solid var(--border);">
-            <div class="px-3 py-2 flex items-center justify-between gap-2.5" style="border-bottom: 1px solid var(--border);">
-              <div class="flex items-center gap-2 min-w-0">
-                ${renderCashProviderAvatar_(grp.provider)}
-                <div class="min-w-0">
-                  <div class="text-[14px] font-bold truncate">${escapeHtml(grp.provider)}</div>
-                  <div class="text-[11.5px] tabular" style="color: var(--text-muted);">${grp.items.length} ${grp.items.length === 1 ? "Posten" : "Posten"}</div>
+        : sortedFix.map((f) => {
+            const prov = String(f.provider || extractCashProvider_(f.name) || "Sonstige").trim();
+            const normOwn = normalizeOwnerKey_(f.owner);
+            const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
+            return `
+              <button type="button" class="surface-row w-full py-2.5 px-2 flex items-center justify-between gap-3 text-left" data-fix-id="${f.id}" style="border-color: var(--border);">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${renderCashProviderAvatar_(prov)}
+                  <div class="min-w-0">
+                    <div class="text-[15px] font-semibold leading-snug truncate">${escapeHtml(f.name)}${ownerBadge}</div>
+                    <div class="text-[12.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(f.category)} · ${escapeHtml(f.rhythm)}</div>
+                  </div>
                 </div>
-              </div>
-              <div class="text-[14px] font-bold tabular shrink-0">${grp.total > 0 ? fmtEur(grp.total) : "–"}</div>
-            </div>
-            <div class="px-2.5 clean-divider">
-              ${grp.items.map((f) => {
-                const normOwn = normalizeOwnerKey_(f.owner);
-                const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
-                return `
-                  <button type="button" class="surface-row w-full py-2.5 px-1 flex items-center justify-between gap-3 text-left" data-fix-id="${f.id}" style="border-color: var(--border);">
-                    <div class="min-w-0">
-                      <div class="text-[15px] font-semibold leading-snug truncate">${escapeHtml(f.name)}${ownerBadge}</div>
-                      <div class="text-[12.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(f.category)} · ${escapeHtml(f.rhythm)}</div>
-                    </div>
-                    <div class="text-[15px] font-bold tabular shrink-0">${f.monthly > 0 ? fmtEur(f.monthly) : "–"}</div>
-                  </button>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        `).join("") + `</div>`;
+                <div class="text-[15px] font-bold tabular shrink-0">${f.monthly > 0 ? fmtEur(f.monthly) : "–"}</div>
+              </button>
+            `;
+          }).join("");
       document.querySelectorAll("[data-fix-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = FIXED_COSTS.find((x) => x.id === btn.dataset.fixId);
           if (item) openFixedCostDetail(item);
         });
       });
-      // Versicherungen list (owner-filtered; Familie -> Gemeinsam, Partner 1 -> P1, Partner 2 -> P2)
+      // Versicherungen list (owner-filtered, flat rows sorted alphabetically by provider then name)
       const insMetaEl = document.getElementById("versicherungenMeta");
       if (insMetaEl) insMetaEl.textContent = `${fmtEur(insSum)} / Monat · ${filteredIns.length} ${filteredIns.length === 1 ? "Vertrag" : "Verträge"}`;
-      const insGroups = groupCashItemsByProvider_(filteredIns, (v) => v.provider || "Sonstige", (v) => v.monthly);
-      document.getElementById("versicherungenList").innerHTML = insGroups.length === 0
+      const sortedIns = filteredIns.slice().sort((a, b) => {
+        const pa = String(a.provider || "Sonstige").trim();
+        const pb = String(b.provider || "Sonstige").trim();
+        const cmp = pa.localeCompare(pb, "de", { sensitivity: "base" });
+        return cmp !== 0 ? cmp : String(a.name || "").localeCompare(String(b.name || ""), "de", { sensitivity: "base" });
+      });
+      document.getElementById("versicherungenList").innerHTML = sortedIns.length === 0
         ? `<div class="py-3 px-2 text-[14px]" style="color: var(--text-secondary);">Keine Versicherungen für ${escapeHtml(mode)}</div>`
-        : `<div class="pt-2 px-1 space-y-2.5">` + insGroups.map((grp) => `
-          <div class="rounded-xl overflow-hidden" style="background-color: var(--surface-elevated); border: 1px solid var(--border);">
-            <div class="px-3 py-2 flex items-center justify-between gap-2.5" style="border-bottom: 1px solid var(--border);">
-              <div class="flex items-center gap-2 min-w-0">
-                ${renderCashProviderAvatar_(grp.provider)}
-                <div class="min-w-0">
-                  <div class="text-[14px] font-bold truncate">${escapeHtml(grp.provider)}</div>
-                  <div class="text-[11.5px] tabular" style="color: var(--text-muted);">${grp.items.length} ${grp.items.length === 1 ? "Vertrag" : "Verträge"}</div>
+        : sortedIns.map((v) => {
+            const prov = String(v.provider || "Sonstige").trim();
+            const normOwn = normalizeOwnerKey_(v.owner || v.insured);
+            const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
+            return `
+              <button type="button" class="surface-row w-full py-2.5 px-2 flex items-center justify-between gap-3 text-left" data-ins-id="${v.id}" style="border-color: var(--border);">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${renderCashProviderAvatar_(prov || v.name)}
+                  <div class="min-w-0">
+                    <div class="text-[15px] font-semibold leading-snug truncate">${escapeHtml(v.name)}${ownerBadge}</div>
+                    <div class="text-[12.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(v.rhythm || "")}${v.rhythm ? " · " : ""}${escapeHtml(v.insured || "")}</div>
+                  </div>
                 </div>
-              </div>
-              <div class="text-[14px] font-bold tabular shrink-0">${grp.total > 0 ? fmtEur(grp.total) : "–"}</div>
-            </div>
-            <div class="px-2.5 clean-divider">
-              ${grp.items.map((v) => {
-                const normOwn = normalizeOwnerKey_(v.owner || v.insured);
-                const ownerBadge = normOwn ? `<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ml-1.5 align-middle" style="background: var(--surface-2); color: var(--text-secondary);">${escapeHtml(normOwn)}</span>` : "";
-                return `
-                  <button type="button" class="surface-row w-full py-2.5 px-1 flex items-center justify-between gap-3 text-left" data-ins-id="${v.id}" style="border-color: var(--border);">
-                    <div class="min-w-0">
-                      <div class="text-[15px] font-semibold leading-snug truncate">${escapeHtml(v.name)}${ownerBadge}</div>
-                      <div class="text-[12.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(v.rhythm || "")}${v.rhythm ? " · " : ""}${escapeHtml(v.insured || "")}</div>
-                    </div>
-                    <div class="text-[15px] font-bold tabular shrink-0">${v.monthly > 0 ? fmtEur(v.monthly) : "–"}</div>
-                  </button>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        `).join("") + `</div>`;
+                <div class="text-[15px] font-bold tabular shrink-0">${v.monthly > 0 ? fmtEur(v.monthly) : "–"}</div>
+              </button>
+            `;
+          }).join("");
       document.querySelectorAll("[data-ins-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = INSURANCES.find((x) => x.id === btn.dataset.insId);
@@ -8448,7 +8589,7 @@
         if (!backdrop.classList.contains("open")) return;
         if (!e.touches || e.touches.length !== 1) return;
         startedOnHandle = isTargetHandle(e.target);
-        if (!startedOnHandle && isEditableField(e.target)) {
+        if (!startedOnHandle && (isEditableField(e.target) || (e.target && typeof e.target.closest === "function" && e.target.closest("[data-no-sheet-swipe]")))) {
           active = false;
           return;
         }
@@ -9388,7 +9529,13 @@
         .withSuccessHandler((res) => {
           if (mySeq !== _extChartSeq) return;
           if (deltaEl) deltaEl.style.color = "";
-          const pts = (res && Array.isArray(res.points)) ? res.points.filter((p) => p && isFinite(Number(p.price))) : [];
+          const rawPts = (res && Array.isArray(res.points)) ? res.points : [];
+          const pts = rawPts
+            .filter((p) => p && isFinite(Number(p.price ?? p.y ?? p.value)))
+            .map((p) => ({
+              price: Number(p.price ?? p.y ?? p.value),
+              ts: normalizeExtChartTs_(p)
+            }));
           if (pts.length < 2) {
             box.innerHTML = '<div class="w-full h-full flex items-center justify-center text-[12.5px]" style="color: var(--text-muted);">Kein Chartverlauf verfügbar.</div>';
             updateExtSheetDelta_(null, _extActiveRange);
@@ -9410,50 +9557,154 @@
           coinId: item.coinId || ""
         }, _extActiveRange);
     }
+    function normalizeExtChartTs_(p) {
+      if (!p || typeof p !== "object") return null;
+      const raw = p.ts ?? p.t ?? p.timestamp ?? p.date ?? p.time;
+      if (raw === undefined || raw === null || raw === "") return null;
+      if (typeof raw === "number") return isFinite(raw) ? (raw < 1e12 ? raw * 1000 : raw) : null;
+      const s = String(raw).trim();
+      if (!s) return null;
+      if (/^\d{10,13}$/.test(s)) {
+        const n = Number(s);
+        return n < 1e12 ? n * 1000 : n;
+      }
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d.getTime();
+    }
+    function fmtExtChartTime_(ts, range, isAxis) {
+      if (!ts) return "";
+      const dt = new Date(Number(ts));
+      if (isNaN(dt.getTime())) return "";
+      if (range === "1T") {
+        const hm = dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+        return isAxis ? hm : `${hm} Uhr`;
+      }
+      if (range === "5J" || range === "Max") {
+        if (isAxis) {
+          return `${String(dt.getMonth() + 1).padStart(2, "0")}/${dt.getFullYear()}`;
+        }
+        return dt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+      return dt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+    }
     function renderExtChartSvg_(box, scrub, pts, range) {
-      const W = 360, H = 180, padX = 10, padY = 16;
+      const W = 360, H = 196, padL = 8, padR = 54, padT = 18, padB = 22;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
       const vals = pts.map((p) => Number(p.price));
+      const firstV = vals[0], lastV = vals[vals.length - 1];
       const minV = Math.min(...vals), maxV = Math.max(...vals);
       const span = (maxV - minV) || Math.max(1, maxV * 0.02);
-      const xAt = (i) => padX + (i / (pts.length - 1)) * (W - 2 * padX);
-      const yAt = (v) => padY + (1 - (v - minV) / span) * (H - 2 * padY);
-      const up = vals[vals.length - 1] >= vals[0];
+      const xAt = (i) => padL + (i / (pts.length - 1)) * plotW;
+      const yAt = (v) => padT + (1 - (v - minV) / span) * plotH;
+      const yBase = yAt(firstV);
+      const up = lastV >= firstV;
       const stroke = up ? "var(--accent-green, #00c853)" : "var(--accent-red, #ef4444)";
+      const softFill = up ? "rgba(0,200,83,0.16)" : "rgba(239,68,68,0.16)";
       const dLine = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(Number(p.price)).toFixed(1)}`).join(" ");
-      const dArea = `${dLine} L${xAt(pts.length - 1).toFixed(1)},${H} L${xAt(0).toFixed(1)},${H} Z`;
+      const dArea = `${dLine} L${xAt(pts.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} L${xAt(0).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      const xLast = xAt(pts.length - 1), yLast = yAt(lastV);
+      const maxLbl = fmtAssetUnitPrice_(maxV).replace(" €", "");
+      const minLbl = fmtAssetUnitPrice_(minV).replace(" €", "");
+      const startTsLbl = fmtExtChartTime_(pts[0].ts, range, true);
+      const endTsLbl = fmtExtChartTime_(pts[pts.length - 1].ts, range, true);
+      const midIdx = Math.floor((pts.length - 1) / 2);
+      const midTsLbl = pts.length >= 5 ? fmtExtChartTime_(pts[midIdx].ts, range, true) : "";
       box.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="w-full h-full block touch-none" id="extChartSvg">
-          <path d="${dArea}" fill="${up ? 'rgba(0,200,83,0.12)' : 'rgba(239,68,68,0.12)'}"></path>
-          <path d="${dLine}" fill="none" stroke="${stroke}" stroke-width="2" vector-effect="non-scaling-stroke"></path>
-          <line id="extCrossLine" x1="0" y1="0" x2="0" y2="${H}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3,3" style="display:none;" vector-effect="non-scaling-stroke"></line>
-          <circle id="extCrossDot" cx="0" cy="0" r="4" fill="${stroke}" style="display:none;"></circle>
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" class="w-full h-full block touch-none select-none" id="extChartSvg" role="img" aria-label="Kursverlauf">
+          <defs>
+            <linearGradient id="extAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${softFill}" />
+              <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${yBase.toFixed(1)}" x2="${padL + plotW}" y2="${yBase.toFixed(1)}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 4" stroke-opacity="0.55" />
+          <path d="${dArea}" fill="url(#extAreaGrad)"></path>
+          <path d="${dLine}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path>
+          <circle id="extEndHalo" cx="${xLast.toFixed(1)}" cy="${yLast.toFixed(1)}" r="8" fill="${stroke}" fill-opacity="0.22" style="pointer-events:none;"></circle>
+          <circle id="extEndDot" cx="${xLast.toFixed(1)}" cy="${yLast.toFixed(1)}" r="3.4" fill="${stroke}" style="pointer-events:none;"></circle>
+          <text x="${W - 4}" y="${(padT + 4).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--text-muted)" class="tabular">${escapeHtml(maxLbl)}</text>
+          <text x="${W - 4}" y="${(padT + plotH).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--text-muted)" class="tabular">${escapeHtml(minLbl)}</text>
+          ${startTsLbl ? `<text x="${padL}" y="${(H - 6).toFixed(1)}" text-anchor="start" font-size="9.5" fill="var(--text-muted)" class="tabular">${escapeHtml(startTsLbl)}</text>` : ""}
+          ${midTsLbl && midTsLbl !== startTsLbl && midTsLbl !== endTsLbl ? `<text x="${(padL + plotW / 2).toFixed(1)}" y="${(H - 6).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)" class="tabular">${escapeHtml(midTsLbl)}</text>` : ""}
+          ${endTsLbl ? `<text x="${(padL + plotW).toFixed(1)}" y="${(H - 6).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--text-muted)" class="tabular">${escapeHtml(endTsLbl)}</text>` : ""}
+          <line id="extCrossLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"></line>
+          <circle id="extCrossHalo" cx="0" cy="0" r="9" fill="${stroke}" fill-opacity="0.28" style="display:none; pointer-events:none;"></circle>
+          <circle id="extCrossDot" cx="0" cy="0" r="4.2" fill="${stroke}" style="display:none; pointer-events:none;"></circle>
         </svg>`;
       const svg = box.querySelector("#extChartSvg");
       const line = box.querySelector("#extCrossLine");
+      const halo = box.querySelector("#extCrossHalo");
       const dot = box.querySelector("#extCrossDot");
+      const endHalo = box.querySelector("#extEndHalo");
+      const endDot = box.querySelector("#extEndDot");
+      const priceEl = document.getElementById("extSheetPrice");
+      const deltaEl = document.getElementById("extSheetDelta");
+      const basePriceText = priceEl ? priceEl.textContent : "";
       const showAt = (clientX) => {
         const rect = svg.getBoundingClientRect();
-        const rel = Math.max(0, Math.min(1, (clientX - rect.left) / (rect.width || 1)));
+        const rawX = ((clientX - rect.left) / (rect.width || 1)) * W;
+        const rel = Math.max(0, Math.min(1, (rawX - padL) / (plotW || 1)));
         const idx = Math.round(rel * (pts.length - 1));
         const p = pts[idx];
-        const cx = xAt(idx), cy = yAt(Number(p.price));
+        const pv = Number(p.price);
+        const cx = xAt(idx), cy = yAt(pv);
         line.setAttribute("x1", cx); line.setAttribute("x2", cx); line.style.display = "block";
+        halo.setAttribute("cx", cx); halo.setAttribute("cy", cy); halo.style.display = "block";
         dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.style.display = "block";
+        if (endHalo) endHalo.style.opacity = "0";
+        if (endDot) endDot.style.opacity = "0";
+        const lbl = fmtExtChartTime_(p.ts, range, false);
+        const dAbs = pv - firstV;
+        const dPct = firstV > 0 ? (dAbs / firstV) * 100 : 0;
+        const isUpPt = dAbs >= 0;
+        const sign = dAbs > 0 ? "+" : (dAbs < 0 ? "-" : "");
+        const arrow = isUpPt ? "▲" : "▼";
+        if (priceEl) priceEl.textContent = fmtAssetUnitPrice_(pv);
+        if (deltaEl) {
+          deltaEl.style.color = "";
+          deltaEl.className = `text-[12.5px] font-semibold tabular mt-0.5 leading-tight whitespace-nowrap ${isUpPt ? "gain" : "loss"}`;
+          deltaEl.textContent = `${arrow} ${sign}${fmtAssetUnitPrice_(Math.abs(dAbs))} (${sign}${Math.abs(dPct).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %)${lbl ? " · " + lbl : ""}`;
+        }
         if (scrub) {
-          const dt = p.ts ? new Date(Number(p.ts)) : null;
-          const lbl = dt && !isNaN(dt.getTime())
-            ? (range === "1T"
-              ? dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr"
-              : dt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: range === "5J" || range === "Max" ? "2-digit" : undefined }))
-            : "";
-          scrub.textContent = `${fmtAssetUnitPrice_(Number(p.price))}${lbl ? " · " + lbl : ""}`;
+          scrub.textContent = lbl ? `${fmtAssetUnitPrice_(pv)} · ${lbl}` : fmtAssetUnitPrice_(pv);
         }
       };
-      const hide = () => { line.style.display = "none"; dot.style.display = "none"; if (scrub) scrub.textContent = ""; };
-      svg.addEventListener("pointermove", (e) => showAt(e.clientX));
-      svg.addEventListener("pointerdown", (e) => showAt(e.clientX));
-      svg.addEventListener("pointerleave", hide);
+      const hide = () => {
+        line.style.display = "none";
+        halo.style.display = "none";
+        dot.style.display = "none";
+        if (endHalo) endHalo.style.opacity = "1";
+        if (endDot) endDot.style.opacity = "1";
+        if (priceEl && basePriceText) priceEl.textContent = basePriceText;
+        updateExtSheetDelta_(pts, range);
+        if (scrub) scrub.textContent = "";
+      };
+      svg.addEventListener("pointerdown", (e) => { e.stopPropagation(); showAt(e.clientX); });
+      svg.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" || e.buttons > 0) {
+          e.stopPropagation();
+          showAt(e.clientX);
+        }
+      });
       svg.addEventListener("pointerup", hide);
+      svg.addEventListener("pointercancel", hide);
+      svg.addEventListener("pointerleave", hide);
+      svg.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length === 1) {
+          e.stopPropagation();
+          showAt(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      svg.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches.length === 1) {
+          e.stopPropagation();
+          e.preventDefault();
+          showAt(e.touches[0].clientX);
+        }
+      }, { passive: false });
+      svg.addEventListener("touchend", hide);
+      svg.addEventListener("touchcancel", hide);
     }
     // Wire up Search UI & External Asset Detail Sheet events
     document.addEventListener("DOMContentLoaded", () => {
@@ -9516,7 +9767,7 @@
     });
   
     // =========================================================================
-    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v71)
+    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v74)
     // =========================================================================
     const _assetResearchCache = {};
     let _assetResearchSeq = 0;
@@ -9844,4 +10095,5 @@
   </script>
 </body>
 </html>
+HTML
 "index.html" wird angezeigt.

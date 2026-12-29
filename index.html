@@ -5716,37 +5716,26 @@
       const spList = document.getElementById("sparplaeneList");
       if (spMeta) spMeta.textContent = `${fmtEur(totalPlanRate)} / Monat · ${plans.length} ${plans.length === 1 ? "Sparplan" : "Sparpläne"}`;
       if (spList) {
-        const spGroups = groupCashItemsByProvider_(plans, (a) => a.depot || "Sonstiges", (a) => a.savingsRate);
-        spList.innerHTML = spGroups.length === 0
+        const sortedPlans = plans.slice().sort((a, b) => {
+          const da = String(a.depot || "Sonstiges").trim();
+          const db = String(b.depot || "Sonstiges").trim();
+          const cmp = da.localeCompare(db, "de", { sensitivity: "base" });
+          return cmp !== 0 ? cmp : String(a.name || "").localeCompare(String(b.name || ""), "de", { sensitivity: "base" });
+        });
+        spList.innerHTML = sortedPlans.length === 0
           ? `<div class="py-3 px-2 text-[14px]" style="color: var(--text-secondary);">Keine Sparpläne für ${escapeHtml(mode)}</div>`
-          : `<div class="pt-2.5 space-y-2.5">` + spGroups.map((grp) => `
-          <div class="rounded-xl overflow-hidden" style="background-color: var(--surface-elevated); border: 1px solid var(--border);">
-            <div class="px-3 py-2 flex items-center justify-between gap-2.5" style="border-bottom: 1px solid var(--border);">
-              <div class="flex items-center gap-2 min-w-0">
-                ${renderCashProviderAvatar_(grp.provider)}
-                <div class="min-w-0">
-                  <div class="text-[14px] font-bold truncate">${escapeHtml(grp.provider)}</div>
-                  <div class="text-[11.5px] tabular" style="color: var(--text-muted);">${grp.items.length} ${grp.items.length === 1 ? "Sparplan" : "Sparpläne"}</div>
-                </div>
-              </div>
-              <div class="text-[14px] font-bold tabular shrink-0">${fmtEur(grp.total)}/M</div>
-            </div>
-            <div class="px-2.5 clean-divider">
-              ${grp.items.map((a) => `
-                <button type="button" class="surface-row w-full py-2.5 px-1 flex items-center justify-between gap-3 text-left" data-sp-asset="${a.id}">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    ${renderLogoBadge(a, "sm")}
-                    <div class="min-w-0">
-                      <div class="text-[15px] font-semibold leading-snug truncate">${escapeHtml(a.name)}</div>
-                      <div class="text-[12.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(a.category || a.depot)}</div>
-                    </div>
+          : sortedPlans.map((a) => `
+              <button type="button" class="surface-row w-full py-2.5 px-2 flex items-center justify-between gap-3 text-left" data-sp-asset="${a.id}" style="border-color: var(--border);">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${renderLogoBadge(a, "sm")}
+                  <div class="min-w-0">
+                    <div class="text-[15px] font-semibold leading-snug truncate">${escapeHtml(a.name)}</div>
+                    <div class="text-[12.5px] truncate mt-0.5" style="color: var(--text-secondary);">${escapeHtml(a.category || "")}${a.category && a.depot ? " · " : ""}${escapeHtml(a.depot || "")}</div>
                   </div>
-                  <div class="text-[15px] font-bold tabular shrink-0">${fmtEur(a.savingsRate)}/M</div>
-                </button>
-              `).join("")}
-            </div>
-          </div>
-        `).join("") + `</div>`;
+                </div>
+                <div class="text-[15px] font-bold tabular shrink-0">${fmtEur(a.savingsRate)}/M</div>
+              </button>
+            `).join("");
         spList.querySelectorAll("[data-sp-asset]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const asset = ASSETS.find((x) => x.id === btn.dataset.spAsset);
@@ -9767,7 +9756,7 @@
     });
   
     // =========================================================================
-    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v74)
+    // PORTFOLIO-ASSET RESEARCH-ANREICHERUNG (fc-shell-v75)
     // =========================================================================
     const _assetResearchCache = {};
     let _assetResearchSeq = 0;
@@ -10095,5 +10084,4 @@
   </script>
 </body>
 </html>
-HTML
 "index.html" wird angezeigt.
